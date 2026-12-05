@@ -539,11 +539,13 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	/** Pugs close enough to the owner to count as "with" them, that aren't told to stay. */
 	public static List<PugEntity> followersOf(ServerPlayer owner) {
 		return owner.level().getEntitiesOfClass(PugEntity.class, owner.getBoundingBox().inflate(32.0),
-				pug -> pug.isAlive() && pug.isTame() && pug.isOwnedBy(owner) && !pug.unableToMoveToOwner());
+				pug -> pug.isAlive() && pug.isTame() && pug.getOwnerReference() != null
+						&& pug.getOwnerReference().getUUID().equals(owner.getUUID()) && !pug.unableToMoveToOwner());
 	}
 
 	/**
-	 * Called right after the owner teleports (commands, ender pearls, portals, other dimensions).
+	 * Called right after the owner teleports (commands, ender pearls, portals, other dimensions)
+	 * or respawns after dying.
 	 * Short hops are left to the normal follow goal; anything further and Chico pops over too.
 	 */
 	public void followOwnerThroughTeleport(ServerPlayer owner) {
