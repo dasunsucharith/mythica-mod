@@ -7,7 +7,9 @@
 		"ServerPlayerTeleportMixin",
 		"PlayerListRespawnMixin",
 		"ServerPlayerCarryPugsMixin",
-		"PlayerListLogoutMixin"
+		"PlayerListLogoutMixin",
+		"AbstractMinecartMixin",
+		"EntityPassengerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

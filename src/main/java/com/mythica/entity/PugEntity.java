@@ -51,6 +51,8 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -80,6 +82,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	private static final EntityDataAccessor<Boolean> DATA_HAPPY = SynchedEntityData.defineId(PugEntity.class, EntityDataSerializers.BOOLEAN);
 
 	public static final String ACTIONS = "actions";
+	private int leftBehindTicks;
 	/** Every companion pug is called Chico. */
 	public static final String NAME = "Chico";
 
@@ -439,6 +442,8 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 			}
 		}
 
+		this.rideAlong(owner);
+
 		// Random cute tricks while standing about.
 		if (this.trickTicks <= 0 && this.queuedTrick == null && !this.isSleeping() && !this.isBegging()
 				&& this.onGround() && !this.isInWater() && this.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4
@@ -451,6 +456,44 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		// Slowly heal.
 		if (this.tickCount % 100 == 0 && this.getHealth() < this.getMaxHealth()) {
 			this.heal(1.0F);
+		}
+	}
+
+	// ------------------------------------------------------------------ riding along
+
+	/** The boat or minecart the owner is sitting in, if any. */
+	private static @Nullable Entity rideOf(@Nullable LivingEntity owner) {
+		if (owner == null) return null;
+		Entity vehicle = owner.getVehicle();
+		return vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart ? vehicle : null;
+	}
+
+	/** Hops into the owner's boat or minecart, and back out when the owner gets out. */
+	private void rideAlong(@Nullable LivingEntity owner) {
+		Entity vehicle = this.getVehicle();
+		if (vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart) {
+			boolean ownerAboard = owner != null && owner.getVehicle() == vehicle;
+			if (ownerAboard || !this.isTame()) {
+				this.leftBehindTicks = 0;
+			} else if (++this.leftBehindTicks > 6) {
+				this.leftBehindTicks = 0;
+				this.stopRiding();
+				this.playSound(ModSounds.PUG_YIP, 0.8F, this.getVoicePitch());
+			}
+			return;
+		}
+		Entity ride = rideOf(owner);
+		if (ride == null || !this.isTame() || this.isOrderedToSit() || this.isPassenger() || this.mayBeLeashed()
+				|| this.isBaby() && ride instanceof AbstractMinecart) return;
+		double distSq = this.distanceToSqr(ride);
+		if (distSq < 3.0 * 3.0) {
+			if (this.startRiding(ride)) {
+				this.getNavigation().stop();
+				this.playSound(ModSounds.PUG_YIP, 1.0F, this.getVoicePitch());
+				this.makeHappy(60);
+			}
+		} else if (distSq < 10.0 * 10.0 && this.tickCount % 10 == 0 && ride.getDeltaMovement().lengthSqr() < 0.04) {
+			this.getNavigation().moveTo(ride, 1.3);   // trot over to the parked boat or cart
 		}
 	}
 
@@ -538,9 +581,24 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	/** Pugs close enough to the owner to count as "with" them, that aren't told to stay. */
 	public static List<PugEntity> followersOf(ServerPlayer owner) {
+		return followersOf(owner, true);
+	}
+
+	/**
+	 * @param includeRiders whether pugs sitting in the owner's boat or minecart count. They don't
+	 *                      on logout, because vanilla already saves the vehicle with everyone in it.
+	 */
+	public static List<PugEntity> followersOf(ServerPlayer owner, boolean includeRiders) {
 		return owner.level().getEntitiesOfClass(PugEntity.class, owner.getBoundingBox().inflate(32.0),
 				pug -> pug.isAlive() && pug.isTame() && pug.getOwnerReference() != null
-						&& pug.getOwnerReference().getUUID().equals(owner.getUUID()) && !pug.unableToMoveToOwner());
+						&& pug.getOwnerReference().getUUID().equals(owner.getUUID())
+						&& pug.canTravelWith(owner, includeRiders));
+	}
+
+	private boolean canTravelWith(ServerPlayer owner, boolean includeRiders) {
+		if (this.isOrderedToSit() || this.mayBeLeashed() || owner.isSpectator()) return false;
+		if (!this.isPassenger()) return true;
+		return includeRiders && this.getVehicle() != null && this.getVehicle() == owner.getVehicle();
 	}
 
 	/**
@@ -549,9 +607,10 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	 * Short hops are left to the normal follow goal; anything further and Chico pops over too.
 	 */
 	public void followOwnerThroughTeleport(ServerPlayer owner) {
-		if (!this.isAlive() || this.unableToMoveToOwner()) return;
+		if (!this.isAlive() || this.isOrderedToSit() || this.mayBeLeashed() || owner.isSpectator()) return;
 		ServerLevel target = owner.level();
 		if (this.level() == target && this.distanceToSqr(owner) < 144.0) return;
+		if (this.isPassenger()) this.stopRiding();   // was riding along in the owner's boat or cart
 		Entity moved = this.teleport(new TeleportTransition(target, owner.position(), Vec3.ZERO,
 				owner.getYRot(), 0f, TeleportTransition.DO_NOTHING));
 		if (moved instanceof PugEntity pug) {
@@ -599,6 +658,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<PugEntity>("movement", 4, test -> {
 			if (this.isSleeping()) return test.setAndContinue(SLEEP);
+			if (this.isPassenger()) return test.setAndContinue(SIT);
 			if (test.isMoving()) return test.setAndContinue(this.walkAnimation.speed() > 0.7F ? RUN : WALK);
 			if (this.isBegging()) return test.setAndContinue(BEG);
 			if (this.isInSittingPose()) return test.setAndContinue(SIT);

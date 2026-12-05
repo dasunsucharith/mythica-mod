@@ -35,7 +35,7 @@ public abstract class ServerPlayerCarryPugsMixin implements PugCarrier {
 	public void mythica$pickUpPugs() {
 		ServerPlayer self = (ServerPlayer) (Object) this;
 		// A dead player's pugs wait by the body; the respawn hook brings them along.
-		this.mythica$carriedPugs = self.isDeadOrDying() || self.isSpectator() ? List.of() : PugEntity.followersOf(self);
+		this.mythica$carriedPugs = self.isDeadOrDying() || self.isSpectator() ? List.of() : PugEntity.followersOf(self, false);
 	}
 
 	@Override
