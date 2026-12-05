@@ -24,5 +24,8 @@
 		"java": ">=25",
 		"fabric-api": "*",
 		"geckolib": ">=5.5.7"
-	}
+	},
+	"mixins": [
+		"mythica.mixins.json"
+	]
 }

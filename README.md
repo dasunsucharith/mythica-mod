@@ -12,6 +12,11 @@ A Fabric mod for Minecraft **26.3** that adds custom creatures, items and bosses
   - *Dread pulse*: while hunting, a faint bell and short darkness every 5 seconds.
   - Drops Ember Shards and 250 XP.
 - **Ember Shard**: crafting material.
+- **Winter** (all of December, by the real calendar):
+  - Every biome that normally gets rain gets snow instead, and snow layers pile up on the ground. Deserts, savannas, badlands, the Nether and the End stay dry.
+  - Snow comes often: clear skies last at most 4 minutes (vanilla waits 10 to 150).
+  - `/weather clear` and the `advance_weather` game rule still work. Water does not freeze over, so farms and water elevators keep working.
+  - For testing, add the JVM argument `-Dmythica.winter=on` or `-Dmythica.winter=off`.
 
 ## Requirements
 
