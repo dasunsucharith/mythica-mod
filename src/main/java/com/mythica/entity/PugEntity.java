@@ -32,6 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,6 +56,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -530,6 +532,33 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	public boolean canMate(Animal partner) {
 		return partner != this && this.isTame() && partner instanceof PugEntity pug && pug.isTame()
 				&& !pug.isInSittingPose() && this.isInLove() && pug.isInLove();
+	}
+
+	// ------------------------------------------------------------------ following through teleports
+
+	/** Pugs close enough to the owner to count as "with" them, that aren't told to stay. */
+	public static List<PugEntity> followersOf(ServerPlayer owner) {
+		return owner.level().getEntitiesOfClass(PugEntity.class, owner.getBoundingBox().inflate(32.0),
+				pug -> pug.isAlive() && pug.isTame() && pug.isOwnedBy(owner) && !pug.unableToMoveToOwner());
+	}
+
+	/**
+	 * Called right after the owner teleports (commands, ender pearls, portals, other dimensions).
+	 * Short hops are left to the normal follow goal; anything further and Chico pops over too.
+	 */
+	public void followOwnerThroughTeleport(ServerPlayer owner) {
+		if (!this.isAlive() || this.unableToMoveToOwner()) return;
+		ServerLevel target = owner.level();
+		if (this.level() == target && this.distanceToSqr(owner) < 144.0) return;
+		Entity moved = this.teleport(new TeleportTransition(target, owner.position(), Vec3.ZERO,
+				owner.getYRot(), 0f, TeleportTransition.DO_NOTHING));
+		if (moved instanceof PugEntity pug) {
+			pug.tryToTeleportToOwner();   // step off the owner's toes if there's room
+			pug.getNavigation().stop();
+			pug.fallDistance = 0;
+			target.sendParticles(ParticleTypes.HEART, pug.getX(), pug.getY() + 0.8, pug.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+			pug.playSound(ModSounds.PUG_YIP, 1.0F, pug.getVoicePitch());
+		}
 	}
 
 	// ------------------------------------------------------------------ spawning for the admin panel
