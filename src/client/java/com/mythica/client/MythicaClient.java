@@ -1,5 +1,6 @@
 package com.mythica.client;
 
+import com.mythica.client.admin.AdminPanelClient;
 import com.mythica.entity.ModEntities;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -10,5 +11,6 @@ public class MythicaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRenderers.register(ModEntities.KRAMPUS, KrampusRenderer::new);
+		AdminPanelClient.register();
 	}
 }

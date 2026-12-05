@@ -1,0 +1,145 @@
+package com.mythica.admin;
+
+import com.mythica.christmas.Christmas;
+import com.mythica.christmas.MythicaWorldData;
+import com.mythica.entity.KrampusEntity;
+import com.mythica.entity.ModEntities;
+import com.mythica.network.MythicaPayloads.AdminAction;
+import com.mythica.network.MythicaPayloads.ChristmasSync;
+import com.mythica.network.MythicaPayloads.PanelRequest;
+import com.mythica.network.MythicaPayloads.PanelState;
+
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import com.mojang.brigadier.arguments.BoolArgumentType;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.WeatherData;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Server side of the admin panel. Every request is checked: only operators
+ * (permission level 2, the same as /weather) can open the panel or press its buttons.
+ */
+public final class AdminPanelServer {
+	private AdminPanelServer() {
+	}
+
+	public static void register() {
+		ServerLifecycleEvents.SERVER_STARTED.register(server ->
+				Christmas.setActive(MythicaWorldData.get(server).christmasMode()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Christmas.setActive(false));
+
+		// /mythica christmas [true|false]: same as the panel button, and works from the server console.
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+				Commands.literal("mythica")
+						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("christmas")
+								.executes(ctx -> {
+									boolean on = Christmas.isActive();
+									ctx.getSource().sendSuccess(() -> Component.literal("Christmas Mode is " + (on ? "ON" : "off") + "."), false);
+									return on ? 1 : 0;
+								})
+								.then(Commands.argument("enabled", BoolArgumentType.bool())
+										.executes(ctx -> {
+											setChristmas(ctx.getSource().getServer(), BoolArgumentType.getBool(ctx, "enabled"));
+											return 1;
+										})))));
+
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+				sender.sendPacket(new ChristmasSync(Christmas.isActive())));
+
+		ServerPlayNetworking.registerGlobalReceiver(PanelRequest.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!isAdmin(player)) {
+				if (!payload.refresh()) {
+					player.sendSystemMessage(Component.literal("Only operators can use the Mythica admin panel.")
+							.withStyle(ChatFormatting.RED));
+				}
+				return;
+			}
+			sendState(player, !payload.refresh());
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(AdminAction.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!isAdmin(player)) return;
+			handle(context.server(), player, payload);
+			sendState(player, false);
+		});
+	}
+
+	private static boolean isAdmin(ServerPlayer player) {
+		return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+	}
+
+	private static void handle(MinecraftServer server, ServerPlayer player, AdminAction action) {
+		ServerLevel overworld = server.overworld();
+		int duration = action.value();
+		switch (action.action()) {
+			case AdminAction.SET_CHRISTMAS -> setChristmas(server, action.value() != 0);
+			case AdminAction.WEATHER_CLEAR -> server.setWeatherParameters(
+					duration > 0 ? duration : ServerLevel.RAIN_DELAY.sample(overworld.getRandom()), 0, false, false);
+			case AdminAction.WEATHER_PRECIPITATION -> server.setWeatherParameters(
+					0, duration > 0 ? duration : ServerLevel.RAIN_DURATION.sample(overworld.getRandom()), true, false);
+			case AdminAction.WEATHER_STORM -> server.setWeatherParameters(
+					0, duration > 0 ? duration : ServerLevel.THUNDER_DURATION.sample(overworld.getRandom()), true, true);
+			case AdminAction.LOCK_WEATHER ->
+					overworld.getGameRules().set(GameRules.ADVANCE_WEATHER, action.value() == 0, server);
+			case AdminAction.SUMMON_KRAMPUS -> summonKrampus(player);
+			default -> {
+			}
+		}
+	}
+
+	public static void setChristmas(MinecraftServer server, boolean on) {
+		MythicaWorldData.get(server).setChristmasMode(on);
+		Christmas.setActive(on);
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			ServerPlayNetworking.send(p, new ChristmasSync(on));
+		}
+		Component message = on
+				? Component.literal("❄ Christmas Mode is ON. Let it snow! ❄").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+				: Component.literal("Christmas Mode is off.").withStyle(ChatFormatting.GRAY);
+		server.getPlayerList().broadcastSystemMessage(message, false);
+		if (on) {
+			// Start the first snowfall right away.
+			server.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(server.overworld().getRandom()), true, false);
+		}
+	}
+
+	private static void summonKrampus(ServerPlayer player) {
+		ServerLevel level = player.level();
+		Vec3 look = player.getLookAngle().multiply(1, 0, 1).normalize().scale(8);
+		int x = (int) Math.floor(player.getX() + look.x);
+		int z = (int) Math.floor(player.getZ() + look.z);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		KrampusEntity krampus = ModEntities.KRAMPUS.create(level, EntitySpawnReason.COMMAND);
+		if (krampus == null) return;
+		krampus.snapTo(x + 0.5, y, z + 0.5, player.getYRot() + 180f, 0f);
+		level.addFreshEntity(krampus);
+	}
+
+	private static void sendState(ServerPlayer player, boolean open) {
+		MinecraftServer server = player.level().getServer();
+		WeatherData weather = server.overworld().getWeatherData();
+		boolean raining = weather.isRaining();
+		int ticks = raining ? weather.getRainTime()
+				: weather.getClearWeatherTime() > 0 ? weather.getClearWeatherTime() : weather.getRainTime();
+		boolean locked = !server.overworld().getGameRules().get(GameRules.ADVANCE_WEATHER);
+		ServerPlayNetworking.send(player, new PanelState(open, Christmas.isActive(), raining,
+				raining && weather.isThundering(), ticks, locked));
+	}
+}

@@ -1,7 +1,9 @@
 package com.mythica;
 
 import com.mythica.entity.ModEntities;
-import com.mythica.winter.WinterWeather;
+import com.mythica.admin.AdminPanelServer;
+import com.mythica.christmas.ChristmasWeather;
+import com.mythica.network.MythicaPayloads;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -18,7 +20,9 @@ public class Mythica implements ModInitializer {
 	public void onInitialize() {
 		ModEntities.register();
 		ModItems.register();
-		WinterWeather.register();
+		ChristmasWeather.register();
+		MythicaPayloads.register();
+		AdminPanelServer.register();
 		LOGGER.info("Mythica loaded");
 	}
 

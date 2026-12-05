@@ -12,11 +12,17 @@ A Fabric mod for Minecraft **26.3** that adds custom creatures, items and bosses
   - *Dread pulse*: while hunting, a faint bell and short darkness every 5 seconds.
   - Drops Ember Shards and 250 XP.
 - **Ember Shard**: crafting material.
-- **Winter** (all of December, by the real calendar):
+- **Christmas Mode** (off by default, saved with the world). Turn it on from the admin panel or with `/mythica christmas true`.
   - Every biome that normally gets rain gets snow instead, and snow layers pile up on the ground. Deserts, savannas, badlands, the Nether and the End stay dry.
   - Snow comes often: clear skies last at most 4 minutes (vanilla waits 10 to 150).
-  - `/weather clear` and the `advance_weather` game rule still work. Water does not freeze over, so farms and water elevators keep working.
-  - For testing, add the JVM argument `-Dmythica.winter=on` or `-Dmythica.winter=off`.
+  - Water does not freeze over, so farms and water elevators keep working.
+  - Planned: decorations, Christmas adventures and Krampus events.
+- **Admin panel** (press **K**; rebind it under Options > Controls > Mythica). Operators only.
+  - Turn Christmas Mode on or off.
+  - Set the weather to clear, rain/snow or storm/blizzard for 5 minutes, 20 minutes, 1 hour or a random length.
+  - Lock the weather (the `advance_weather` game rule).
+  - Summon Krampus 8 blocks in front of you.
+- **Commands**: `/mythica christmas` shows the current state, and `/mythica christmas true|false` turns Christmas Mode on or off (operators, or the server console).
 
 ## Requirements
 

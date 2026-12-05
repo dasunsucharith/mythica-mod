@@ -1,5 +1,7 @@
 {
   "item.mythica.ember_shard": "Ember Shard",
   "item.mythica.krampus_spawn_egg": "Krampus Spawn Egg",
-  "entity.mythica.krampus": "Krampus"
+  "entity.mythica.krampus": "Krampus",
+  "key.mythica.admin_panel": "Open Mythica Admin Panel",
+  "key.category.mythica.mythica": "Mythica"
 }

@@ -1,4 +1,4 @@
-package com.mythica.winter;
+package com.mythica.christmas;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
@@ -8,28 +8,28 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.WeatherData;
 
 /**
- * Makes snowfall frequent in winter.
+ * Makes snowfall frequent while Christmas Mode is on.
  *
- * Vanilla waits 10 to 150 minutes between storms. In winter the wait is capped at
+ * Vanilla waits 10 to 150 minutes between storms. In Christmas Mode the wait is capped at
  * {@link #MAX_CLEAR_TICKS}, so clear skies last a few minutes at most. Snowfall
  * length stays vanilla (10 to 20 minutes).
  *
  * /weather clear still works for its full duration, and the advance_weather
  * game rule still turns the whole cycle off.
  */
-public final class WinterWeather {
+public final class ChristmasWeather {
 	/** Longest gap between snowfalls: 4 minutes. */
 	private static final int MAX_CLEAR_TICKS = 4 * 60 * 20;
 
-	private WinterWeather() {
+	private ChristmasWeather() {
 	}
 
 	public static void register() {
-		ServerTickEvents.END_LEVEL_TICK.register(WinterWeather::tick);
+		ServerTickEvents.END_LEVEL_TICK.register(ChristmasWeather::tick);
 	}
 
 	private static void tick(ServerLevel level) {
-		if (level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0 || !Winter.isActive()) return;
+		if (level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0 || !Christmas.isActive()) return;
 		if (!level.getGameRules().get(GameRules.ADVANCE_WEATHER)) return;
 
 		WeatherData weather = level.getWeatherData();
