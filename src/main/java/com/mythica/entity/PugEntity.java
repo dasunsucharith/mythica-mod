@@ -78,9 +78,8 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	private static final EntityDataAccessor<Boolean> DATA_HAPPY = SynchedEntityData.defineId(PugEntity.class, EntityDataSerializers.BOOLEAN);
 
 	public static final String ACTIONS = "actions";
-	private static final String[] NAMES = {"Biscuit", "Peanut", "Mochi", "Waffles", "Noodle", "Pumpkin", "Dumpling",
-			"Muffin", "Bean", "Nugget", "Pickle", "Toffee", "Frank", "Doug", "Potato", "Meatball"};
-	private static final String[] CHRISTMAS_NAMES = {"Jingles", "Gingerbread", "Sprout", "Snowball", "Cocoa", "Tinsel"};
+	/** Every companion pug is called Chico. */
+	public static final String NAME = "Chico";
 
 	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 	private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
@@ -236,6 +235,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 				if (server) {
 					stack.consume(1, player);
 					this.tame(player);
+					if (!this.hasCustomName()) this.setCustomName(Component.literal(NAME));
 					this.navigation.stop();
 					this.level().broadcastEntityEvent(this, (byte) 7);   // hearts
 					this.playSound(ModSounds.PUG_YIP, 1.0F, this.getVoicePitch());
@@ -552,8 +552,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		pug.finalizeSpawn(level, level.getCurrentDifficultyAt(pug.blockPosition()), EntitySpawnReason.COMMAND, null);
 		pug.tame(player);
 		boolean xmas = Christmas.isActive();
-		String[] names = xmas && level.getRandom().nextBoolean() ? CHRISTMAS_NAMES : NAMES;
-		pug.setCustomName(Component.literal(names[level.getRandom().nextInt(names.length)]));
+		pug.setCustomName(Component.literal(NAME));
 		if (xmas) pug.setCollarColor(level.getRandom().nextBoolean() ? DyeColor.RED : DyeColor.GREEN);
 		level.addFreshEntity(pug);
 		level.sendParticles(ParticleTypes.HEART, pug.getX(), pug.getY() + 0.8, pug.getZ(), 6, 0.4, 0.3, 0.4, 0.0);
