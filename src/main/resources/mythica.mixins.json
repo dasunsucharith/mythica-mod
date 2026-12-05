@@ -8,8 +8,8 @@
 		"PlayerListRespawnMixin",
 		"ServerPlayerCarryPugsMixin",
 		"PlayerListLogoutMixin",
-		"AbstractMinecartMixin",
-		"EntityPassengerMixin"
+		"EntityPassengerMixin",
+		"LivingEntityPassengerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,6 +52,10 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.DyeColor;
@@ -461,17 +466,42 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	// ------------------------------------------------------------------ riding along
 
-	/** The boat or minecart the owner is sitting in, if any. */
+	/** Boats, minecarts and the mounts Chico can share with the owner. */
+	private static boolean isSharedRide(@Nullable Entity vehicle) {
+		return vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart || vehicle instanceof AbstractHorse
+				|| vehicle instanceof Pig || vehicle instanceof HappyGhast;
+	}
+
+	/**
+	 * Vehicles that normally seat one, where Chico squeezes in with the owner as a second rider
+	 * (see EntityPassengerMixin). Camels, boats and happy ghasts already have room.
+	 */
+	public static boolean isExtraSeatRide(Entity vehicle) {
+		return vehicle instanceof AbstractMinecart || vehicle instanceof Pig
+				|| vehicle instanceof AbstractHorse && !(vehicle instanceof Camel);
+	}
+
+	/** Where Chico sits on a one-seat ride: just in front of the owner. Null for anything else. */
+	public static @Nullable Vec3 extraSeatOffset(Entity vehicle, Entity passenger) {
+		if (!(passenger instanceof PugEntity) || !isExtraSeatRide(vehicle)
+				|| !(vehicle.getFirstPassenger() instanceof Player player)) return null;
+		// Minecarts don't face the way they travel, so use the rider's facing there.
+		float yaw = (vehicle instanceof AbstractMinecart ? player.getYRot() : vehicle.getYRot()) * Mth.DEG_TO_RAD;
+		double forward = vehicle instanceof AbstractMinecart ? 0.45 : vehicle instanceof Pig ? 0.35 : 0.55;
+		return new Vec3(-Mth.sin(yaw) * forward, 0.05, Mth.cos(yaw) * forward);
+	}
+
+	/** The boat, minecart or mount the owner is riding, if Chico can come along. */
 	private static @Nullable Entity rideOf(@Nullable LivingEntity owner) {
 		if (owner == null) return null;
 		Entity vehicle = owner.getVehicle();
-		return vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart ? vehicle : null;
+		return isSharedRide(vehicle) ? vehicle : null;
 	}
 
-	/** Hops into the owner's boat or minecart, and back out when the owner gets out. */
+	/** Hops into the owner's boat, minecart or mount, and back out when the owner gets off. */
 	private void rideAlong(@Nullable LivingEntity owner) {
 		Entity vehicle = this.getVehicle();
-		if (vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart) {
+		if (isSharedRide(vehicle)) {
 			boolean ownerAboard = owner != null && owner.getVehicle() == vehicle;
 			if (ownerAboard || !this.isTame()) {
 				this.leftBehindTicks = 0;
@@ -484,7 +514,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		}
 		Entity ride = rideOf(owner);
 		if (ride == null || !this.isTame() || this.isOrderedToSit() || this.isPassenger() || this.mayBeLeashed()
-				|| this.isBaby() && ride instanceof AbstractMinecart) return;
+				|| ride instanceof Camel && ride.getPassengers().size() >= 2) return;
 		double distSq = this.distanceToSqr(ride);
 		if (distSq < 3.0 * 3.0) {
 			if (this.startRiding(ride)) {
@@ -493,7 +523,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 				this.makeHappy(60);
 			}
 		} else if (distSq < 10.0 * 10.0 && this.tickCount % 10 == 0 && ride.getDeltaMovement().lengthSqr() < 0.04) {
-			this.getNavigation().moveTo(ride, 1.3);   // trot over to the parked boat or cart
+			this.getNavigation().moveTo(ride, 1.3);   // trot over to the parked boat, cart or mount
 		}
 	}
 
