@@ -19,6 +19,8 @@ public final class ModItems {
 	public static final Item EMBER_SHARD = register("ember_shard", Item::new, new Item.Properties());
 	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.KRAMPUS));
+	public static final Item PUG_SPAWN_EGG = register("pug_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.PUG));
 
 	private ModItems() {
 	}
@@ -31,6 +33,9 @@ public final class ModItems {
 	/** Called from Mythica.onInitialize so the class loads and items get registered. */
 	static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(EMBER_SHARD));
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(KRAMPUS_SPAWN_EGG));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
+			output.accept(KRAMPUS_SPAWN_EGG);
+			output.accept(PUG_SPAWN_EGG);
+		});
 	}
 }

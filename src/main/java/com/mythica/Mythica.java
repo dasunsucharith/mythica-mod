@@ -4,6 +4,7 @@ import com.mythica.entity.ModEntities;
 import com.mythica.admin.AdminPanelServer;
 import com.mythica.christmas.ChristmasWeather;
 import com.mythica.network.MythicaPayloads;
+import com.mythica.sound.ModSounds;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -18,6 +19,7 @@ public class Mythica implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModSounds.register();
 		ModEntities.register();
 		ModItems.register();
 		ChristmasWeather.register();

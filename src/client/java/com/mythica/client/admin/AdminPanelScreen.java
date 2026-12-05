@@ -98,12 +98,19 @@ public class AdminPanelScreen extends Screen {
 						"Locked keeps the current weather forever (the advance_weather game rule).")))
 				.build());
 
-		// ---- Bosses
+		// ---- Creatures
 		y = this.top + 180;
 		this.addRenderableWidget(Button.builder(Component.literal("☠ Summon Krampus").withStyle(ChatFormatting.DARK_RED),
 						b -> send(AdminAction.SUMMON_KRAMPUS, 0))
 				.bounds(x, y, half, 20)
 				.tooltip(Tooltip.create(Component.literal("Spawns Krampus 8 blocks in front of you. He fights for real.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("🐶 Spawn Pug Companion").withStyle(ChatFormatting.GOLD),
+						b -> send(AdminAction.SPAWN_PUG, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"A tame pug that follows you. Right-click: stay/follow. Sneak + right-click: pet. "
+								+ "Dye: collar colour. Meat: heal. Wears a Santa hat in Christmas Mode.")))
 				.build());
 		this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
 				.bounds(x + half + 4, this.top + PANEL_HEIGHT - 28, half, 20).build());
@@ -134,7 +141,7 @@ public class AdminPanelScreen extends Screen {
 		g.text(this.font, Component.literal("Weather").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), x, this.top + 82, 0xFFFFFFFF);
 		g.text(this.font, weatherStatus(), x, this.top + 95, 0xFFFFFFFF);
 
-		g.text(this.font, Component.literal("Bosses").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), x, this.top + 166, 0xFFFFFFFF);
+		g.text(this.font, Component.literal("Creatures").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), x, this.top + 166, 0xFFFFFFFF);
 
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}

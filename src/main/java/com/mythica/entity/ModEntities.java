@@ -23,10 +23,21 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(KRAMPUS_KEY));
 
+	private static final ResourceKey<EntityType<?>> PUG_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("pug"));
+
+	/** A small companion dog, a little over half a block wide. */
+	public static final EntityType<PugEntity> PUG = Registry.register(BuiltInRegistries.ENTITY_TYPE, PUG_KEY,
+			EntityType.Builder.of(PugEntity::new, MobCategory.CREATURE)
+					.sized(0.6f, 0.85f)
+					.eyeHeight(0.7f)
+					.clientTrackingRange(10)
+					.build(PUG_KEY));
+
 	private ModEntities() {
 	}
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(PUG, PugEntity.createAttributes());
 	}
 }

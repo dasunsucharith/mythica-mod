@@ -4,6 +4,7 @@ import com.mythica.christmas.Christmas;
 import com.mythica.christmas.MythicaWorldData;
 import com.mythica.entity.KrampusEntity;
 import com.mythica.entity.ModEntities;
+import com.mythica.entity.PugEntity;
 import com.mythica.network.MythicaPayloads.AdminAction;
 import com.mythica.network.MythicaPayloads.ChristmasSync;
 import com.mythica.network.MythicaPayloads.PanelRequest;
@@ -99,6 +100,14 @@ public final class AdminPanelServer {
 			case AdminAction.LOCK_WEATHER ->
 					overworld.getGameRules().set(GameRules.ADVANCE_WEATHER, action.value() == 0, server);
 			case AdminAction.SUMMON_KRAMPUS -> summonKrampus(player);
+			case AdminAction.SPAWN_PUG -> {
+				PugEntity pug = PugEntity.spawnCompanion(player);
+				if (pug != null) {
+					player.sendSystemMessage(Component.literal("🐾 ").append(pug.getName())
+							.append(" the pug is your new best friend! Right-click: stay/follow. Sneak + right-click: pet.")
+							.withStyle(ChatFormatting.GOLD));
+				}
+			}
 			default -> {
 			}
 		}

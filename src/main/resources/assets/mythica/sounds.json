@@ -1,0 +1,286 @@
+{
+  "entity.pug.bark": {
+    "subtitle": "subtitles.mythica.pug.bark",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/cute/bark1",
+        "pitch": 1.35,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/cute/bark2",
+        "pitch": 1.35,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/cute/bark3",
+        "pitch": 1.35,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.yip": {
+    "subtitle": "subtitles.mythica.pug.yip",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/baby/ambient1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient2",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient3",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient4",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient5",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient6",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient7",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/ambient8",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.pant": {
+    "subtitle": "subtitles.mythica.pug.pant",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/cute/panting",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/pant1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/pant2",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/pant3",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.whine": {
+    "subtitle": "subtitles.mythica.pug.whine",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/cute/whine",
+        "pitch": 1.3,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/whine1",
+        "pitch": 1.05,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/whine2",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.snort": {
+    "subtitle": "subtitles.mythica.pug.snort",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/sniff1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/fox/sniff2",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/fox/sniff3",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/fox/sniff4",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/sniffer/sniffing1",
+        "pitch": 1.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/sniffer/sniffing2",
+        "pitch": 1.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/sniffer/sniffing3",
+        "pitch": 1.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pug.sneeze": {
+    "subtitle": "subtitles.mythica.pug.sneeze",
+    "sounds": [
+      {
+        "name": "minecraft:mob/panda/sneeze1",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/panda/sneeze2",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/panda/sneeze3",
+        "pitch": 0.95,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.snore": {
+    "subtitle": "subtitles.mythica.pug.snore",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/sleep1",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/fox/sleep2",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/fox/sleep3",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/fox/sleep4",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/fox/sleep5",
+        "pitch": 0.75,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pug.hurt": {
+    "subtitle": "subtitles.mythica.pug.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/cute/hurt1",
+        "pitch": 1.35,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/cute/hurt2",
+        "pitch": 1.35,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/cute/hurt3",
+        "pitch": 1.35,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.death": {
+    "subtitle": "subtitles.mythica.pug.death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/cute/death",
+        "pitch": 1.35,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.step": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/baby/step1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/step2",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/step3",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/step4",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wolf/baby/step5",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.shake": {
+    "subtitle": "subtitles.mythica.pug.shake",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/shake",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pug.jingle": {
+    "subtitle": "subtitles.mythica.pug.jingle",
+    "sounds": [
+      {
+        "name": "minecraft:note/bell",
+        "pitch": 1.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:note/bell",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ]
+  }
+}

@@ -11,6 +11,7 @@ public class MythicaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRenderers.register(ModEntities.KRAMPUS, KrampusRenderer::new);
+		EntityRenderers.register(ModEntities.PUG, PugRenderer::new);
 		AdminPanelClient.register();
 	}
 }

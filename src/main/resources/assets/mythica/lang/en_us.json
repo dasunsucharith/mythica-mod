@@ -3,5 +3,18 @@
   "item.mythica.krampus_spawn_egg": "Krampus Spawn Egg",
   "entity.mythica.krampus": "Krampus",
   "key.mythica.admin_panel": "Open Mythica Admin Panel",
-  "key.category.mythica.mythica": "Mythica"
+  "key.category.mythica.mythica": "Mythica",
+  "entity.mythica.pug": "Pug",
+  "item.mythica.pug_spawn_egg": "Pug Spawn Egg",
+  "subtitles.mythica.pug.bark": "Pug barks",
+  "subtitles.mythica.pug.yip": "Pug yips happily",
+  "subtitles.mythica.pug.pant": "Pug pants",
+  "subtitles.mythica.pug.whine": "Pug whines",
+  "subtitles.mythica.pug.snort": "Pug snorts",
+  "subtitles.mythica.pug.sneeze": "Pug sneezes",
+  "subtitles.mythica.pug.snore": "Pug snores",
+  "subtitles.mythica.pug.hurt": "Pug yelps",
+  "subtitles.mythica.pug.death": "Pug dies",
+  "subtitles.mythica.pug.shake": "Pug shakes off water",
+  "subtitles.mythica.pug.jingle": "Collar bell jingles"
 }

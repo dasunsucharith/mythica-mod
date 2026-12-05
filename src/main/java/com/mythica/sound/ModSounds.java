@@ -1,0 +1,39 @@
+package com.mythica.sound;
+
+import com.mythica.Mythica;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+
+/**
+ * Mythica sound events. Each one is defined in assets/mythica/sounds.json, which mostly
+ * points at vanilla wolf, panda and fox sounds pitched up to sound like a small pug.
+ */
+public final class ModSounds {
+	public static final SoundEvent PUG_BARK = register("entity.pug.bark");
+	public static final SoundEvent PUG_YIP = register("entity.pug.yip");
+	public static final SoundEvent PUG_PANT = register("entity.pug.pant");
+	public static final SoundEvent PUG_WHINE = register("entity.pug.whine");
+	public static final SoundEvent PUG_SNORT = register("entity.pug.snort");
+	public static final SoundEvent PUG_SNEEZE = register("entity.pug.sneeze");
+	public static final SoundEvent PUG_SNORE = register("entity.pug.snore");
+	public static final SoundEvent PUG_HURT = register("entity.pug.hurt");
+	public static final SoundEvent PUG_DEATH = register("entity.pug.death");
+	public static final SoundEvent PUG_STEP = register("entity.pug.step");
+	public static final SoundEvent PUG_SHAKE = register("entity.pug.shake");
+	public static final SoundEvent PUG_JINGLE = register("entity.pug.jingle");
+
+	private ModSounds() {
+	}
+
+	private static SoundEvent register(String name) {
+		Identifier id = Mythica.id(name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	/** Called from Mythica.onInitialize so the class loads and the sounds get registered. */
+	public static void register() {
+	}
+}
