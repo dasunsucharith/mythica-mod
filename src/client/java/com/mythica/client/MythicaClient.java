@@ -1,0 +1,14 @@
+package com.mythica.client;
+
+import com.mythica.entity.ModEntities;
+
+import net.fabricmc.api.ClientModInitializer;
+
+import net.minecraft.client.renderer.entity.EntityRenderers;
+
+public class MythicaClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		EntityRenderers.register(ModEntities.KRAMPUS, KrampusRenderer::new);
+	}
+}

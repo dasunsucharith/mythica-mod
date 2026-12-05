@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "mythica",
+	"version": "${version}",
+	"name": "Mythica",
+	"description": "Custom creatures, items and bosses for the Mythica survival world.",
+	"authors": [
+		"Dasun"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/mythica/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.mythica.Mythica"
+		],
+		"client": [
+			"com.mythica.client.MythicaClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"geckolib": ">=5.5.7"
+	}
+}

@@ -1,0 +1,36 @@
+package com.mythica;
+
+import java.util.function.Function;
+
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+
+import com.mythica.entity.ModEntities;
+
+/** All Mythica items. Add new ones here, plus a texture, model and name in resources. */
+public final class ModItems {
+	public static final Item EMBER_SHARD = register("ember_shard", Item::new, new Item.Properties());
+	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.KRAMPUS));
+
+	private ModItems() {
+	}
+
+	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Mythica.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+	}
+
+	/** Called from Mythica.onInitialize so the class loads and items get registered. */
+	static void register() {
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(EMBER_SHARD));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(KRAMPUS_SPAWN_EGG));
+	}
+}
