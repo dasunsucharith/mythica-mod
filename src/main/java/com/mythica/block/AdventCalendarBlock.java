@@ -1,6 +1,16 @@
 package com.mythica.block;
 
+import com.mythica.ModItems;
+import com.mythica.story.Chapter1;
 import com.mythica.story.Prologue;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * The Advent Calendar Pip gives the player. It lives at the player's base: 24 little doors
  * and a star at the top whose five points light up as the Star Fragments come home
  * ({@link #FRAGMENTS} 0-5; kept when the calendar is picked up and placed again).
- * Placing it during the Prologue is what starts Chapter 1.
+ * Placing it during the Prologue is what starts Chapter 1; right-clicking it with a Star
+ * Fragment puts the fragment home and opens that day's door.
  */
 public class AdventCalendarBlock extends HorizontalDirectionalBlock {
 	public static final IntegerProperty FRAGMENTS = IntegerProperty.create("fragments", 0, 5);
@@ -48,5 +59,24 @@ public class AdventCalendarBlock extends HorizontalDirectionalBlock {
 		if (level instanceof ServerLevel server && by instanceof ServerPlayer player) {
 			Prologue.onCalendarPlaced(server, pos, player);
 		}
+	}
+
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			InteractionHand hand, BlockHitResult hit) {
+		if (!stack.is(ModItems.STAR_FRAGMENT)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		int fragments = state.getValue(FRAGMENTS);
+		if (fragments >= 5) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (level instanceof ServerLevel server) {
+			level.setBlock(pos, state.setValue(FRAGMENTS, fragments + 1), Block.UPDATE_ALL);
+			stack.consume(1, player);
+			server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0.08);
+			server.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 25, 0.2, 0.3, 0.2, 0.12);
+			level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 1.0F);
+			level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.0F, 1.2F);
+			level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.4F);
+			if (player instanceof ServerPlayer sp) Chapter1.onFragmentInserted(server, pos, sp, fragments + 1);
+		}
+		return InteractionResult.SUCCESS;
 	}
 }

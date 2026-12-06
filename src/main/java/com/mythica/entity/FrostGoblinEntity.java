@@ -126,6 +126,30 @@ public class FrostGoblinEntity extends Monster implements GeoEntity {
 		return !this.loot.isEmpty();
 	}
 
+	/** Story thief: swipes something from the player's hotbar from where it stands. */
+	public boolean steal(Player player) {
+		return this.snatchFrom(player);
+	}
+
+	/** A giggle and a little gloat. */
+	public void giggle() {
+		this.act(Act.GIGGLE);
+		this.playSound(ModSounds.GOBLIN_CACKLE, 1.0F, 1.3F);
+	}
+
+	/** Puts something in the sack (the story's thief starts out holding the Star Fragment). */
+	public void addLootForStory(ItemStack stack) {
+		this.loot.add(stack);
+		this.setPersistenceRequired();
+	}
+
+	/** Empties the sack (the story hands stolen things back when it tidies goblins away). */
+	public List<ItemStack> takeLoot() {
+		List<ItemStack> all = List.copyOf(this.loot);
+		this.loot.clear();
+		return all;
+	}
+
 	// ------------------------------------------------------------------ saving
 
 	@Override

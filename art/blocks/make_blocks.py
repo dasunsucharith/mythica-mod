@@ -196,6 +196,30 @@ save_json(os.path.join(ROOT, 'data', 'mythica', 'loot_table', 'blocks', 'advent_
                'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 save_json(os.path.join(ROOT, 'data', 'mythica', 'loot_table', 'blocks', 'paw_print.json'), {'type': 'minecraft:block', 'pools': []})
 
+# ============================================================================ star fragment (item)
+# One point of the Christmas Star, snapped off: a golden spike with a jagged broken base.
+ITEM_TEX = os.path.join(A, 'textures', 'item')
+os.makedirs(ITEM_TEX, exist_ok=True)
+os.makedirs(os.path.join(A, 'models', 'item'), exist_ok=True)
+frag = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+fd = ImageDraw.Draw(frag)
+OUT = (150, 96, 20, 255)
+shard = [(12.5, 1.5), (14.2, 3.2), (9.6, 9.8), (8.0, 12.6), (6.4, 11.4), (4.6, 13.8), (2.4, 12.6), (3.4, 10.0), (1.6, 8.6), (4.8, 7.4)]
+fd.polygon(shard, fill=(255, 196, 52, 255), outline=OUT)
+fd.polygon([(12.5, 2.4), (13.4, 3.3), (8.6, 9.2), (6.0, 8.6)], fill=(255, 236, 150, 255))   # the bright ridge
+fp = frag.load()
+for x, y in ((12, 2), (13, 3), (11, 4), (5, 10), (4, 11)):
+    fp[x, y] = (255, 252, 230, 255)
+for x, y in ((2, 3), (14, 9), (9, 14)):                                                       # sparkles
+    fp[x, y] = (255, 250, 210, 255)
+for x, y in ((2, 2), (2, 4), (1, 3), (3, 3)):
+    fp[x, y] = (255, 226, 120, 200)
+frag.save(os.path.join(ITEM_TEX, 'star_fragment.png'))
+save_json(os.path.join(A, 'models', 'item', 'star_fragment.json'),
+          {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'mythica:item/star_fragment'}})
+save_json(os.path.join(A, 'items', 'star_fragment.json'),
+          {'model': {'type': 'minecraft:model', 'model': 'mythica:item/star_fragment'}})
+
 # a preview sheet to eyeball
 sheet = Image.new('RGBA', (32 * 8, 32 * 2), (40, 44, 60, 255))
 sheet.alpha_composite(Image.open(os.path.join(TEX, 'paw_print.png')).resize((32, 32), Image.NEAREST), (0, 0))
@@ -203,5 +227,6 @@ for i, (n, _, _) in enumerate(COLORS):
     sheet.alpha_composite(Image.open(os.path.join(TEX, f'present_{n}.png')).resize((32, 32), Image.NEAREST), (32 + 32 * i, 0))
 for f in range(6):
     sheet.alpha_composite(Image.open(os.path.join(TEX, f'advent_calendar_front_{f}.png')), (32 * f, 32))
+sheet.alpha_composite(frag.resize((32, 32), Image.NEAREST), (32 * 6, 32))
 sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save('D:/Blender/blocks_sheet.png')
 print('blocks written')

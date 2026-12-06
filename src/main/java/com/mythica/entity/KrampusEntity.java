@@ -89,6 +89,8 @@ public class KrampusEntity extends Monster implements GeoEntity {
 	private int dreadPulseTimer;
 	private long lastCombatIntro = Long.MIN_VALUE;
 	private boolean inCombat;
+	/** A story cameo: no boss bar, no AI (the story moves him), can't be hurt, never saved. */
+	private boolean cameo;
 
 	public KrampusEntity(EntityType<? extends KrampusEntity> type, Level level) {
 		super(type, level);
@@ -122,9 +124,29 @@ public class KrampusEntity extends Monster implements GeoEntity {
 
 	// ------------------------------------------------------------------ AI
 
+	/** Turns this Krampus into a story cameo (see {@link #cameo}). Call before adding him to the level. */
+	public void setCameo() {
+		this.cameo = true;
+		this.setNoAi(true);
+		this.setPermanentlyInvulnerable(true);
+		this.setSilent(true);
+		this.setNoGravity(true);
+		this.hasRisen = true;
+	}
+
+	public boolean isCameo() {
+		return this.cameo;
+	}
+
+	@Override
+	public boolean shouldBeSaved() {
+		return !this.cameo && super.shouldBeSaved();
+	}
+
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (this.cameo) return;
 		this.bossBar.setProgress(this.getHealth() / this.getMaxHealth());
 
 		if (!this.hasRisen) {
@@ -316,7 +338,7 @@ public class KrampusEntity extends Monster implements GeoEntity {
 	@Override
 	public void startSeenByPlayer(ServerPlayer player) {
 		super.startSeenByPlayer(player);
-		this.bossBar.addPlayer(player);
+		if (!this.cameo) this.bossBar.addPlayer(player);
 	}
 
 	@Override

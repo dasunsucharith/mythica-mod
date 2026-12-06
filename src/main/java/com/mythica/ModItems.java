@@ -17,6 +17,8 @@ import com.mythica.entity.ModEntities;
 /** All Mythica items. Add new ones here, plus a texture, model and name in resources. */
 public final class ModItems {
 	public static final Item EMBER_SHARD = register("ember_shard", Item::new, new Item.Properties());
+	public static final Item STAR_FRAGMENT = register("star_fragment", com.mythica.item.StarFragmentItem::new,
+			new Item.Properties().stacksTo(5).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
 	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.KRAMPUS));
 	public static final Item PUG_SPAWN_EGG = register("pug_spawn_egg", SpawnEggItem::new,
@@ -44,7 +46,10 @@ public final class ModItems {
 
 	/** Called from Mythica.onInitialize so the class loads and items get registered. */
 	static void register() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(EMBER_SHARD));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
+			output.accept(EMBER_SHARD);
+			output.accept(STAR_FRAGMENT);
+		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(KRAMPUS_SPAWN_EGG);
 			output.accept(PUG_SPAWN_EGG);

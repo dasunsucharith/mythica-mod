@@ -398,29 +398,35 @@ public final class Prologue {
 	}
 
 	/** Makes sure Pip is with the hero as a companion (after a jump past the crash scene). */
-	private static void companionPip(ServerPlayer hero) {
+	static @Nullable PipEntity companionPip(ServerPlayer hero) {
 		ServerLevel level = hero.level();
 		List<PipEntity> pips = level.getEntitiesOfClass(PipEntity.class, hero.getBoundingBox().inflate(48),
 				p -> p.entityTags().contains(TAG));
 		PipEntity pip = pips.isEmpty() ? PipEntity.spawnNear(hero) : pips.getFirst();
-		if (pip == null) return;
+		if (pip == null) return null;
 		pip.addTag(TAG);
 		pip.setDazed(false);
 		pip.follow(hero);
+		return pip;
 	}
 
 	// ================================================================== the crash site
 
 	/** Picks a spot about 170 blocks ahead of the player: dry, not too steep. Loads (generates) chunks. */
 	static BlockPos chooseSite(ServerLevel level, ServerPlayer hero) {
+		return chooseSite(level, hero, CRASH_DISTANCE);
+	}
+
+	/** Picks a dry, fairly flat spot about {@code distance} blocks ahead of the player. */
+	static BlockPos chooseSite(ServerLevel level, ServerPlayer hero, int distance) {
 		Vec3 look = hero.getLookAngle().multiply(1, 0, 1);
 		if (look.lengthSqr() < 1.0E-4) look = new Vec3(0, 0, 1);
 		look = look.normalize();
 		BlockPos fallback = null;
 		for (int turn : new int[] {0, 25, -25, 50, -50, 80, -80, 120, -120, 180}) {
 			Vec3 d = look.yRot(turn * Mth.DEG_TO_RAD);
-			int x = Mth.floor(hero.getX() + d.x * CRASH_DISTANCE);
-			int z = Mth.floor(hero.getZ() + d.z * CRASH_DISTANCE);
+			int x = Mth.floor(hero.getX() + d.x * distance);
+			int z = Mth.floor(hero.getZ() + d.z * distance);
 			BlockPos pos = surface(level, x, z);
 			if (fallback == null) fallback = pos;
 			if (goodSite(level, pos)) return pos;
