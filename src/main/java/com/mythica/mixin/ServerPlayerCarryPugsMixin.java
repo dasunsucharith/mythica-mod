@@ -18,7 +18,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Lets Chico log out and back in with the player. See {@link PugCarrier}.
@@ -59,15 +61,20 @@ public abstract class ServerPlayerCarryPugsMixin implements PugCarrier {
 	@Inject(method = "loadAndSpawnParentVehicle", at = @At("TAIL"))
 	private void mythica$spawnPugs(ValueInput input, CallbackInfo ci) {
 		ServerPlayer self = (ServerPlayer) (Object) this;
-		ServerLevel level = self.level();
+		// Pugs only live in the Overworld. If the player logs in somewhere else, they wait at spawn.
+		boolean withPlayer = PugEntity.isHome(self.level());
+		ServerLevel level = withPlayer ? self.level() : self.level().getServer().overworld();
+		Vec3 pos = withPlayer ? self.position() : Vec3.atBottomCenterOf(level.getHeightmapPos(
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level.getRespawnData().pos()));
 		for (ValueInput pugInput : input.childrenListOrEmpty(MYTHICA_PUGS)) {
 			Entity loaded = EntityType.loadEntityRecursive(pugInput, level, EntitySpawnReason.LOAD, entity -> {
-				entity.snapTo(self.getX(), self.getY(), self.getZ(), self.getYRot(), 0f);
+				entity.snapTo(pos.x, pos.y, pos.z, self.getYRot(), 0f);
 				return level.addWithUUID(entity) ? entity : null;
 			});
 			if (loaded instanceof PugEntity pug) {
-				pug.tryToTeleportToOwner();   // step off the owner's toes if there's room
 				pug.fallDistance = 0;
+				if (withPlayer) pug.tryToTeleportToOwner();   // step off the owner's toes if there's room
+				else pug.waitForOwner();
 			} else {
 				Mythica.LOGGER.warn("Couldn't bring a pug back for {} (it may already be in the world)", self.getPlainTextName());
 			}

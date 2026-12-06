@@ -88,6 +88,8 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	public static final String ACTIONS = "actions";
 	private int leftBehindTicks;
+	/** Left sitting in the Overworld while the owner is off in another dimension. */
+	private boolean waitingForOwner;
 	/** Every companion pug is called Chico. */
 	public static final String NAME = "Chico";
 
@@ -174,12 +176,14 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
+		output.putBoolean("WaitingForOwner", this.waitingForOwner);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.setCollarColor(input.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DyeColor.RED));
+		this.waitingForOwner = input.getBooleanOr("WaitingForOwner", false);
 	}
 
 	// ------------------------------------------------------------------ state
@@ -299,6 +303,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	private void toggleStay(Player player) {
 		boolean stay = !this.isOrderedToSit();
 		this.setOrderedToSit(stay);
+		this.waitingForOwner = false;
 		this.jumping = false;
 		this.navigation.stop();
 		this.setTarget(null);
@@ -447,6 +452,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 			}
 		}
 
+		this.stayInOverworld(level, owner);
 		this.rideAlong(owner);
 
 		// Random cute tricks while standing about.
@@ -607,6 +613,71 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 				&& !pug.isInSittingPose() && this.isInLove() && pug.isInLove();
 	}
 
+	// ------------------------------------------------------------------ overworld only
+
+	/** A tame pug lives in the Overworld: it never follows its owner into the Nether, the End or other dimensions. */
+	public static boolean isHome(Level level) {
+		return level.dimension() == Level.OVERWORLD;
+	}
+
+	/** Sits down where it is to wait for the owner to come back to the Overworld. */
+	public void waitForOwner() {
+		if (this.isPassenger()) this.stopRiding();
+		this.setOrderedToSit(true);
+		this.waitingForOwner = true;
+		this.navigation.stop();
+		this.playSound(ModSounds.PUG_WHINE, 0.6F, this.getVoicePitch());
+	}
+
+	private void stayInOverworld(ServerLevel level, @Nullable LivingEntity owner) {
+		if (!this.isTame()) return;
+		if (!isHome(level)) {
+			// Got into another dimension somehow (from before this rule, or a command): go home.
+			if (this.tickCount % 20 == 0) this.sendHome(level.getServer().overworld());
+			return;
+		}
+		// The owner is back: jump up and say hello.
+		if (this.waitingForOwner && owner != null && owner.level() == level && this.distanceToSqr(owner) < 16 * 16) {
+			this.waitingForOwner = false;
+			this.setOrderedToSit(false);
+			this.wakeUp();
+			this.makeHappy(120);
+			this.playSound(ModSounds.PUG_BARK, 1.0F, this.getVoicePitch());
+			this.queueTrick(Trick.HAPPY_HOP, 1);
+		}
+	}
+
+	/** Moves to the owner if they're in the Overworld, otherwise to the world spawn to wait. */
+	private void sendHome(ServerLevel overworld) {
+		LivingEntity owner = this.getOwner();
+		boolean toOwner = owner != null && owner.level() == overworld;
+		Vec3 target = toOwner ? owner.position()
+				: Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+						overworld.getRespawnData().pos()));
+		Entity moved = this.teleport(new TeleportTransition(overworld, target, Vec3.ZERO, this.getYRot(), 0f,
+				TeleportTransition.DO_NOTHING));
+		if (moved instanceof PugEntity pug) {
+			pug.fallDistance = 0;
+			if (toOwner) pug.tryToTeleportToOwner();
+			else pug.waitForOwner();
+		}
+	}
+
+	@Override
+	public @Nullable Entity teleport(TeleportTransition transition) {
+		// Portals, riding through a portal with the owner, commands: a tame pug stays in the Overworld.
+		if (this.isTame() && isHome(this.level()) && !isHome(transition.newLevel())) {
+			this.waitForOwner();
+			return null;
+		}
+		return super.teleport(transition);
+	}
+
+	@Override
+	public boolean canTeleport(Level from, Level to) {
+		return (!this.isTame() || isHome(to)) && super.canTeleport(from, to);
+	}
+
 	// ------------------------------------------------------------------ following through teleports
 
 	/** Pugs close enough to the owner to count as "with" them, that aren't told to stay. */
@@ -639,6 +710,15 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	public void followOwnerThroughTeleport(ServerPlayer owner) {
 		if (!this.isAlive() || this.isOrderedToSit() || this.mayBeLeashed() || owner.isSpectator()) return;
 		ServerLevel target = owner.level();
+		if (!isHome(target)) {
+			// Owner left the Overworld: Chico stays behind and waits for them.
+			if (isHome(this.level())) {
+				this.waitForOwner();
+				owner.sendOverlayMessage(Component.literal("🐾 ").append(this.getName())
+						.append(" is waiting for you in the Overworld.").withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
 		if (this.level() == target && this.distanceToSqr(owner) < 144.0) return;
 		if (this.isPassenger()) this.stopRiding();   // was riding along in the owner's boat or cart
 		Entity moved = this.teleport(new TeleportTransition(target, owner.position(), Vec3.ZERO,
