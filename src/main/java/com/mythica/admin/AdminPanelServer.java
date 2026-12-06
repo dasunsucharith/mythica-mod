@@ -19,12 +19,14 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.WeatherData;
@@ -108,9 +110,31 @@ public final class AdminPanelServer {
 							.withStyle(ChatFormatting.GOLD));
 				}
 			}
+			case AdminAction.DESPAWN_PUGS -> {
+				int removed = despawnPugs(server);
+				player.sendSystemMessage(Component.literal(removed == 0
+						? "There are no pugs nearby to despawn."
+						: "🐾 Despawned " + removed + (removed == 1 ? " pug." : " pugs.")).withStyle(ChatFormatting.GOLD));
+			}
 			default -> {
 			}
 		}
+	}
+
+	/**
+	 * Removes every pug in the loaded parts of every dimension, with a puff of smoke.
+	 * Pugs in unloaded areas, or packed into an offline player's save, are left alone.
+	 */
+	private static int despawnPugs(MinecraftServer server) {
+		int removed = 0;
+		for (ServerLevel level : server.getAllLevels()) {
+			for (PugEntity pug : level.getEntities(EntityTypeTest.forClass(PugEntity.class), PugEntity::isAlive)) {
+				level.sendParticles(ParticleTypes.POOF, pug.getX(), pug.getY() + 0.4, pug.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+				pug.discard();
+				removed++;
+			}
+		}
+		return removed;
 	}
 
 	public static void setChristmas(MinecraftServer server, boolean on) {

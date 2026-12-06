@@ -54,6 +54,7 @@ public final class MythicaPayloads {
 		public static final int LOCK_WEATHER = 4;
 		public static final int SUMMON_KRAMPUS = 5;
 		public static final int SPAWN_PUG = 6;
+		public static final int DESPAWN_PUGS = 7;
 
 		public static final Type<AdminAction> TYPE = new Type<>(Mythica.id("admin_action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, AdminAction> CODEC = StreamCodec.composite(

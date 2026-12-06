@@ -27,6 +27,10 @@ public class AdminPanelScreen extends Screen {
 	private static final String[] DURATION_LABELS = {"5 min", "20 min", "1 hour", "Random"};
 	private static int durationIndex = 1;
 
+	/** The despawn button needs a second click within this many ticks. */
+	private static final int CONFIRM_TICKS = 60;
+	private int despawnConfirmTicks;
+
 	private PanelState state;
 	private int left;
 	private int top;
@@ -112,6 +116,24 @@ public class AdminPanelScreen extends Screen {
 						"A tame pug that follows you. Right-click: stay/follow. Sneak + right-click: pet. "
 								+ "Dye: collar colour. Meat: heal. Wears a Santa hat in Christmas Mode.")))
 				.build());
+		boolean confirming = this.despawnConfirmTicks > 0;
+		this.addRenderableWidget(Button.builder(confirming
+								? Component.literal("Click again to confirm").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+								: Component.literal("💨 Despawn Pugs"),
+						b -> {
+							if (this.despawnConfirmTicks > 0) {
+								this.despawnConfirmTicks = 0;
+								send(AdminAction.DESPAWN_PUGS, 0);
+							} else {
+								this.despawnConfirmTicks = CONFIRM_TICKS;
+								this.rebuildWidgets();
+							}
+						})
+				.bounds(x, this.top + PANEL_HEIGHT - 28, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Removes every pug in the loaded world, Chico included (yours and other players'). "
+								+ "Click twice to confirm. Spawn a fresh Chico with the button above.")))
+				.build());
 		this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
 				.bounds(x + half + 4, this.top + PANEL_HEIGHT - 28, half, 20).build());
 	}
@@ -119,6 +141,7 @@ public class AdminPanelScreen extends Screen {
 	@Override
 	public void tick() {
 		super.tick();
+		if (this.despawnConfirmTicks > 0 && --this.despawnConfirmTicks == 0) this.rebuildWidgets();
 		if (++this.refreshTimer >= 40) {
 			this.refreshTimer = 0;
 			ClientPlayNetworking.send(new PanelRequest(true));
