@@ -687,5 +687,121 @@
       "mythica:goblin/crackle2",
       "mythica:goblin/crackle3"
     ]
+  },
+  "entity.snow_fairy.voice": {
+    "subtitle": "subtitles.mythica.snow_fairy.voice",
+    "sounds": [
+      {
+        "name": "minecraft:mob/allay/idle_without_item1",
+        "pitch": 1.45,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/idle_without_item2",
+        "pitch": 1.45,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/idle_without_item3",
+        "pitch": 1.45,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/idle_without_item4",
+        "pitch": 1.45,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/item_given1",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/item_given2",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/item_given3",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/item_given4",
+        "pitch": 1.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.snow_fairy.chime": {
+    "subtitle": "subtitles.mythica.snow_fairy.chime",
+    "sounds": [
+      {
+        "name": "mythica:fairy/chime1",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:fairy/chime2",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:fairy/chime3",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:fairy/chime4",
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.snow_fairy.flutter": {
+    "subtitle": "subtitles.mythica.snow_fairy.flutter",
+    "sounds": [
+      {
+        "name": "mythica:fairy/flutter1",
+        "volume": 1.0
+      },
+      {
+        "name": "mythica:fairy/flutter2",
+        "volume": 1.0
+      },
+      {
+        "name": "mythica:fairy/flutter3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.snow_fairy.found": {
+    "subtitle": "subtitles.mythica.snow_fairy.found",
+    "sounds": [
+      {
+        "name": "mythica:fairy/found",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.snow_fairy.poof": {
+    "subtitle": "subtitles.mythica.snow_fairy.poof",
+    "sounds": [
+      {
+        "name": "mythica:fairy/poof",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.snow_fairy.hurt": {
+    "subtitle": "subtitles.mythica.snow_fairy.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/allay/hurt1",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/hurt2",
+        "pitch": 1.5,
+        "volume": 1.0
+      }
+    ]
   }
 }

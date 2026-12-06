@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -58,6 +59,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(FROST_GOBLIN_KEY));
 
+	private static final ResourceKey<EntityType<?>> SNOW_FAIRY_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("snow_fairy"));
+
+	/** A tiny glowing flyer, about the size of an allay. */
+	public static final EntityType<SnowFairyEntity> SNOW_FAIRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, SNOW_FAIRY_KEY,
+			EntityType.Builder.of(SnowFairyEntity::new, MobCategory.AMBIENT)
+					.sized(0.4f, 0.7f)
+					.eyeHeight(0.55f)
+					.clientTrackingRange(10)
+					.build(SNOW_FAIRY_KEY));
+
 	private ModEntities() {
 	}
 
@@ -72,5 +83,13 @@ public final class ModEntities {
 		SpawnPlacements.register(FROST_GOBLIN, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				FrostGoblinEntity::checkSpawnRules);
 		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, FROST_GOBLIN, 12, 1, 2);
+
+		// Snow Fairies flutter about forests and taigas at night in Christmas Mode
+		// (checked in SnowFairyEntity.checkSpawnRules).
+		FabricDefaultAttributeRegistry.register(SNOW_FAIRY, SnowFairyEntity.createAttributes());
+		SpawnPlacements.register(SNOW_FAIRY, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				SnowFairyEntity::checkSpawnRules);
+		BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)),
+				MobCategory.AMBIENT, SNOW_FAIRY, 8, 1, 2);
 	}
 }

@@ -51,6 +51,15 @@ public final class ModSounds {
 	public static final SoundEvent GOBLIN_WHOOSH = register("entity.frost_goblin.whoosh");
 	public static final SoundEvent GOBLIN_CRACKLE = register("entity.frost_goblin.crackle");
 
+	// Snow Fairy: allay voice pitched up; chimes, flutter, found and poof are synthesized by
+	// art/fairy/synth_sounds.py (assets/mythica/sounds/fairy).
+	public static final SoundEvent FAIRY_VOICE = register("entity.snow_fairy.voice");
+	public static final SoundEvent FAIRY_CHIME = register("entity.snow_fairy.chime");
+	public static final SoundEvent FAIRY_FLUTTER = register("entity.snow_fairy.flutter");
+	public static final SoundEvent FAIRY_FOUND = register("entity.snow_fairy.found");
+	public static final SoundEvent FAIRY_POOF = register("entity.snow_fairy.poof");
+	public static final SoundEvent FAIRY_HURT = register("entity.snow_fairy.hurt");
+
 	private ModSounds() {
 	}
 

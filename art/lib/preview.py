@@ -5,7 +5,7 @@
 A shot is  name=anim@time+anim@time[:azimuth]  (later animations win per bone) or
 name=rest[:azimuth]. With no shots it renders front/side/back/hero views, a 4-up turnaround
 sheet (turnaround.png) and saves <name>_preview.blend in out_dir.
-Azimuths: front 90, side 0 (model's right side), back 270, hero 55.
+Set PREVIEW_BG="r,g,b" (0-1) for a different backdrop. Azimuths: front 90, side 0 (model's right side), back 270, hero 55.
 """
 import bpy, json, math, os, sys
 from mathutils import Matrix, Vector
@@ -118,7 +118,9 @@ except Exception:
     pass
 
 world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True
-world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.86, 0.87, 0.9, 1)
+# PREVIEW_BG="r,g,b" (0-1) picks a different backdrop, e.g. night blue for glowing creatures
+BG = tuple(float(v) for v in os.environ.get('PREVIEW_BG', '0.86,0.87,0.9').split(','))
+world.node_tree.nodes['Background'].inputs['Color'].default_value = BG + (1,)
 for name, energy, rot in (('sun', 3.2, (50, 0, 35)), ('fill', 1.2, (65, 0, 215))):
     l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN'))
     l.data.energy = energy; l.rotation_euler = [math.radians(a) for a in rot]
@@ -126,7 +128,7 @@ for name, energy, rot in (('sun', 3.2, (50, 0, 35)), ('fill', 1.2, (65, 0, 215))
 ground = bpy.data.meshes.new('ground')
 ground.from_pydata([(-8, -8, 0), (8, -8, 0), (8, 8, 0), (-8, 8, 0)], [], [(0, 1, 2, 3)])
 gm = bpy.data.materials.new('ground'); gm.use_nodes = True
-gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.8, 0.8, 0.82, 1)
+gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = tuple(min(1, c * 0.93) for c in BG) + (1,)
 ground.materials.append(gm)
 scene.collection.objects.link(bpy.data.objects.new('ground', ground))
 

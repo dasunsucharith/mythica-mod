@@ -40,5 +40,13 @@
   "subtitles.mythica.frost_goblin.bell": "Rusty bell clanks",
   "subtitles.mythica.frost_goblin.shatter": "Ice shatters",
   "subtitles.mythica.frost_goblin.whoosh": "Something swipes",
-  "subtitles.mythica.frost_goblin.crackle": "Frost crackles"
+  "subtitles.mythica.frost_goblin.crackle": "Frost crackles",
+  "entity.mythica.snow_fairy": "Snow Fairy",
+  "item.mythica.snow_fairy_spawn_egg": "Snow Fairy Spawn Egg",
+  "subtitles.mythica.snow_fairy.voice": "Snow Fairy giggles",
+  "subtitles.mythica.snow_fairy.chime": "Fairy chimes twinkle",
+  "subtitles.mythica.snow_fairy.flutter": "Tiny wings flutter",
+  "subtitles.mythica.snow_fairy.found": "Something magical sparkles",
+  "subtitles.mythica.snow_fairy.poof": "Snow Fairy vanishes",
+  "subtitles.mythica.snow_fairy.hurt": "Snow Fairy squeaks"
 }

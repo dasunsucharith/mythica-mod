@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  */
 public class AdminPanelScreen extends Screen {
 	private static final int PANEL_WIDTH = 300;
-	private static final int PANEL_HEIGHT = 284;
+	private static final int PANEL_HEIGHT = 308;
 	private static final int ROW = 24;
 
 	/** Weather duration choices in ticks; 0 = let Minecraft pick a random length. */
@@ -138,6 +138,18 @@ public class AdminPanelScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Remove Goblins"), b -> send(AdminAction.DESPAWN_GOBLINS, 0))
 				.bounds(x + half + 4, y, half, 20)
 				.tooltip(Tooltip.create(Component.literal("Removes every Frost Goblin in the loaded world. Stolen items drop on the ground.")))
+				.build());
+		y += 24;
+		this.addRenderableWidget(Button.builder(Component.literal("✦ Spawn Snow Fairy").withStyle(ChatFormatting.AQUA),
+						b -> send(AdminAction.SPAWN_FAIRY, 0))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Spawns a Snow Fairy in front of you. Stay near her: in about 10 seconds she may beckon "
+								+ "and lead you to a hidden gift. Hitting her makes her vanish.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Remove Fairies"), b -> send(AdminAction.DESPAWN_FAIRIES, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Every Snow Fairy in the loaded world flutters away.")))
 				.build());
 		boolean confirming = this.despawnConfirmTicks > 0;
 		this.addRenderableWidget(Button.builder(confirming

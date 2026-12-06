@@ -134,6 +134,18 @@ public final class AdminPanelServer {
 						: "❄ Removed " + removed + (removed == 1 ? " Frost Goblin" : " Frost Goblins")
 								+ " (anything they stole was dropped).").withStyle(ChatFormatting.AQUA));
 			}
+			case AdminAction.SPAWN_FAIRY -> {
+				if (com.mythica.entity.SnowFairyEntity.spawnNear(player) != null) {
+					player.sendSystemMessage(Component.literal("✦ A Snow Fairy appeared! Stay close, she may lead you to a gift.")
+							.withStyle(ChatFormatting.AQUA));
+				}
+			}
+			case AdminAction.DESPAWN_FAIRIES -> {
+				int removed = com.mythica.entity.SnowFairyEntity.despawnAll(server);
+				player.sendSystemMessage(Component.literal(removed == 0 ? "There are no Snow Fairies nearby."
+						: "✦ " + removed + (removed == 1 ? " Snow Fairy" : " Snow Fairies") + " fluttered away.")
+						.withStyle(ChatFormatting.AQUA));
+			}
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0

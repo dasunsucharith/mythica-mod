@@ -14,6 +14,7 @@ public class MythicaClient implements ClientModInitializer {
 		EntityRenderers.register(ModEntities.PUG, PugRenderer::new);
 		EntityRenderers.register(ModEntities.PIP, PipRenderer::new);
 		EntityRenderers.register(ModEntities.FROST_GOBLIN, FrostGoblinRenderer::new);
+		EntityRenderers.register(ModEntities.SNOW_FAIRY, SnowFairyRenderer::new);
 		AdminPanelClient.register();
 	}
 }
