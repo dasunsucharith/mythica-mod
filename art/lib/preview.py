@@ -5,7 +5,9 @@
 A shot is  name=anim@time+anim@time[:azimuth]  (later animations win per bone) or
 name=rest[:azimuth]. With no shots it renders front/side/back/hero views, a 4-up turnaround
 sheet (turnaround.png) and saves <name>_preview.blend in out_dir.
-Set PREVIEW_BG="r,g,b" (0-1) for a different backdrop. Azimuths: front 90, side 0 (model's right side), back 270, hero 55.
+Set PREVIEW_BG="r,g,b" (0-1) for a different backdrop. PREVIEW_FOCUS=<bone> frames just that
+bone and its children (e.g. head, for dialogue portraits) in a square PREVIEW_SIZE image
+(default 256) with a transparent background. Azimuths: front 90, side 0 (model's right side), back 270, hero 55.
 """
 import bpy, json, math, os, sys
 from mathutils import Matrix, Vector
@@ -41,6 +43,7 @@ def sample(keys, ch, t):
     return val(ks[-1])
 
 S = 1 / 16.0
+VBONE = []
 def bb2bl(v): return Vector((v[0] * S, -v[2] * S, v[1] * S))
 
 def build_mesh(layers):
@@ -68,6 +71,7 @@ def build_mesh(layers):
         return cache[u]
 
     verts, faces, uvs = [], [], []
+    VBONE.clear()
     for el in data['elements']:
         bu = elem_bone[el['uuid']]
         inf = el.get('inflate', 0)
@@ -90,7 +94,7 @@ def build_mesh(layers):
             idx = []
             for p in q:
                 p = R @ (Vector(p) - o) + o
-                verts.append(bb2bl(W @ p)); idx.append(len(verts) - 1)
+                verts.append(bb2bl(W @ p)); idx.append(len(verts) - 1); VBONE.append(bu)
             faces.append(idx)
             uvs.append([(u1 / TW, 1 - v1 / TH), (u1 / TW, 1 - v2 / TH), (u2 / TW, 1 - v2 / TH), (u2 / TW, 1 - v1 / TH)])
     me = bpy.data.meshes.new(NAME)
@@ -144,6 +148,22 @@ rest = build_mesh([])
 xs = [v.co.x for v in rest.vertices]; ys = [v.co.y for v in rest.vertices]; zs = [v.co.z for v in rest.vertices]
 CENTER = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(zs) * 0.5))
 cam.data.ortho_scale = max(max(zs) * 1.25, (max(xs) - min(xs)) * 1.5, 1.0)
+FOCUS = os.environ.get('PREVIEW_FOCUS')
+if FOCUS:
+    fu = uuid_of[FOCUS]
+    def under(u):
+        while u is not None:
+            if u == fu: return True
+            u = parent_of[u]
+        return False
+    pts = [v.co for v, b in zip(rest.vertices, VBONE) if under(b)]
+    fx = [p.x for p in pts]; fz = [p.z for p in pts]
+    CENTER = Vector(((min(fx) + max(fx)) / 2, 0, (min(fz) + max(fz)) / 2))
+    cam.data.ortho_scale = max(max(fx) - min(fx), max(fz) - min(fz)) * 1.12
+    size = int(os.environ.get('PREVIEW_SIZE', '256'))
+    scene.render.resolution_x = scene.render.resolution_y = size
+    scene.render.film_transparent = True
+    bpy.data.objects['ground'].hide_render = True
 bpy.data.meshes.remove(rest)
 
 obj = None
@@ -153,7 +173,7 @@ def shoot(name, layers, az):
     obj = bpy.data.objects.new(NAME, build_mesh(layers))
     scene.collection.objects.link(obj)
     a = math.radians(az)
-    d = Vector((math.cos(a), math.sin(a), 0.22)).normalized()
+    d = Vector((math.cos(a), math.sin(a), 0.0 if FOCUS else 0.22)).normalized()
     cam.location = CENTER + d * 12
     cam.rotation_euler = (CENTER - cam.location).to_track_quat('-Z', 'Y').to_euler()
     path = os.path.join(OUT, f'{name}.png')

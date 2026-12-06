@@ -5,6 +5,7 @@ import com.mythica.admin.AdminPanelServer;
 import com.mythica.christmas.ChristmasWeather;
 import com.mythica.network.MythicaPayloads;
 import com.mythica.sound.ModSounds;
+import com.mythica.story.StoryDirector;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -25,6 +26,7 @@ public class Mythica implements ModInitializer {
 		ChristmasWeather.register();
 		MythicaPayloads.register();
 		AdminPanelServer.register();
+		StoryDirector.register();
 		LOGGER.info("Mythica loaded");
 	}
 

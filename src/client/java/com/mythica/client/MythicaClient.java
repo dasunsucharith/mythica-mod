@@ -1,6 +1,7 @@
 package com.mythica.client;
 
 import com.mythica.client.admin.AdminPanelClient;
+import com.mythica.client.story.StoryClient;
 import com.mythica.entity.ModEntities;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -18,5 +19,6 @@ public class MythicaClient implements ClientModInitializer {
 		EntityRenderers.register(ModEntities.REINDEER, ReindeerRenderer::new);
 		EntityRenderers.register(ModEntities.SHADOW_IMP, ShadowImpRenderer::new);
 		AdminPanelClient.register();
+		StoryClient.register();
 	}
 }

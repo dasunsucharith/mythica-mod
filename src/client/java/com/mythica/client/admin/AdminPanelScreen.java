@@ -3,6 +3,8 @@ package com.mythica.client.admin;
 import com.mythica.network.MythicaPayloads.AdminAction;
 import com.mythica.network.MythicaPayloads.PanelRequest;
 import com.mythica.network.MythicaPayloads.PanelState;
+import com.mythica.client.story.StoryClient;
+import com.mythica.story.StoryBeat;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -30,6 +32,12 @@ public class AdminPanelScreen extends Screen {
 	/** The despawn button needs a second click within this many ticks. */
 	private static final int CONFIRM_TICKS = 60;
 	private int despawnConfirmTicks;
+	private int resetConfirmTicks;
+
+	/** 0 = World (Christmas, weather, creatures), 1 = Story. Remembered while the game runs. */
+	private static int tab;
+	/** The beat the "Jump" button goes to; -1 = pick the one after the current beat. */
+	private static int jumpIndex = -1;
 
 	private PanelState state;
 	private int left;
@@ -55,6 +63,28 @@ public class AdminPanelScreen extends Screen {
 		int full = PANEL_WIDTH - 20;
 		int third = (full - 8) / 3;
 		int half = (full - 4) / 2;
+
+		// ---- Tabs (in the title bar)
+		String[] tabs = {"World", "Story"};
+		for (int i = 0; i < tabs.length; i++) {
+			int index = i;
+			boolean selected = tab == i;
+			this.addRenderableWidget(Button.builder(selected
+									? Component.literal(tabs[i]).withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE)
+									: Component.literal(tabs[i]),
+							b -> {
+								tab = index;
+								this.rebuildWidgets();
+							})
+					.bounds(this.left + PANEL_WIDTH - 2 - (tabs.length - i) * 52, this.top + 1, 50, 20)
+					.build());
+		}
+		this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
+				.bounds(x + half + 4, this.top + PANEL_HEIGHT - 28, half, 20).build());
+		if (tab == 1) {
+			this.initStoryTab(x, full, half);
+			return;
+		}
 
 		// ---- Christmas Mode
 		int y = this.top + 40;
@@ -193,14 +223,136 @@ public class AdminPanelScreen extends Screen {
 						"Removes every pug in the loaded world, Chico included (yours and other players'). "
 								+ "Click twice to confirm. Spawn a fresh Chico with the button above.")))
 				.build());
-		this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
-				.bounds(x + half + 4, this.top + PANEL_HEIGHT - 28, half, 20).build());
+	}
+
+	private void initStoryTab(int x, int full, int half) {
+		StoryBeat current = StoryBeat.byIndex(this.state.storyBeat());
+		StoryBeat[] beats = StoryBeat.values();
+		if (jumpIndex < 1 || jumpIndex >= beats.length) {
+			jumpIndex = Math.max(1, Math.min(current.ordinal() + 1, beats.length - 1));
+		}
+
+		int y = this.top + 76;
+		boolean started = current != StoryBeat.NOT_STARTED;
+		this.addRenderableWidget(Button.builder(Component.literal(started ? "▶ Start over" : "▶ Start story now")
+								.withStyle(ChatFormatting.GREEN),
+						b -> send(AdminAction.STORY_START, 0))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Starts the Prologue right now: the sleigh crash. Turns Christmas Mode on if it's off.")))
+				.build());
+		Button restart = Button.builder(Component.literal("⟲ Restart chapter"), b -> send(AdminAction.STORY_RESTART_CHAPTER, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Back to the start of the current chapter. Its places (crash site, cave...) get rebuilt.")))
+				.build();
+		restart.active = started;
+		this.addRenderableWidget(restart);
+
+		y += 24;
+		boolean auto = this.state.storyAutoStart();
+		this.addRenderableWidget(Button.builder(Component.literal("Auto-start: ").append(auto
+								? Component.literal("ON").withStyle(ChatFormatting.GREEN)
+								: Component.literal("OFF").withStyle(ChatFormatting.RED)),
+						b -> send(AdminAction.STORY_AUTO_START, auto ? 0 : 1))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"ON: the story starts by itself 15-20 minutes after you log in (in Christmas Mode), "
+								+ "once it's evening. OFF: only the Start button starts it.")))
+				.build());
+		boolean confirming = this.resetConfirmTicks > 0;
+		this.addRenderableWidget(Button.builder(confirming
+								? Component.literal("Click again to reset").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+								: Component.literal("✖ Reset story"),
+						b -> {
+							if (this.resetConfirmTicks > 0) {
+								this.resetConfirmTicks = 0;
+								jumpIndex = -1;
+								send(AdminAction.STORY_RESET, 0);
+							} else {
+								this.resetConfirmTicks = CONFIRM_TICKS;
+								this.rebuildWidgets();
+							}
+						})
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Forgets all story progress, as if it never started. Click twice to confirm.")))
+				.build());
+
+		// ---- Jump to a beat
+		y = this.top + 148;
+		StoryBeat target = beats[jumpIndex];
+		this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
+					jumpIndex = jumpIndex <= 1 ? beats.length - 1 : jumpIndex - 1;
+					this.rebuildWidgets();
+				})
+				.bounds(x, y, 20, 20).build());
+		Button label = Button.builder(Component.literal(target.chapter.label + ": " + target.label), b -> {
+				})
+				.bounds(x + 22, y, full - 22 - 22 - 64, 20)
+				.tooltip(Tooltip.create(Component.literal(target.objective.isEmpty()
+						? "(free play)" : "Objective: " + target.objective)))
+				.build();
+		this.addRenderableWidget(label);
+		this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
+					jumpIndex = jumpIndex >= beats.length - 1 ? 1 : jumpIndex + 1;
+					this.rebuildWidgets();
+				})
+				.bounds(x + full - 64 - 20, y, 20, 20).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Jump").withStyle(ChatFormatting.GOLD),
+						b -> send(AdminAction.STORY_JUMP, jumpIndex))
+				.bounds(x + full - 62, y, 62, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Skips straight to this part of the story (for testing, or to re-record a scene).")))
+				.build());
+
+		// ---- Cinematic switches (this computer only)
+		y = this.top + 204;
+		this.addRenderableWidget(Button.builder(Component.literal("Tracker: ").append(StoryClient.hideTracker
+								? Component.literal("Hidden").withStyle(ChatFormatting.GOLD)
+								: Component.literal("Shown").withStyle(ChatFormatting.GREEN)),
+						b -> {
+							StoryClient.hideTracker = !StoryClient.hideTracker;
+							this.rebuildWidgets();
+						})
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Hides the objective box in the top left, for clean shots.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Dialogue: ").append(StoryClient.hideDialogue
+								? Component.literal("Hidden").withStyle(ChatFormatting.GOLD)
+								: Component.literal("Shown").withStyle(ChatFormatting.GREEN)),
+						b -> {
+							StoryClient.hideDialogue = !StoryClient.hideDialogue;
+							this.rebuildWidgets();
+						})
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Hides dialogue boxes. Conversations then play by themselves unseen, so the story still moves on.")))
+				.build());
+
+		// ---- Tests
+		y = this.top + 260;
+		this.addRenderableWidget(Button.builder(Component.literal("💬 Test dialogue"), b -> {
+					this.onClose();
+					send(AdminAction.STORY_TEST, 0);
+				})
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Closes this panel and plays a short test conversation.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("🎬 Test title card"), b -> {
+					this.onClose();
+					send(AdminAction.STORY_TEST, 1);
+				})
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Closes this panel and shows a chapter title card.")))
+				.build());
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
 		if (this.despawnConfirmTicks > 0 && --this.despawnConfirmTicks == 0) this.rebuildWidgets();
+		if (this.resetConfirmTicks > 0 && --this.resetConfirmTicks == 0) this.rebuildWidgets();
 		if (++this.refreshTimer >= 40) {
 			this.refreshTimer = 0;
 			ClientPlayNetworking.send(new PanelRequest(true));
@@ -211,10 +363,15 @@ public class AdminPanelScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		g.fill(this.left, this.top, this.left + PANEL_WIDTH, this.top + PANEL_HEIGHT, 0xE0101820);
 		g.fill(this.left, this.top, this.left + PANEL_WIDTH, this.top + 22, 0xFF7A1010);
-		g.centeredText(this.font, Component.literal("❄ Mythica Admin Panel ❄").withStyle(ChatFormatting.BOLD),
-				this.width / 2, this.top + 7, 0xFFFFFFFF);
+		g.text(this.font, Component.literal("❄ Mythica Admin Panel").withStyle(ChatFormatting.BOLD),
+				this.left + 8, this.top + 7, 0xFFFFFFFF);
 
 		int x = this.left + 10;
+		if (tab == 1) {
+			this.extractStoryTab(g, x);
+			super.extractRenderState(g, mouseX, mouseY, partialTick);
+			return;
+		}
 		g.text(this.font, Component.literal("Christmas").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), x, this.top + 28, 0xFFFFFFFF);
 		g.text(this.font, Component.literal(this.state.christmasMode()
 				? "Active: snow weather. Coming later: decorations, adventures."
@@ -226,6 +383,34 @@ public class AdminPanelScreen extends Screen {
 		g.text(this.font, Component.literal("Creatures").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), x, this.top + 166, 0xFFFFFFFF);
 
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	}
+
+	private void extractStoryTab(GuiGraphicsExtractor g, int x) {
+		StoryBeat beat = StoryBeat.byIndex(this.state.storyBeat());
+		g.text(this.font, Component.literal("Christmas Story").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), x, this.top + 28, 0xFFFFFFFF);
+		Component status;
+		if (beat == StoryBeat.NOT_STARTED) {
+			int ticks = this.state.storyTicksUntilStart();
+			status = Component.literal("Not started").withStyle(ChatFormatting.WHITE).append(Component.literal(
+					ticks < 0 ? "  (auto-start off)" : "  (starts in " + formatTicks(ticks) + ", once it's evening)")
+					.withStyle(ChatFormatting.GRAY));
+		} else {
+			status = Component.literal(beat.chapter.label + ": ").withStyle(ChatFormatting.YELLOW)
+					.append(Component.literal(beat.label).withStyle(ChatFormatting.WHITE));
+		}
+		g.text(this.font, status, x, this.top + 42, 0xFFFFFFFF);
+		Component detail = !this.state.christmasMode()
+				? Component.literal("Paused: Christmas Mode is off (World tab).").withStyle(ChatFormatting.RED)
+				: beat.objective.isEmpty()
+						? Component.literal(beat == StoryBeat.NOT_STARTED ? "Use Start to begin right away." : "Free play.")
+								.withStyle(ChatFormatting.DARK_GRAY)
+						: Component.literal("Objective: " + beat.objective).withStyle(ChatFormatting.GRAY);
+		g.text(this.font, detail, x, this.top + 56, 0xFFFFFFFF);
+
+		g.text(this.font, Component.literal("Jump to").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), x, this.top + 134, 0xFFFFFFFF);
+		g.text(this.font, Component.literal("Cinematic (only on this computer)").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
+				x, this.top + 190, 0xFFFFFFFF);
+		g.text(this.font, Component.literal("Tests").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), x, this.top + 246, 0xFFFFFFFF);
 	}
 
 	private Component weatherStatus() {

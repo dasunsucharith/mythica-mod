@@ -9,7 +9,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Messages between the admin panel (client) and the server. */
+import java.util.List;
+
+/** Messages between the client (admin panel, story HUD) and the server. */
 public final class MythicaPayloads {
 	private MythicaPayloads() {
 	}
@@ -28,7 +30,8 @@ public final class MythicaPayloads {
 
 	/** Current world state for the panel. {@code open} = open the screen (false = just update it). */
 	public record PanelState(boolean open, boolean christmasMode, boolean raining, boolean thundering,
-			int ticksUntilChange, boolean weatherLocked) implements CustomPacketPayload {
+			int ticksUntilChange, boolean weatherLocked, int storyBeat, int storyTicksUntilStart,
+			boolean storyAutoStart) implements CustomPacketPayload {
 		public static final Type<PanelState> TYPE = new Type<>(Mythica.id("panel_state"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PanelState> CODEC = StreamCodec.composite(
 				ByteBufCodecs.BOOL, PanelState::open,
@@ -37,6 +40,9 @@ public final class MythicaPayloads {
 				ByteBufCodecs.BOOL, PanelState::thundering,
 				ByteBufCodecs.VAR_INT, PanelState::ticksUntilChange,
 				ByteBufCodecs.BOOL, PanelState::weatherLocked,
+				ByteBufCodecs.VAR_INT, PanelState::storyBeat,
+				ByteBufCodecs.INT, PanelState::storyTicksUntilStart,
+				ByteBufCodecs.BOOL, PanelState::storyAutoStart,
 				PanelState::new);
 
 		@Override
@@ -65,6 +71,13 @@ public final class MythicaPayloads {
 		public static final int DESPAWN_REINDEER = 15;
 		public static final int SPAWN_IMP = 16;
 		public static final int DESPAWN_IMPS = 17;
+		/** Story tab. STORY_JUMP's value is the beat index; STORY_TEST's is 0 = dialogue, 1 = title card. */
+		public static final int STORY_START = 18;
+		public static final int STORY_JUMP = 19;
+		public static final int STORY_RESTART_CHAPTER = 20;
+		public static final int STORY_RESET = 21;
+		public static final int STORY_TEST = 22;
+		public static final int STORY_AUTO_START = 23;
 
 		public static final Type<AdminAction> TYPE = new Type<>(Mythica.id("admin_action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, AdminAction> CODEC = StreamCodec.composite(
@@ -90,10 +103,82 @@ public final class MythicaPayloads {
 		}
 	}
 
+	/**
+	 * Where the story is, for the tracker. {@code beat} is a StoryBeat index; the client
+	 * looks up the objective text itself.
+	 */
+	public record StorySync(int beat) implements CustomPacketPayload {
+		public static final Type<StorySync> TYPE = new Type<>(Mythica.id("story_sync"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, StorySync> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, StorySync::beat, StorySync::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** A big chapter title card ("CHAPTER 1" / "The Frozen Cave"). */
+	public record TitleCard(String title, String subtitle) implements CustomPacketPayload {
+		public static final Type<TitleCard> TYPE = new Type<>(Mythica.id("title_card"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TitleCard> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, TitleCard::title,
+				ByteBufCodecs.STRING_UTF8, TitleCard::subtitle,
+				TitleCard::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** One line of dialogue. {@code speaker} is an id the client has a name and face for (pip, chico, krampus...). */
+	public record DialogueLine(String speaker, String text) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, DialogueLine> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, DialogueLine::speaker,
+				ByteBufCodecs.STRING_UTF8, DialogueLine::text,
+				DialogueLine::new);
+	}
+
+	/**
+	 * A conversation to play. {@code blocking} = a proper conversation in a dialogue box the
+	 * player clicks through; otherwise the lines play at the bottom of the screen on their own
+	 * while the player keeps moving (taunts, barks). The client answers with {@link DialogueDone}.
+	 */
+	public record Dialogue(String id, boolean blocking, List<DialogueLine> lines) implements CustomPacketPayload {
+		public static final Type<Dialogue> TYPE = new Type<>(Mythica.id("dialogue"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Dialogue> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, Dialogue::id,
+				ByteBufCodecs.BOOL, Dialogue::blocking,
+				DialogueLine.CODEC.apply(ByteBufCodecs.list(64)), Dialogue::lines,
+				Dialogue::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** The player finished (or skipped) a dialogue, so the story can carry on. */
+	public record DialogueDone(String id) implements CustomPacketPayload {
+		public static final Type<DialogueDone> TYPE = new Type<>(Mythica.id("dialogue_done"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DialogueDone> CODEC =
+				StreamCodec.composite(ByteBufCodecs.STRING_UTF8, DialogueDone::id, DialogueDone::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(PanelRequest.TYPE, PanelRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(AdminAction.TYPE, AdminAction.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PanelState.TYPE, PanelState.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ChristmasSync.TYPE, ChristmasSync.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(StorySync.TYPE, StorySync.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TitleCard.TYPE, TitleCard.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Dialogue.TYPE, Dialogue.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DialogueDone.TYPE, DialogueDone.CODEC);
 	}
 }

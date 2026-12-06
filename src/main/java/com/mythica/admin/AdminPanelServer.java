@@ -10,6 +10,9 @@ import com.mythica.network.MythicaPayloads.AdminAction;
 import com.mythica.network.MythicaPayloads.ChristmasSync;
 import com.mythica.network.MythicaPayloads.PanelRequest;
 import com.mythica.network.MythicaPayloads.PanelState;
+import com.mythica.story.StoryBeat;
+import com.mythica.story.StoryData;
+import com.mythica.story.StoryDirector;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -169,6 +172,30 @@ public final class AdminPanelServer {
 						: "☾ " + removed + (removed == 1 ? " Shadow Imp melted" : " Shadow Imps melted") + " back into the shadows.")
 						.withStyle(ChatFormatting.DARK_PURPLE));
 			}
+			case AdminAction.STORY_START -> {
+				StoryDirector.start(server);
+				player.sendSystemMessage(Component.literal("✦ The Christmas story begins...").withStyle(ChatFormatting.GOLD));
+			}
+			case AdminAction.STORY_JUMP -> {
+				StoryBeat beat = StoryBeat.byIndex(action.value());
+				StoryDirector.jump(server, beat);
+				player.sendSystemMessage(Component.literal("✦ Story jumped to: " + beat.chapter.label
+						+ (beat.chapter.label.isEmpty() ? "" : ", ") + beat.label).withStyle(ChatFormatting.GOLD));
+			}
+			case AdminAction.STORY_RESTART_CHAPTER -> {
+				StoryDirector.restartChapter(server);
+				player.sendSystemMessage(Component.literal("✦ Chapter restarted.").withStyle(ChatFormatting.GOLD));
+			}
+			case AdminAction.STORY_RESET -> {
+				StoryDirector.reset(server);
+				player.sendSystemMessage(Component.literal("✦ Story reset. It will start again 15-20 minutes from now (if auto-start is on).")
+						.withStyle(ChatFormatting.GOLD));
+			}
+			case AdminAction.STORY_TEST -> {
+				if (action.value() == 0) StoryDirector.testDialogue(player);
+				else StoryDirector.testTitle(player);
+			}
+			case AdminAction.STORY_AUTO_START -> StoryDirector.setAutoStart(server, action.value() != 0);
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0
@@ -241,7 +268,9 @@ public final class AdminPanelServer {
 		int ticks = raining ? weather.getRainTime()
 				: weather.getClearWeatherTime() > 0 ? weather.getClearWeatherTime() : weather.getRainTime();
 		boolean locked = !server.overworld().getGameRules().get(GameRules.ADVANCE_WEATHER);
+		StoryData story = StoryData.get(server);
 		ServerPlayNetworking.send(player, new PanelState(open, Christmas.isActive(), raining,
-				raining && weather.isThundering(), ticks, locked));
+				raining && weather.isThundering(), ticks, locked, story.beat().ordinal(),
+				StoryDirector.ticksUntilStart(server), story.autoStart()));
 	}
 }
