@@ -2,6 +2,8 @@ package com.mythica.entity;
 
 import com.mythica.Mythica;
 
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
 import net.minecraft.core.Registry;
@@ -10,6 +12,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class ModEntities {
 	private static final ResourceKey<EntityType<?>> KRAMPUS_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("krampus"));
@@ -43,6 +48,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(PIP_KEY));
 
+	private static final ResourceKey<EntityType<?>> FROST_GOBLIN_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("frost_goblin"));
+
+	/** Krampus's sneaky item thief, a little shorter than a player. */
+	public static final EntityType<FrostGoblinEntity> FROST_GOBLIN = Registry.register(BuiltInRegistries.ENTITY_TYPE, FROST_GOBLIN_KEY,
+			EntityType.Builder.of(FrostGoblinEntity::new, MobCategory.MONSTER)
+					.sized(0.6f, 1.35f)
+					.eyeHeight(1.15f)
+					.clientTrackingRange(10)
+					.build(FROST_GOBLIN_KEY));
+
 	private ModEntities() {
 	}
 
@@ -50,5 +65,12 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PUG, PugEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIP, PipEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(FROST_GOBLIN, FrostGoblinEntity.createAttributes());
+
+		// Frost Goblins roam the Overworld surface at night, but only in Christmas Mode
+		// (checked in FrostGoblinEntity.checkSpawnRules).
+		SpawnPlacements.register(FROST_GOBLIN, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				FrostGoblinEntity::checkSpawnRules);
+		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, FROST_GOBLIN, 12, 1, 2);
 	}
 }

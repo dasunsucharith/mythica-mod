@@ -122,6 +122,18 @@ public final class AdminPanelServer {
 				player.sendSystemMessage(Component.literal(removed == 0 ? "There is no Pip nearby to remove."
 						: "🎄 Removed Pip.").withStyle(ChatFormatting.GREEN));
 			}
+			case AdminAction.SPAWN_GOBLIN -> {
+				if (com.mythica.entity.FrostGoblinEntity.spawnNear(player) != null) {
+					player.sendSystemMessage(Component.literal("❄ A Frost Goblin appeared! Watch your hotbar...")
+							.withStyle(ChatFormatting.AQUA));
+				}
+			}
+			case AdminAction.DESPAWN_GOBLINS -> {
+				int removed = com.mythica.entity.FrostGoblinEntity.despawnAll(server);
+				player.sendSystemMessage(Component.literal(removed == 0 ? "There are no Frost Goblins nearby."
+						: "❄ Removed " + removed + (removed == 1 ? " Frost Goblin" : " Frost Goblins")
+								+ " (anything they stole was dropped).").withStyle(ChatFormatting.AQUA));
+			}
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0

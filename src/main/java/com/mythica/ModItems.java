@@ -23,6 +23,8 @@ public final class ModItems {
 			new Item.Properties().spawnEgg(ModEntities.PUG));
 	public static final Item PIP_SPAWN_EGG = register("pip_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.PIP));
+	public static final Item FROST_GOBLIN_SPAWN_EGG = register("frost_goblin_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.FROST_GOBLIN));
 
 	private ModItems() {
 	}
@@ -39,6 +41,7 @@ public final class ModItems {
 			output.accept(KRAMPUS_SPAWN_EGG);
 			output.accept(PUG_SPAWN_EGG);
 			output.accept(PIP_SPAWN_EGG);
+			output.accept(FROST_GOBLIN_SPAWN_EGG);
 		});
 	}
 }

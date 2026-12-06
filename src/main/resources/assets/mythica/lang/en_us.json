@@ -29,5 +29,16 @@
   "subtitles.mythica.pip.jingle": "Bells jingle",
   "subtitles.mythica.pip.tink": "Tiny hammer taps",
   "subtitles.mythica.pip.sparkle": "Magic sparkles",
-  "subtitles.mythica.pip.pop": "Elf pops in"
+  "subtitles.mythica.pip.pop": "Elf pops in",
+  "entity.mythica.frost_goblin": "Frost Goblin",
+  "item.mythica.frost_goblin_spawn_egg": "Frost Goblin Spawn Egg",
+  "subtitles.mythica.frost_goblin.ambient": "Frost Goblin mutters",
+  "subtitles.mythica.frost_goblin.cackle": "Frost Goblin cackles",
+  "subtitles.mythica.frost_goblin.hurt": "Frost Goblin squeals",
+  "subtitles.mythica.frost_goblin.death": "Frost Goblin dies",
+  "subtitles.mythica.frost_goblin.step": "Footsteps patter",
+  "subtitles.mythica.frost_goblin.bell": "Rusty bell clanks",
+  "subtitles.mythica.frost_goblin.shatter": "Ice shatters",
+  "subtitles.mythica.frost_goblin.whoosh": "Something swipes",
+  "subtitles.mythica.frost_goblin.crackle": "Frost crackles"
 }

@@ -39,6 +39,18 @@ public final class ModSounds {
 	public static final SoundEvent PIP_SPARKLE = register("entity.pip.sparkle");
 	public static final SoundEvent PIP_POP = register("entity.pip.pop");
 
+	// Frost Goblin: witch/vex/piglin voices pitched up; bell, shatter, whoosh and crackle are
+	// synthesized by art/goblin/synth_sounds.py (assets/mythica/sounds/goblin).
+	public static final SoundEvent GOBLIN_AMBIENT = register("entity.frost_goblin.ambient");
+	public static final SoundEvent GOBLIN_CACKLE = register("entity.frost_goblin.cackle");
+	public static final SoundEvent GOBLIN_HURT = register("entity.frost_goblin.hurt");
+	public static final SoundEvent GOBLIN_DEATH = register("entity.frost_goblin.death");
+	public static final SoundEvent GOBLIN_STEP = register("entity.frost_goblin.step");
+	public static final SoundEvent GOBLIN_BELL = register("entity.frost_goblin.bell");
+	public static final SoundEvent GOBLIN_SHATTER = register("entity.frost_goblin.shatter");
+	public static final SoundEvent GOBLIN_WHOOSH = register("entity.frost_goblin.whoosh");
+	public static final SoundEvent GOBLIN_CRACKLE = register("entity.frost_goblin.crackle");
+
 	private ModSounds() {
 	}
 
