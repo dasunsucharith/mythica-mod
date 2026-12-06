@@ -121,11 +121,21 @@ public final class AdminPanelServer {
 		}
 		Component message = on
 				? Component.literal("❄ Christmas Mode is ON. Let it snow! ❄").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-				: Component.literal("Christmas Mode is off.").withStyle(ChatFormatting.GRAY);
+				: Component.literal("Christmas Mode is off. The snow will melt away soon.").withStyle(ChatFormatting.GRAY);
 		server.getPlayerList().broadcastSystemMessage(message, false);
 		if (on) {
 			// Start the first snowfall right away.
 			server.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(server.overworld().getRandom()), true, false);
+		} else {
+			// Back to vanilla weather: end the Christmas snowfall and let the normal cycle pick
+			// the next rain. Leftover snow melts away on its own (see ChristmasMelt).
+			ServerLevel overworld = server.overworld();
+			WeatherData weather = overworld.getWeatherData();
+			weather.setClearWeatherTime(0);
+			weather.setRaining(false);
+			weather.setRainTime(ServerLevel.RAIN_DELAY.sample(overworld.getRandom()));
+			weather.setThundering(false);
+			weather.setThunderTime(ServerLevel.RAIN_DELAY.sample(overworld.getRandom()));
 		}
 	}
 

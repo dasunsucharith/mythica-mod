@@ -7,7 +7,8 @@ package com.mythica.christmas;
  * and sends it to every client on join and whenever an admin changes it, so
  * client-side visuals like falling snow match the server.
  *
- * What Christmas Mode does today: snow instead of rain, and frequent snowfall.
+ * What Christmas Mode does today: snow instead of rain, frequent snowfall and Chico's Santa
+ * hat. Turning it off restores vanilla weather and melts the extra snow (ChristmasMelt).
  * Later: decorations, Christmas adventures and Krampus events hook in here.
  */
 public final class Christmas {

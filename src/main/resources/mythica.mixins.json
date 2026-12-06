@@ -9,7 +9,8 @@
 		"ServerPlayerCarryPugsMixin",
 		"PlayerListLogoutMixin",
 		"EntityPassengerMixin",
-		"LivingEntityPassengerMixin"
+		"LivingEntityPassengerMixin",
+		"ServerLevelMeltMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
