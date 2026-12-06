@@ -16,5 +16,18 @@
   "subtitles.mythica.pug.hurt": "Pug yelps",
   "subtitles.mythica.pug.death": "Pug dies",
   "subtitles.mythica.pug.shake": "Pug shakes off water",
-  "subtitles.mythica.pug.jingle": "Collar bell jingles"
+  "subtitles.mythica.pug.jingle": "Collar bell jingles",
+  "entity.mythica.pip": "Pip",
+  "item.mythica.pip_spawn_egg": "Pip Spawn Egg",
+  "subtitles.mythica.pip.ambient": "Pip hums",
+  "subtitles.mythica.pip.greet": "Pip says hello",
+  "subtitles.mythica.pip.talk": "Pip chatters",
+  "subtitles.mythica.pip.cheer": "Pip cheers",
+  "subtitles.mythica.pip.dazed": "Pip groans",
+  "subtitles.mythica.pip.hurt": "Pip yelps",
+  "subtitles.mythica.pip.death": "Pip dies",
+  "subtitles.mythica.pip.jingle": "Bells jingle",
+  "subtitles.mythica.pip.tink": "Tiny hammer taps",
+  "subtitles.mythica.pip.sparkle": "Magic sparkles",
+  "subtitles.mythica.pip.pop": "Elf pops in"
 }

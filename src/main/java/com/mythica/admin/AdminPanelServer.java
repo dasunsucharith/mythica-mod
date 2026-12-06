@@ -111,6 +111,17 @@ public final class AdminPanelServer {
 							.withStyle(ChatFormatting.GOLD));
 				}
 			}
+			case AdminAction.SPAWN_PIP -> {
+				if (com.mythica.entity.PipEntity.spawnNear(player) != null) {
+					player.sendSystemMessage(Component.literal("🎄 Pip the elf has arrived! Right-click Pip to chat.")
+							.withStyle(ChatFormatting.GREEN));
+				}
+			}
+			case AdminAction.DESPAWN_PIP -> {
+				int removed = com.mythica.entity.PipEntity.despawnAll(server);
+				player.sendSystemMessage(Component.literal(removed == 0 ? "There is no Pip nearby to remove."
+						: "🎄 Removed Pip.").withStyle(ChatFormatting.GREEN));
+			}
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0

@@ -21,6 +21,8 @@ public final class ModItems {
 			new Item.Properties().spawnEgg(ModEntities.KRAMPUS));
 	public static final Item PUG_SPAWN_EGG = register("pug_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.PUG));
+	public static final Item PIP_SPAWN_EGG = register("pip_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.PIP));
 
 	private ModItems() {
 	}
@@ -36,6 +38,7 @@ public final class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(KRAMPUS_SPAWN_EGG);
 			output.accept(PUG_SPAWN_EGG);
+			output.accept(PIP_SPAWN_EGG);
 		});
 	}
 }

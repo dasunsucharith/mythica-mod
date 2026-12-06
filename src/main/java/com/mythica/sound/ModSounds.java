@@ -25,6 +25,20 @@ public final class ModSounds {
 	public static final SoundEvent PUG_SHAKE = register("entity.pug.shake");
 	public static final SoundEvent PUG_JINGLE = register("entity.pug.jingle");
 
+	// Pip's voice is high-pitched villager/allay; the jingle, tink, sparkle and pop are
+	// synthesized by art/pip/synth_sounds.py (assets/mythica/sounds/pip).
+	public static final SoundEvent PIP_AMBIENT = register("entity.pip.ambient");
+	public static final SoundEvent PIP_GREET = register("entity.pip.greet");
+	public static final SoundEvent PIP_TALK = register("entity.pip.talk");
+	public static final SoundEvent PIP_CHEER = register("entity.pip.cheer");
+	public static final SoundEvent PIP_DAZED = register("entity.pip.dazed");
+	public static final SoundEvent PIP_HURT = register("entity.pip.hurt");
+	public static final SoundEvent PIP_DEATH = register("entity.pip.death");
+	public static final SoundEvent PIP_JINGLE = register("entity.pip.jingle");
+	public static final SoundEvent PIP_TINK = register("entity.pip.tink");
+	public static final SoundEvent PIP_SPARKLE = register("entity.pip.sparkle");
+	public static final SoundEvent PIP_POP = register("entity.pip.pop");
+
 	private ModSounds() {
 	}
 

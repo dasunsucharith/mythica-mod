@@ -282,5 +282,225 @@
         "volume": 0.6
       }
     ]
+  },
+  "entity.pip.ambient": {
+    "subtitle": "subtitles.mythica.pip.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/idle1",
+        "pitch": 1.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/villager/idle2",
+        "pitch": 1.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/villager/idle3",
+        "pitch": 1.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/allay/idle_without_item1",
+        "pitch": 1.3,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/allay/idle_without_item2",
+        "pitch": 1.3,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pip.greet": {
+    "subtitle": "subtitles.mythica.pip.greet",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/yes1",
+        "pitch": 1.85,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/yes2",
+        "pitch": 1.85,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/yes3",
+        "pitch": 1.85,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/wandering_trader/reappeared1",
+        "pitch": 1.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/wandering_trader/reappeared2",
+        "pitch": 1.9,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pip.talk": {
+    "subtitle": "subtitles.mythica.pip.talk",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/haggle1",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/haggle2",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/haggle3",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/idle1",
+        "pitch": 1.9,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/idle2",
+        "pitch": 1.9,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/idle3",
+        "pitch": 1.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pip.cheer": {
+    "subtitle": "subtitles.mythica.pip.cheer",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/yes1",
+        "pitch": 2.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/yes2",
+        "pitch": 2.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/yes3",
+        "pitch": 2.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/allay/item_given1",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/allay/item_given2",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/allay/item_given3",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/allay/item_given4",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pip.dazed": {
+    "subtitle": "subtitles.mythica.pip.dazed",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/no1",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/villager/no2",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/villager/no3",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pip.hurt": {
+    "subtitle": "subtitles.mythica.pip.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/hit1",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/hit2",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/hit3",
+        "pitch": 1.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/villager/hit4",
+        "pitch": 1.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pip.death": {
+    "subtitle": "subtitles.mythica.pip.death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/villager/death",
+        "pitch": 1.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.pip.jingle": {
+    "subtitle": "subtitles.mythica.pip.jingle",
+    "sounds": [
+      "mythica:pip/jingle1",
+      "mythica:pip/jingle2",
+      "mythica:pip/jingle3",
+      "mythica:pip/jingle4"
+    ]
+  },
+  "entity.pip.tink": {
+    "subtitle": "subtitles.mythica.pip.tink",
+    "sounds": [
+      "mythica:pip/tink1",
+      "mythica:pip/tink2",
+      "mythica:pip/tink3"
+    ]
+  },
+  "entity.pip.sparkle": {
+    "subtitle": "subtitles.mythica.pip.sparkle",
+    "sounds": [
+      "mythica:pip/sparkle1",
+      "mythica:pip/sparkle2"
+    ]
+  },
+  "entity.pip.pop": {
+    "subtitle": "subtitles.mythica.pip.pop",
+    "sounds": [
+      "mythica:pip/pop"
+    ]
   }
 }

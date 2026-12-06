@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  */
 public class AdminPanelScreen extends Screen {
 	private static final int PANEL_WIDTH = 300;
-	private static final int PANEL_HEIGHT = 236;
+	private static final int PANEL_HEIGHT = 260;
 	private static final int ROW = 24;
 
 	/** Weather duration choices in ticks; 0 = let Minecraft pick a random length. */
@@ -115,6 +115,17 @@ public class AdminPanelScreen extends Screen {
 				.tooltip(Tooltip.create(Component.literal(
 						"A tame pug that follows you. Right-click: stay/follow. Sneak + right-click: pet. "
 								+ "Dye: collar colour. Meat: heal. Wears a Santa hat in Christmas Mode.")))
+				.build());
+		y += 24;
+		this.addRenderableWidget(Button.builder(Component.literal("🎄 Spawn Pip (test)").withStyle(ChatFormatting.GREEN),
+						b -> send(AdminAction.SPAWN_PIP, 0))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Spawns Pip the elf in front of you. Pip waves, chats when right-clicked and tinkers. Players can't hurt Pip.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Remove Pip"), b -> send(AdminAction.DESPAWN_PIP, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Removes every Pip in the loaded world.")))
 				.build());
 		boolean confirming = this.despawnConfirmTicks > 0;
 		this.addRenderableWidget(Button.builder(confirming

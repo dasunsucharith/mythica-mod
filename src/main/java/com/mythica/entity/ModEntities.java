@@ -33,11 +33,22 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(PUG_KEY));
 
+	private static final ResourceKey<EntityType<?>> PIP_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("pip"));
+
+	/** Pip the elf, about as tall as a villager child. */
+	public static final EntityType<PipEntity> PIP = Registry.register(BuiltInRegistries.ENTITY_TYPE, PIP_KEY,
+			EntityType.Builder.of(PipEntity::new, MobCategory.CREATURE)
+					.sized(0.5f, 1.25f)
+					.eyeHeight(1.0f)
+					.clientTrackingRange(10)
+					.build(PIP_KEY));
+
 	private ModEntities() {
 	}
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PUG, PugEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(PIP, PipEntity.createAttributes());
 	}
 }
