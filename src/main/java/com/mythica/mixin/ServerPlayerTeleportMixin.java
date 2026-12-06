@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.mythica.entity.PugCarrier;
 import com.mythica.entity.PugEntity;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +36,11 @@ public abstract class ServerPlayerTeleportMixin {
 		this.mythica$travellingPugs = List.of();
 		ServerPlayer player = cir.getReturnValue();
 		if (player == null) return;
-		for (PugEntity pug : pugs) pug.followOwnerThroughTeleport(player);
+		if (PugEntity.isHome(player.level())) {
+			for (PugEntity pug : pugs) pug.followOwnerThroughTeleport(player);
+			((PugCarrier) player).mythica$bringBackAway();   // back from another dimension
+		} else {
+			((PugCarrier) player).mythica$sendAway(pugs);   // pugs stay home in the Overworld
+		}
 	}
 }

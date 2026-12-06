@@ -638,13 +638,20 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		}
 		// The owner is back: jump up and say hello.
 		if (this.waitingForOwner && owner != null && owner.level() == level && this.distanceToSqr(owner) < 16 * 16) {
-			this.waitingForOwner = false;
-			this.setOrderedToSit(false);
-			this.wakeUp();
-			this.makeHappy(120);
-			this.playSound(ModSounds.PUG_BARK, 1.0F, this.getVoicePitch());
-			this.queueTrick(Trick.HAPPY_HOP, 1);
+			this.greetOwner();
 		}
+	}
+
+	/** Back with the owner after time apart: jump up, bark and hop about. */
+	public void greetOwner() {
+		this.waitingForOwner = false;
+		this.setOrderedToSit(false);
+		this.wakeUp();
+		this.ownerWasFar = false;
+		this.makeHappy(120);
+		this.level().broadcastEntityEvent(this, (byte) 7);   // hearts
+		this.playSound(ModSounds.PUG_BARK, 1.0F, this.getVoicePitch());
+		this.queueTrick(Trick.HAPPY_HOP, 2);
 	}
 
 	/** Moves to the owner if they're in the Overworld, otherwise to the world spawn to wait. */
@@ -667,7 +674,6 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	public @Nullable Entity teleport(TeleportTransition transition) {
 		// Portals, riding through a portal with the owner, commands: a tame pug stays in the Overworld.
 		if (this.isTame() && isHome(this.level()) && !isHome(transition.newLevel())) {
-			this.waitForOwner();
 			return null;
 		}
 		return super.teleport(transition);
@@ -711,12 +717,8 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		if (!this.isAlive() || this.isOrderedToSit() || this.mayBeLeashed() || owner.isSpectator()) return;
 		ServerLevel target = owner.level();
 		if (!isHome(target)) {
-			// Owner left the Overworld: Chico stays behind and waits for them.
-			if (isHome(this.level())) {
-				this.waitForOwner();
-				owner.sendOverlayMessage(Component.literal("🐾 ").append(this.getName())
-						.append(" is waiting for you in the Overworld.").withStyle(ChatFormatting.GOLD));
-			}
+			// Owner left the Overworld: Chico waits at home and runs to them when they're back.
+			((PugCarrier) owner).mythica$sendAway(List.of(this));
 			return;
 		}
 		if (this.level() == target && this.distanceToSqr(owner) < 144.0) return;
