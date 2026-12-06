@@ -71,6 +71,11 @@ public final class ModSounds {
 	public static final SoundEvent REINDEER_LAND = register("entity.reindeer.land");
 	public static final SoundEvent REINDEER_HEAL = register("entity.reindeer.heal");
 
+	public static final SoundEvent SLEIGH_FLYBY = register("entity.sleigh.flyby");
+	public static final SoundEvent SLEIGH_SPUTTER = register("entity.sleigh.sputter");
+	public static final SoundEvent SLEIGH_CRASH_FAR = register("entity.sleigh.crash_far");
+	public static final SoundEvent SLEIGH_SMOLDER = register("entity.sleigh.smolder");
+
 	// Shadow Imp: witch giggles and vex voice pitched; blink poofs, scare sting, hiss and light
 	// crackle are synthesized by art/imp/synth_sounds.py (assets/mythica/sounds/imp).
 	public static final SoundEvent IMP_GIGGLE = register("entity.shadow_imp.giggle");

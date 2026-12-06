@@ -1068,5 +1068,48 @@
         "volume": 0.5
       }
     ]
+  },
+  "entity.sleigh.flyby": {
+    "subtitle": "subtitles.mythica.sleigh.flyby",
+    "sounds": [
+      {
+        "name": "mythica:sleigh/flyby",
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "entity.sleigh.sputter": {
+    "subtitle": "subtitles.mythica.sleigh.sputter",
+    "sounds": [
+      {
+        "name": "mythica:sleigh/sputter1",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "mythica:sleigh/sputter2",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "entity.sleigh.crash_far": {
+    "subtitle": "subtitles.mythica.sleigh.crash_far",
+    "sounds": [
+      {
+        "name": "mythica:sleigh/crash_far",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sleigh.smolder": {
+    "subtitle": "subtitles.mythica.sleigh.smolder",
+    "sounds": [
+      {
+        "name": "mythica:sleigh/smolder",
+        "volume": 1.0
+      }
+    ]
   }
 }

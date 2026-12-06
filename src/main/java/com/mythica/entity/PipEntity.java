@@ -1,6 +1,7 @@
 package com.mythica.entity;
 
 import java.util.EnumSet;
+import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
@@ -97,6 +98,8 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 	private int tinkerTicks;
 	private int tinkerCooldown = 400;
 	private int lineIndex;
+	/** Story: the player Pip tags along with (after the crash). */
+	private @Nullable UUID following;
 
 	public PipEntity(EntityType<? extends PipEntity> type, Level level) {
 		super(type, level);
@@ -116,6 +119,7 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new BusyGoal());
 		this.goalSelector.addGoal(2, new GreetGoal());
+		this.goalSelector.addGoal(3, new FollowPlayerGoal());
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -147,12 +151,44 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putBoolean("Dazed", this.isDazed());
+		if (this.following != null) output.putString("Following", this.following.toString());
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.setDazed(input.getBooleanOr("Dazed", false));
+		String f = input.getStringOr("Following", "");
+		try {
+			this.following = f.isEmpty() ? null : UUID.fromString(f);
+		} catch (IllegalArgumentException e) {
+			this.following = null;
+		}
+	}
+
+	/** Pip tags along with this player from now on (null = wander again). */
+	public void follow(@Nullable Player player) {
+		this.following = player == null ? null : player.getUUID();
+	}
+
+	public boolean isFollowing(Player player) {
+		return player.getUUID().equals(this.following);
+	}
+
+	/** Story gestures. */
+	public void cheer() {
+		this.gesture(Gesture.CHEER);
+		this.playSound(ModSounds.PIP_CHEER, 1.0F, 1.0F);
+		this.playSound(ModSounds.PIP_SPARKLE, 0.6F, 1.0F);
+	}
+
+	public void talk() {
+		this.gesture(Gesture.TALK);
+		this.playSound(ModSounds.PIP_TALK, 1.0F, 1.0F);
+	}
+
+	public void point() {
+		this.gesture(Gesture.POINT);
 	}
 
 	@Override
@@ -205,6 +241,9 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 		if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+		if (player instanceof ServerPlayer sp && com.mythica.story.Prologue.onPipInteract(sp, this)) {
+			return InteractionResult.SUCCESS;
+		}
 		if (this.talkCooldown > 0) return InteractionResult.CONSUME;
 		this.talkCooldown = 30;
 		this.getLookControl().setLookAt(player, 30, 30);
@@ -314,6 +353,68 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 		@Override
 		public void start() {
 			PipEntity.this.getNavigation().stop();
+		}
+	}
+
+	/** Story: keeps up with the player Pip is travelling with (pops over if left far behind). */
+	private class FollowPlayerGoal extends Goal {
+		private @Nullable Player player;
+		private int repath;
+
+		FollowPlayerGoal() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		private @Nullable Player target() {
+			if (PipEntity.this.following == null || PipEntity.this.isDazed()) return null;
+			Player p = PipEntity.this.level().getPlayerByUUID(PipEntity.this.following);
+			return p != null && p.isAlive() && !p.isSpectator() ? p : null;
+		}
+
+		@Override
+		public boolean canUse() {
+			this.player = this.target();
+			return this.player != null && !PipEntity.this.isBusy() && PipEntity.this.distanceToSqr(this.player) > 5 * 5;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.player != null && this.player == this.target() && !PipEntity.this.isBusy()
+					&& PipEntity.this.distanceToSqr(this.player) > 2.5 * 2.5;
+		}
+
+		@Override
+		public void start() {
+			this.repath = 0;
+			if (PipEntity.this.getActivity() == ACT_TINKER) PipEntity.this.setActivity(ACT_NONE);
+		}
+
+		@Override
+		public void stop() {
+			PipEntity.this.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			Player p = this.player;
+			if (p == null) return;
+			PipEntity.this.getLookControl().setLookAt(p, 10.0F, PipEntity.this.getMaxHeadXRot());
+			if (--this.repath > 0) return;
+			this.repath = 10;
+			if (PipEntity.this.distanceToSqr(p) > 24 * 24) {
+				// Left far behind: pop over in a puff of sparkles.
+				ServerLevel level = (ServerLevel) PipEntity.this.level();
+				level.sendParticles(ParticleTypes.END_ROD, PipEntity.this.getX(), PipEntity.this.getY() + 0.6, PipEntity.this.getZ(),
+						10, 0.3, 0.4, 0.3, 0.02);
+				net.minecraft.world.phys.Vec3 behind = p.position().subtract(p.getLookAngle().multiply(2, 0, 2));
+				int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+						net.minecraft.util.Mth.floor(behind.x), net.minecraft.util.Mth.floor(behind.z));
+				PipEntity.this.snapTo(behind.x, Math.abs(y - p.getY()) < 4 ? y : p.getY(), behind.z, p.getYRot(), 0f);
+				PipEntity.this.getNavigation().stop();
+				PipEntity.this.playSound(ModSounds.PIP_POP, 0.8F, 1.0F);
+				return;
+			}
+			PipEntity.this.getNavigation().moveTo(p, 1.2);
 		}
 	}
 

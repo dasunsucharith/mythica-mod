@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,fragments=0": {
+      "model": "mythica:block/advent_calendar_0"
+    },
+    "facing=north,fragments=1": {
+      "model": "mythica:block/advent_calendar_1"
+    },
+    "facing=north,fragments=2": {
+      "model": "mythica:block/advent_calendar_2"
+    },
+    "facing=north,fragments=3": {
+      "model": "mythica:block/advent_calendar_3"
+    },
+    "facing=north,fragments=4": {
+      "model": "mythica:block/advent_calendar_4"
+    },
+    "facing=north,fragments=5": {
+      "model": "mythica:block/advent_calendar_5"
+    },
+    "facing=east,fragments=0": {
+      "model": "mythica:block/advent_calendar_0",
+      "y": 90
+    },
+    "facing=east,fragments=1": {
+      "model": "mythica:block/advent_calendar_1",
+      "y": 90
+    },
+    "facing=east,fragments=2": {
+      "model": "mythica:block/advent_calendar_2",
+      "y": 90
+    },
+    "facing=east,fragments=3": {
+      "model": "mythica:block/advent_calendar_3",
+      "y": 90
+    },
+    "facing=east,fragments=4": {
+      "model": "mythica:block/advent_calendar_4",
+      "y": 90
+    },
+    "facing=east,fragments=5": {
+      "model": "mythica:block/advent_calendar_5",
+      "y": 90
+    },
+    "facing=south,fragments=0": {
+      "model": "mythica:block/advent_calendar_0",
+      "y": 180
+    },
+    "facing=south,fragments=1": {
+      "model": "mythica:block/advent_calendar_1",
+      "y": 180
+    },
+    "facing=south,fragments=2": {
+      "model": "mythica:block/advent_calendar_2",
+      "y": 180
+    },
+    "facing=south,fragments=3": {
+      "model": "mythica:block/advent_calendar_3",
+      "y": 180
+    },
+    "facing=south,fragments=4": {
+      "model": "mythica:block/advent_calendar_4",
+      "y": 180
+    },
+    "facing=south,fragments=5": {
+      "model": "mythica:block/advent_calendar_5",
+      "y": 180
+    },
+    "facing=west,fragments=0": {
+      "model": "mythica:block/advent_calendar_0",
+      "y": 270
+    },
+    "facing=west,fragments=1": {
+      "model": "mythica:block/advent_calendar_1",
+      "y": 270
+    },
+    "facing=west,fragments=2": {
+      "model": "mythica:block/advent_calendar_2",
+      "y": 270
+    },
+    "facing=west,fragments=3": {
+      "model": "mythica:block/advent_calendar_3",
+      "y": 270
+    },
+    "facing=west,fragments=4": {
+      "model": "mythica:block/advent_calendar_4",
+      "y": 270
+    },
+    "facing=west,fragments=5": {
+      "model": "mythica:block/advent_calendar_5",
+      "y": 270
+    }
+  }
+}

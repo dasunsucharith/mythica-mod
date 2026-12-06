@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "color=0": {
+      "model": "mythica:block/present_red"
+    },
+    "color=1": {
+      "model": "mythica:block/present_green"
+    },
+    "color=2": {
+      "model": "mythica:block/present_blue"
+    },
+    "color=3": {
+      "model": "mythica:block/present_gold"
+    }
+  }
+}

@@ -69,5 +69,13 @@
   "subtitles.mythica.shadow_imp.poof_in": "Something appears from the shadows",
   "subtitles.mythica.shadow_imp.sting": "Something is behind you",
   "subtitles.mythica.shadow_imp.hiss": "Shadow Imp hisses at the light",
-  "subtitles.mythica.shadow_imp.crackle": "Broken fairy lights fizz"
+  "subtitles.mythica.shadow_imp.crackle": "Broken fairy lights fizz",
+  "subtitles.mythica.sleigh.flyby": "Sleigh bells rush overhead",
+  "subtitles.mythica.sleigh.sputter": "Sleigh magic sputters",
+  "subtitles.mythica.sleigh.crash_far": "Something crashes in the distance",
+  "subtitles.mythica.sleigh.smolder": "Wreck smolders",
+  "entity.mythica.sleigh": "Santa's Sleigh",
+  "block.mythica.paw_print": "Glowing Paw Print",
+  "block.mythica.present": "Present",
+  "block.mythica.advent_calendar": "Advent Calendar"
 }

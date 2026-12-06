@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on_snow=true": {
+      "model": "mythica:block/paw_print"
+    },
+    "facing=north,on_snow=false": {
+      "model": "mythica:block/paw_print"
+    },
+    "facing=east,on_snow=true": {
+      "model": "mythica:block/paw_print",
+      "y": 90
+    },
+    "facing=east,on_snow=false": {
+      "model": "mythica:block/paw_print",
+      "y": 90
+    },
+    "facing=south,on_snow=true": {
+      "model": "mythica:block/paw_print",
+      "y": 180
+    },
+    "facing=south,on_snow=false": {
+      "model": "mythica:block/paw_print",
+      "y": 180
+    },
+    "facing=west,on_snow=true": {
+      "model": "mythica:block/paw_print",
+      "y": 270
+    },
+    "facing=west,on_snow=false": {
+      "model": "mythica:block/paw_print",
+      "y": 270
+    }
+  }
+}

@@ -90,6 +90,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(SHADOW_IMP_KEY));
 
+	private static final ResourceKey<EntityType<?>> SLEIGH_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("sleigh"));
+
+	/** Santa's sleigh (Prologue): flies across the sky, then lies wrecked at the crash site. Seen from far away. */
+	public static final EntityType<SleighEntity> SLEIGH = Registry.register(BuiltInRegistries.ENTITY_TYPE, SLEIGH_KEY,
+			EntityType.Builder.<SleighEntity>of(SleighEntity::new, MobCategory.MISC)
+					.sized(2.4f, 1.6f)
+					.clientTrackingRange(20)
+					.updateInterval(1)
+					.build(SLEIGH_KEY));
+
 	private ModEntities() {
 	}
 

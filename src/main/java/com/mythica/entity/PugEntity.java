@@ -154,6 +154,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		this.goalSelector.addGoal(1, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new TamableAnimal.TamableAnimalPanicGoal(1.5, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
 		this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+		this.goalSelector.addGoal(2, new LeadTheWayGoal());
 		this.goalSelector.addGoal(3, new BegGoal());
 		this.goalSelector.addGoal(4, new TemptGoal(this, 1.1, stack -> stack.is(Items.BONE), false));
 		this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.3, 6.0F, 2.0F));
@@ -801,6 +802,177 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.cache;
+	}
+
+	// ------------------------------------------------------------------ leading the way (story)
+
+	private @Nullable BlockPos leadTarget;
+	private @Nullable Player leadFollower;
+	private boolean leadArrived;
+
+	/**
+	 * Story: Chico has caught a scent. He trots towards {@code target} a little ahead of
+	 * {@code follower}, waits (and barks) when they fall behind, sniffs now and then and leaves
+	 * glowing paw prints. {@link #hasArrived} turns true when he gets there.
+	 */
+	public void leadTo(BlockPos target, Player follower) {
+		if (target.equals(this.leadTarget) && follower == this.leadFollower) return;
+		this.leadTarget = target.immutable();
+		this.leadFollower = follower;
+		this.leadArrived = false;
+		if (this.isPassenger()) this.stopRiding();
+		this.setOrderedToSit(false);
+		this.waitingForOwner = false;
+		this.wakeUp();
+	}
+
+	public void stopLeading() {
+		this.leadTarget = null;
+		this.leadFollower = null;
+		this.leadArrived = false;
+	}
+
+	public boolean isLeading() {
+		return this.leadTarget != null;
+	}
+
+	public boolean hasArrived() {
+		return this.leadArrived;
+	}
+
+	/** A big theatrical sniff of the air (head tilt and a snort). */
+	public void sniff() {
+		this.playTrick(Trick.HEAD_TILT);
+		this.playSound(ModSounds.PUG_SNORT, 1.0F, this.getVoicePitch() * 1.2F);
+	}
+
+	public void bark() {
+		this.playTrick(Trick.BARK);
+	}
+
+	private class LeadTheWayGoal extends Goal {
+		private int repath;
+		private int stuckTicks;
+		private int waitBark;
+		private int sniffIn = 120;
+		private @Nullable Vec3 lastPos;
+		private @Nullable Vec3 lastPrint;
+		private boolean leftFoot;
+
+		LeadTheWayGoal() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return PugEntity.this.leadTarget != null && PugEntity.this.leadFollower != null && !PugEntity.this.leadArrived;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.canUse() && PugEntity.this.leadFollower.isAlive();
+		}
+
+		@Override
+		public void start() {
+			this.repath = 0;
+			this.lastPos = PugEntity.this.position();
+		}
+
+		@Override
+		public void stop() {
+			PugEntity.this.getNavigation().stop();
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			PugEntity pug = PugEntity.this;
+			BlockPos target = pug.leadTarget;
+			Player follower = pug.leadFollower;
+			if (target == null || follower == null || !(pug.level() instanceof ServerLevel level)) return;
+
+			Vec3 here = pug.position();
+			double toTarget = Math.sqrt(Vec3.atBottomCenterOf(target).distanceToSqr(here.x, target.getY(), here.z));
+			if (toTarget < 5.0) {
+				pug.leadArrived = true;
+				pug.getNavigation().stop();
+				pug.playSound(ModSounds.PUG_BARK, 1.0F, pug.getVoicePitch());
+				pug.queueTrick(Trick.HAPPY_HOP, 2);
+				return;
+			}
+
+			// Too far ahead: wait, look back and bark for them to catch up.
+			double gap = pug.distanceTo(follower);
+			if (gap > 40.0) {
+				// They went off somewhere else: pop back to them and carry on from there.
+				pug.snapTo(follower.getX(), follower.getY(), follower.getZ(), pug.getYRot(), 0f);
+				pug.getNavigation().stop();
+				this.lastPrint = null;
+				return;
+			}
+			if (gap > 14.0 || (gap > 9.0 && pug.getNavigation().isDone())) {
+				pug.getNavigation().stop();
+				pug.getLookControl().setLookAt(follower, 30.0F, 30.0F);
+				if (--this.waitBark <= 0) {
+					this.waitBark = 50 + pug.random.nextInt(30);
+					pug.playTrick(Trick.BARK);
+				}
+				return;
+			}
+
+			// Sniff the air every so often.
+			if (--this.sniffIn <= 0 && pug.onGround()) {
+				this.sniffIn = 160 + pug.random.nextInt(120);
+				pug.getNavigation().stop();
+				pug.sniff();
+				this.repath = 25;
+				return;
+			}
+
+			// Walk to a point ~10 blocks closer to the target, steering round obstacles.
+			if (--this.repath <= 0 || pug.getNavigation().isDone()) {
+				this.repath = 30;
+				double speed = gap < 5.0 ? 1.45 : 1.25;
+				Vec3 dir = new Vec3(target.getX() + 0.5 - here.x, 0, target.getZ() + 0.5 - here.z).normalize();
+				double step = Math.min(10.0, toTarget);
+				boolean moving = false;
+				for (int turn : new int[] {0, 35, -35, 70, -70}) {
+					Vec3 d = dir.yRot(turn * Mth.DEG_TO_RAD);
+					int x = Mth.floor(here.x + d.x * step);
+					int z = Mth.floor(here.z + d.z * step);
+					int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+					if (pug.getNavigation().moveTo(x + 0.5, y, z + 0.5, speed)) {
+						moving = true;
+						break;
+					}
+				}
+				// Every 2 s, check we actually got somewhere; hop forward if stuck (water, cliffs).
+				if (!moving || (this.lastPos != null && here.distanceTo(this.lastPos) < 1.0 && ++this.stuckTicks > 2)) {
+					this.stuckTicks = 0;
+					int x = Mth.floor(here.x + dir.x * 5);
+					int z = Mth.floor(here.z + dir.z * 5);
+					int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+					level.sendParticles(ParticleTypes.POOF, here.x, here.y + 0.3, here.z, 6, 0.2, 0.2, 0.2, 0.02);
+					pug.snapTo(x + 0.5, y, z + 0.5, pug.getYRot(), 0f);
+				}
+				this.lastPos = pug.position();
+			}
+
+			// Glowing paw prints every couple of blocks.
+			if (pug.onGround() && (this.lastPrint == null || here.distanceToSqr(this.lastPrint) > 2.2 * 2.2)) {
+				Vec3 move = this.lastPrint == null ? Vec3.directionFromRotation(0, pug.getYRot()) : here.subtract(this.lastPrint);
+				net.minecraft.core.Direction facing = net.minecraft.core.Direction.getApproximateNearest(move.x, 0, move.z);
+				if (facing.getAxis().isVertical()) facing = pug.getDirection();
+				com.mythica.block.PawPrintBlock.place(level, pug.blockPosition(), facing);
+				this.lastPrint = here;
+				this.leftFoot = !this.leftFoot;
+			}
+		}
 	}
 
 	// ------------------------------------------------------------------ begging

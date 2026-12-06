@@ -90,7 +90,10 @@ public final class StoryDirector {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			sessionTicks = 0;
 			triggerAt = -1;
-			pendingEnter = false;
+			// A story in progress picks up where it was: the current beat sets itself up again
+			// (as after a jump) once the hero is online.
+			pendingEnter = StoryData.get(server).beat() != StoryBeat.NOT_STARTED;
+			pendingJumped = true;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(StoryDirector::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

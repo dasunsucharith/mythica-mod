@@ -147,7 +147,7 @@ scene.view_settings.view_transform = 'Standard'
 rest = build_mesh([])
 xs = [v.co.x for v in rest.vertices]; ys = [v.co.y for v in rest.vertices]; zs = [v.co.z for v in rest.vertices]
 CENTER = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(zs) * 0.5))
-cam.data.ortho_scale = max(max(zs) * 1.25, (max(xs) - min(xs)) * 1.5, 1.0)
+cam.data.ortho_scale = max(max(zs) * 1.25, (max(xs) - min(xs)) * 1.5, (max(ys) - min(ys)) * 1.1, 1.0)
 FOCUS = os.environ.get('PREVIEW_FOCUS')
 if FOCUS:
     fu = uuid_of[FOCUS]

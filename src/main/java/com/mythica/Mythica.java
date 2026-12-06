@@ -1,10 +1,12 @@
 package com.mythica;
 
+import com.mythica.block.ModBlocks;
 import com.mythica.entity.ModEntities;
 import com.mythica.admin.AdminPanelServer;
 import com.mythica.christmas.ChristmasWeather;
 import com.mythica.network.MythicaPayloads;
 import com.mythica.sound.ModSounds;
+import com.mythica.story.Prologue;
 import com.mythica.story.StoryDirector;
 
 import net.fabricmc.api.ModInitializer;
@@ -22,11 +24,13 @@ public class Mythica implements ModInitializer {
 	public void onInitialize() {
 		ModSounds.register();
 		ModEntities.register();
+		ModBlocks.register();
 		ModItems.register();
 		ChristmasWeather.register();
 		MythicaPayloads.register();
 		AdminPanelServer.register();
 		StoryDirector.register();
+		Prologue.register();
 		LOGGER.info("Mythica loaded");
 	}
 
