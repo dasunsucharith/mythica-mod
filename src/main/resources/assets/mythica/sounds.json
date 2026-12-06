@@ -803,5 +803,138 @@
         "volume": 1.0
       }
     ]
+  },
+  "entity.reindeer.ambient": {
+    "subtitle": "subtitles.mythica.reindeer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/horse/breathe1",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/horse/breathe2",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/horse/breathe3",
+        "pitch": 1.25,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/goat/idle1",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/goat/idle4",
+        "pitch": 1.35,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.reindeer.hurt": {
+    "subtitle": "subtitles.mythica.reindeer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/goat/hurt1",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/goat/hurt2",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/horse/breathe2",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.reindeer.happy": {
+    "subtitle": "subtitles.mythica.reindeer.happy",
+    "sounds": [
+      {
+        "name": "minecraft:mob/goat/idle2",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/goat/idle3",
+        "pitch": 1.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.reindeer.eat": {
+    "subtitle": "subtitles.mythica.reindeer.eat",
+    "sounds": [
+      {
+        "name": "minecraft:mob/horse/eat1",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/horse/eat2",
+        "pitch": 1.1,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/horse/eat3",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.reindeer.jingle": {
+    "subtitle": "subtitles.mythica.reindeer.jingle",
+    "sounds": [
+      {
+        "name": "mythica:reindeer/jingle1",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:reindeer/jingle2",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:reindeer/jingle3",
+        "volume": 0.7
+      },
+      {
+        "name": "mythica:reindeer/jingle4",
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.reindeer.leap": {
+    "subtitle": "subtitles.mythica.reindeer.leap",
+    "sounds": [
+      {
+        "name": "mythica:reindeer/leap",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.reindeer.land": {
+    "subtitle": "subtitles.mythica.reindeer.land",
+    "sounds": [
+      {
+        "name": "mythica:reindeer/land",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.reindeer.heal": {
+    "subtitle": "subtitles.mythica.reindeer.heal",
+    "sounds": [
+      {
+        "name": "mythica:reindeer/heal",
+        "volume": 1.0
+      }
+    ]
   }
 }

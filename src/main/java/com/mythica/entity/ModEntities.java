@@ -69,6 +69,17 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(SNOW_FAIRY_KEY));
 
+	private static final ResourceKey<EntityType<?>> REINDEER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("reindeer"));
+
+	/** Juniper the sleigh reindeer: about horse-sized, antlers reach ~2.5 blocks; the rider sits on her blanket. */
+	public static final EntityType<ReindeerEntity> REINDEER = Registry.register(BuiltInRegistries.ENTITY_TYPE, REINDEER_KEY,
+			EntityType.Builder.of(ReindeerEntity::new, MobCategory.CREATURE)
+					.sized(1.2f, 1.9f)
+					.eyeHeight(1.75f)
+					.passengerAttachments(1.2f)
+					.clientTrackingRange(10)
+					.build(REINDEER_KEY));
+
 	private ModEntities() {
 	}
 
@@ -77,6 +88,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(PUG, PugEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIP, PipEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(FROST_GOBLIN, FrostGoblinEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(REINDEER, ReindeerEntity.createAttributes());
 
 		// Frost Goblins roam the Overworld surface at night, but only in Christmas Mode
 		// (checked in FrostGoblinEntity.checkSpawnRules).

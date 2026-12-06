@@ -48,5 +48,15 @@
   "subtitles.mythica.snow_fairy.flutter": "Tiny wings flutter",
   "subtitles.mythica.snow_fairy.found": "Something magical sparkles",
   "subtitles.mythica.snow_fairy.poof": "Snow Fairy vanishes",
-  "subtitles.mythica.snow_fairy.hurt": "Snow Fairy squeaks"
+  "subtitles.mythica.snow_fairy.hurt": "Snow Fairy squeaks",
+  "entity.mythica.reindeer": "Reindeer",
+  "item.mythica.reindeer_spawn_egg": "Reindeer Spawn Egg",
+  "subtitles.mythica.reindeer.ambient": "Reindeer snorts",
+  "subtitles.mythica.reindeer.hurt": "Reindeer groans",
+  "subtitles.mythica.reindeer.happy": "Reindeer bleats happily",
+  "subtitles.mythica.reindeer.eat": "Reindeer munches",
+  "subtitles.mythica.reindeer.jingle": "Sleigh bells jingle",
+  "subtitles.mythica.reindeer.leap": "Reindeer leaps magically",
+  "subtitles.mythica.reindeer.land": "Reindeer lands",
+  "subtitles.mythica.reindeer.heal": "Something magical swells"
 }

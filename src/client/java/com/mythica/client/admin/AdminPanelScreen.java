@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  */
 public class AdminPanelScreen extends Screen {
 	private static final int PANEL_WIDTH = 300;
-	private static final int PANEL_HEIGHT = 308;
+	private static final int PANEL_HEIGHT = 332;
 	private static final int ROW = 24;
 
 	/** Weather duration choices in ticks; 0 = let Minecraft pick a random length. */
@@ -150,6 +150,18 @@ public class AdminPanelScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Remove Fairies"), b -> send(AdminAction.DESPAWN_FAIRIES, 0))
 				.bounds(x + half + 4, y, half, 20)
 				.tooltip(Tooltip.create(Component.literal("Every Snow Fairy in the loaded world flutters away.")))
+				.build());
+		y += 24;
+		this.addRenderableWidget(Button.builder(Component.literal("✦ Spawn Reindeer (hurt)").withStyle(ChatFormatting.GOLD),
+						b -> send(AdminAction.SPAWN_REINDEER, 0))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Spawns Juniper lying hurt in front of you. Feed her a carrot, apple, cookie or wheat to heal her; "
+								+ "then right-click to ride (hold Space to leap), sneak + right-click for stay/follow.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Remove Reindeer"), b -> send(AdminAction.DESPAWN_REINDEER, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Removes every reindeer in the loaded world.")))
 				.build());
 		boolean confirming = this.despawnConfirmTicks > 0;
 		this.addRenderableWidget(Button.builder(confirming

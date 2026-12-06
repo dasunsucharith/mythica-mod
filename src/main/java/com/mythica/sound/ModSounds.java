@@ -60,6 +60,17 @@ public final class ModSounds {
 	public static final SoundEvent FAIRY_POOF = register("entity.snow_fairy.poof");
 	public static final SoundEvent FAIRY_HURT = register("entity.snow_fairy.hurt");
 
+	// Juniper the reindeer: horse/goat voices pitched; bells, leap, land and heal are synthesized
+	// by art/reindeer/synth_sounds.py (assets/mythica/sounds/reindeer).
+	public static final SoundEvent REINDEER_AMBIENT = register("entity.reindeer.ambient");
+	public static final SoundEvent REINDEER_HURT = register("entity.reindeer.hurt");
+	public static final SoundEvent REINDEER_HAPPY = register("entity.reindeer.happy");
+	public static final SoundEvent REINDEER_EAT = register("entity.reindeer.eat");
+	public static final SoundEvent REINDEER_JINGLE = register("entity.reindeer.jingle");
+	public static final SoundEvent REINDEER_LEAP = register("entity.reindeer.leap");
+	public static final SoundEvent REINDEER_LAND = register("entity.reindeer.land");
+	public static final SoundEvent REINDEER_HEAL = register("entity.reindeer.heal");
+
 	private ModSounds() {
 	}
 

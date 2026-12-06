@@ -146,6 +146,17 @@ public final class AdminPanelServer {
 						: "✦ " + removed + (removed == 1 ? " Snow Fairy" : " Snow Fairies") + " fluttered away.")
 						.withStyle(ChatFormatting.AQUA));
 			}
+			case AdminAction.SPAWN_REINDEER -> {
+				if (com.mythica.entity.ReindeerEntity.spawnNear(player) != null) {
+					player.sendSystemMessage(Component.literal("✦ Juniper the reindeer is lying hurt in the snow. "
+							+ "Feed her a carrot or a cookie to help her up!").withStyle(ChatFormatting.GOLD));
+				}
+			}
+			case AdminAction.DESPAWN_REINDEER -> {
+				int removed = com.mythica.entity.ReindeerEntity.despawnAll(server);
+				player.sendSystemMessage(Component.literal(removed == 0 ? "There are no reindeer nearby."
+						: "✦ Removed " + removed + (removed == 1 ? " reindeer." : " reindeer.")).withStyle(ChatFormatting.GOLD));
+			}
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0
