@@ -10,7 +10,8 @@
 		"PlayerListLogoutMixin",
 		"EntityPassengerMixin",
 		"LivingEntityPassengerMixin",
-		"ServerLevelMeltMixin"
+		"ServerLevelMeltMixin",
+		"MinecraftServerWeatherMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

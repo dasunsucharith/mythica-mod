@@ -1,6 +1,7 @@
 package com.mythica.admin;
 
 import com.mythica.christmas.Christmas;
+import com.mythica.christmas.ChristmasWeather;
 import com.mythica.christmas.MythicaWorldData;
 import com.mythica.entity.KrampusEntity;
 import com.mythica.entity.ModEntities;
@@ -149,7 +150,7 @@ public final class AdminPanelServer {
 		server.getPlayerList().broadcastSystemMessage(message, false);
 		if (on) {
 			// Start the first snowfall right away.
-			server.setWeatherParameters(0, ServerLevel.RAIN_DURATION.sample(server.overworld().getRandom()), true, false);
+			server.setWeatherParameters(0, ChristmasWeather.randomSnowLength(server.overworld().getRandom()), true, false);
 		} else {
 			// Back to vanilla weather: end the Christmas snowfall and let the normal cycle pick
 			// the next rain. Leftover snow melts away on its own (see ChristmasMelt).
