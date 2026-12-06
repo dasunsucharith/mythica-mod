@@ -174,9 +174,10 @@ public class PipEntity extends PathfinderMob implements GeoEntity {
 
 		if (this.getActivity() == ACT_TINKER) {
 			this.tinkerTicks--;
-			// The tinker animation swings the hammer down twice per 2.4 s loop.
+			// The tinker animation (24-tick loop) strikes at ticks 9 and 21; tinkerTicks counts
+			// down from a multiple of 24, so those are remainders 15 and 3.
 			int phase = this.tinkerTicks % 24;
-			if (phase == 7 || phase == 19) {
+			if (phase == 15 || phase == 3) {
 				this.playSound(ModSounds.PIP_TINK, 0.5F, 0.9F + this.random.nextFloat() * 0.25F);
 				((ServerLevel) this.level()).sendParticles(ParticleTypes.CRIT, this.getX() + this.getLookAngle().x * 0.4,
 						this.getY() + 0.35, this.getZ() + this.getLookAngle().z * 0.4, 2, 0.05, 0.05, 0.05, 0.05);

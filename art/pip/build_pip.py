@@ -36,6 +36,8 @@ bone('hat_bell', 'hat_tip', (-8, L + 19, -0.5))
 bone('scarf_tail', 'body', (-2, L + 6.5, -2.3))
 bone('arm_right', 'body', (4.5, L + 7, 0))
 bone('arm_left', 'body', (-4.5, L + 7, 0))
+bone('hand_hammer', 'arm_right', (4.5, L + 1.5, 0))   # only drawn while tinkering
+bone('belt_hammer', 'body', (3, L + 3, -3))            # hidden while it's in Pip's hand
 bone('leg_right', 'root', (2, L, 0))
 bone('leg_left', 'root', (-2, L, 0))
 
@@ -45,8 +47,8 @@ box('body', (-4, L - 3, -2.5), (4, L + 1, 2.5), 'skirt')
 box('body', (-3.5, L + 1, -2), (3.5, L + 3, 2), 'belt', inflate=0.3)
 box('body', (-1.5, L + 0.5, -2.75), (1.5, L + 3.5, -2.35), 'buckle')
 box('body', (1.5, L - 2, -3.5), (4.5, L + 1, -2.5), 'pouch')
-box('body', (2.75, L + 1, -3.25), (3.25, L + 4, -2.75), 'handle')
-box('body', (2, L + 3.5, -3.5), (4, L + 4.5, -2.5), 'hammer')
+box('belt_hammer', (2.75, L + 1, -3.25), (3.25, L + 4, -2.75), 'handle')
+box('belt_hammer', (2, L + 3.5, -3.5), (4, L + 4.5, -2.5), 'hammer')
 
 # ---- scarf: a wrap round the neck and a tail hanging down the front
 box('body', (-3.5, L + 6.5, -2), (3.5, L + 8, 2), 'scarf', inflate=0.4)
@@ -61,6 +63,12 @@ for side, sx in (('right', 1), ('left', -1)):
     box(bn, (x1, L + 1, -1), (x2, L + 7, 1), f'arm_{side}', rot=rot, origin=org)
     box(bn, (x1, L + 4, -1), (x2, L + 5, 1), 'cuff', rot=rot, origin=org, inflate=0.35)
     box(bn, (x1, L + 2, -1), (x2, L + 4, 1), f'glove_{side}', rot=rot, origin=org, inflate=0.2)
+
+# ---- the tiny hammer Pip holds while tinkering: handle sticks forward out of the fist,
+#      steel head across the end (the striking face points down when the arm swings)
+box('hand_hammer', (4.2, L + 1.2, -6), (4.8, L + 1.8, -0.5), 'handle', rot=('z', 8), origin=[4.5, L + 7, 0])
+box('hand_hammer', (3.85, L - 0.4, -7), (5.15, L + 2.4, -5.6), 'hammer', rot=('z', 8), origin=[4.5, L + 7, 0])
+box('hand_hammer', (3.75, L - 0.6, -7.1), (5.25, L - 0.1, -5.5), 'hammer_face', rot=('z', 8), origin=[4.5, L + 7, 0])
 
 # ---- legs: candy-stripe leggings and curly-toed boots with bells
 for side, sx in (('right', 1), ('left', -1)):
@@ -210,6 +218,10 @@ def paint(px, e, face, rect):
                 c = WOOD
             elif m == 'hammer':
                 c = noise(STEEL, 0.1)
+                if face == 'up' or (j == 0 and face != 'down'):
+                    c = mix(STEEL, (235, 238, 245), 0.5)     # shiny top edge
+            elif m == 'hammer_face':
+                c = mul(STEEL, 0.75)
             elif m in ('scarf', 'scarf_tail'):
                 stripe = (j if m == 'scarf_tail' else i) % 2
                 c = RED if stripe == 0 else STRIPE_W
@@ -425,6 +437,9 @@ anim('tinker', 2.4, 'loop', {     # hammering at something on a workbench
     'arm_right': seq('rotation', [(0, (-60, 0, 0)), (0.3, (-105, 0, 0)), (0.45, (-50, 0, 0)), (0.6, (-60, 0, 0)),
                                   (0.9, (-105, 0, 0)), (1.05, (-50, 0, 0)), (1.2, (-60, 0, 0)), (2.4, (-60, 0, 0))]),
     'arm_left': hold('rotation', 2.4, (-45, 0, 10)),
+    # the wrist flicks the hammer head down on each strike
+    'hand_hammer': seq('rotation', [(0, (25, 0, 0)), (0.3, (5, 0, 0)), (0.45, (45, 0, 0)), (0.6, (25, 0, 0)),
+                                    (0.9, (5, 0, 0)), (1.05, (45, 0, 0)), (1.2, (25, 0, 0)), (2.4, (25, 0, 0))]),
     'head': merge(hold('rotation', 2.4, (16, 0, 0)), wave('rotation', 2.4, 'z', 3)),
     'body': hold('rotation', 2.4, (6, 0, 0)),
     'hat_bell': seq('rotation', [(0, (0, 0, 0)), (0.45, (0, 0, 18)), (0.6, (0, 0, -12)), (1.05, (0, 0, 18)),
