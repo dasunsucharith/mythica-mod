@@ -31,6 +31,9 @@ public final class ModItems {
 	public static final Item REINDEER_SPAWN_EGG = register("reindeer_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.REINDEER));
 
+	public static final Item SHADOW_IMP_SPAWN_EGG = register("shadow_imp_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.SHADOW_IMP));
+
 	private ModItems() {
 	}
 
@@ -49,6 +52,7 @@ public final class ModItems {
 			output.accept(FROST_GOBLIN_SPAWN_EGG);
 			output.accept(SNOW_FAIRY_SPAWN_EGG);
 			output.accept(REINDEER_SPAWN_EGG);
+			output.accept(SHADOW_IMP_SPAWN_EGG);
 		});
 	}
 }

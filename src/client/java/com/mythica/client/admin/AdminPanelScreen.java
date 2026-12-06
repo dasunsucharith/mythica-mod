@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  */
 public class AdminPanelScreen extends Screen {
 	private static final int PANEL_WIDTH = 300;
-	private static final int PANEL_HEIGHT = 332;
+	private static final int PANEL_HEIGHT = 356;
 	private static final int ROW = 24;
 
 	/** Weather duration choices in ticks; 0 = let Minecraft pick a random length. */
@@ -162,6 +162,18 @@ public class AdminPanelScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Remove Reindeer"), b -> send(AdminAction.DESPAWN_REINDEER, 0))
 				.bounds(x + half + 4, y, half, 20)
 				.tooltip(Tooltip.create(Component.literal("Removes every reindeer in the loaded world.")))
+				.build());
+		y += 24;
+		this.addRenderableWidget(Button.builder(Component.literal("☾ Spawn Shadow Imp").withStyle(ChatFormatting.LIGHT_PURPLE),
+						b -> send(AdminAction.SPAWN_IMP, 0))
+				.bounds(x, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal(
+						"Spawns a Shadow Imp 7 blocks in front of you. It blinks around (often right behind you) "
+								+ "and claws at you. Bright torchlight hurts it and makes it flee.")))
+				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Remove Imps"), b -> send(AdminAction.DESPAWN_IMPS, 0))
+				.bounds(x + half + 4, y, half, 20)
+				.tooltip(Tooltip.create(Component.literal("Every Shadow Imp in the loaded world melts back into the shadows.")))
 				.build());
 		boolean confirming = this.despawnConfirmTicks > 0;
 		this.addRenderableWidget(Button.builder(confirming

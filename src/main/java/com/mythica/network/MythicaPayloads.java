@@ -63,6 +63,8 @@ public final class MythicaPayloads {
 		public static final int DESPAWN_FAIRIES = 13;
 		public static final int SPAWN_REINDEER = 14;
 		public static final int DESPAWN_REINDEER = 15;
+		public static final int SPAWN_IMP = 16;
+		public static final int DESPAWN_IMPS = 17;
 
 		public static final Type<AdminAction> TYPE = new Type<>(Mythica.id("admin_action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, AdminAction> CODEC = StreamCodec.composite(

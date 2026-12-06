@@ -157,6 +157,18 @@ public final class AdminPanelServer {
 				player.sendSystemMessage(Component.literal(removed == 0 ? "There are no reindeer nearby."
 						: "✦ Removed " + removed + (removed == 1 ? " reindeer." : " reindeer.")).withStyle(ChatFormatting.GOLD));
 			}
+			case AdminAction.SPAWN_IMP -> {
+				if (com.mythica.entity.ShadowImpEntity.spawnNear(player) != null) {
+					player.sendSystemMessage(Component.literal("☾ A Shadow Imp crept out of the dark... keep a torch handy!")
+							.withStyle(ChatFormatting.DARK_PURPLE));
+				}
+			}
+			case AdminAction.DESPAWN_IMPS -> {
+				int removed = com.mythica.entity.ShadowImpEntity.despawnAll(server);
+				player.sendSystemMessage(Component.literal(removed == 0 ? "There are no Shadow Imps nearby."
+						: "☾ " + removed + (removed == 1 ? " Shadow Imp melted" : " Shadow Imps melted") + " back into the shadows.")
+						.withStyle(ChatFormatting.DARK_PURPLE));
+			}
 			case AdminAction.DESPAWN_PUGS -> {
 				int removed = despawnPugs(server);
 				player.sendSystemMessage(Component.literal(removed == 0

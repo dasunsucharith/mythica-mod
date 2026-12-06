@@ -80,6 +80,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(REINDEER_KEY));
 
+	private static final ResourceKey<EntityType<?>> SHADOW_IMP_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("shadow_imp"));
+
+	/** A small shadow creature, about a block tall with its hat. */
+	public static final EntityType<ShadowImpEntity> SHADOW_IMP = Registry.register(BuiltInRegistries.ENTITY_TYPE, SHADOW_IMP_KEY,
+			EntityType.Builder.of(ShadowImpEntity::new, MobCategory.MONSTER)
+					.sized(0.55f, 1.05f)
+					.eyeHeight(0.8f)
+					.clientTrackingRange(10)
+					.build(SHADOW_IMP_KEY));
+
 	private ModEntities() {
 	}
 
@@ -89,6 +99,13 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(PIP, PipEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(FROST_GOBLIN, FrostGoblinEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(REINDEER, ReindeerEntity.createAttributes());
+
+		// Shadow Imps prowl the dark Overworld at night, but only in Christmas Mode
+		// (checked in ShadowImpEntity.checkSpawnRules).
+		FabricDefaultAttributeRegistry.register(SHADOW_IMP, ShadowImpEntity.createAttributes());
+		SpawnPlacements.register(SHADOW_IMP, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				ShadowImpEntity::checkSpawnRules);
+		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, SHADOW_IMP, 10, 1, 2);
 
 		// Frost Goblins roam the Overworld surface at night, but only in Christmas Mode
 		// (checked in FrostGoblinEntity.checkSpawnRules).

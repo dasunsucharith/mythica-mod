@@ -58,5 +58,16 @@
   "subtitles.mythica.reindeer.jingle": "Sleigh bells jingle",
   "subtitles.mythica.reindeer.leap": "Reindeer leaps magically",
   "subtitles.mythica.reindeer.land": "Reindeer lands",
-  "subtitles.mythica.reindeer.heal": "Something magical swells"
+  "subtitles.mythica.reindeer.heal": "Something magical swells",
+  "entity.mythica.shadow_imp": "Shadow Imp",
+  "item.mythica.shadow_imp_spawn_egg": "Shadow Imp Spawn Egg",
+  "subtitles.mythica.shadow_imp.giggle": "Shadow Imp giggles",
+  "subtitles.mythica.shadow_imp.hurt": "Shadow Imp shrieks",
+  "subtitles.mythica.shadow_imp.death": "Shadow Imp bursts into smoke",
+  "subtitles.mythica.shadow_imp.attack": "Shadow Imp claws",
+  "subtitles.mythica.shadow_imp.poof_out": "Shadow Imp vanishes",
+  "subtitles.mythica.shadow_imp.poof_in": "Something appears from the shadows",
+  "subtitles.mythica.shadow_imp.sting": "Something is behind you",
+  "subtitles.mythica.shadow_imp.hiss": "Shadow Imp hisses at the light",
+  "subtitles.mythica.shadow_imp.crackle": "Broken fairy lights fizz"
 }

@@ -936,5 +936,137 @@
         "volume": 1.0
       }
     ]
+  },
+  "entity.shadow_imp.giggle": {
+    "subtitle": "subtitles.mythica.shadow_imp.giggle",
+    "sounds": [
+      {
+        "name": "minecraft:entity/witch/celebrate",
+        "pitch": 1.75,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/witch/ambient1",
+        "pitch": 1.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity/witch/ambient3",
+        "pitch": 1.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity/witch/ambient5",
+        "pitch": 1.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.shadow_imp.hurt": {
+    "subtitle": "subtitles.mythica.shadow_imp.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/vex/hurt1",
+        "pitch": 0.85,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/vex/hurt2",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.death": {
+    "subtitle": "subtitles.mythica.shadow_imp.death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/vex/death1",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/vex/death2",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.attack": {
+    "subtitle": "subtitles.mythica.shadow_imp.attack",
+    "sounds": [
+      {
+        "name": "minecraft:mob/vex/charge1",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/vex/charge2",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:mob/vex/charge3",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.poof_out": {
+    "subtitle": "subtitles.mythica.shadow_imp.poof_out",
+    "sounds": [
+      {
+        "name": "mythica:imp/poof_out1",
+        "volume": 1.0
+      },
+      {
+        "name": "mythica:imp/poof_out2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.poof_in": {
+    "subtitle": "subtitles.mythica.shadow_imp.poof_in",
+    "sounds": [
+      {
+        "name": "mythica:imp/poof_in1",
+        "volume": 1.0
+      },
+      {
+        "name": "mythica:imp/poof_in2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.sting": {
+    "subtitle": "subtitles.mythica.shadow_imp.sting",
+    "sounds": [
+      {
+        "name": "mythica:imp/sting",
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.shadow_imp.hiss": {
+    "subtitle": "subtitles.mythica.shadow_imp.hiss",
+    "sounds": [
+      {
+        "name": "mythica:imp/hiss1",
+        "volume": 1.0
+      },
+      {
+        "name": "mythica:imp/hiss2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.shadow_imp.crackle": {
+    "subtitle": "subtitles.mythica.shadow_imp.crackle",
+    "sounds": [
+      {
+        "name": "mythica:imp/crackle",
+        "volume": 0.5
+      }
+    ]
   }
 }
