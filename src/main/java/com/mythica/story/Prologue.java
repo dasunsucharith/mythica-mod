@@ -353,6 +353,7 @@ public final class Prologue {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos p = surface(level, hero.getBlockX() + d.getStepX() * r, hero.getBlockZ() + d.getStepZ() * r);
 				if (level.getBlockState(p).canBeReplaced() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+					StoryWorld.remember(level, p);
 					level.setBlock(p, ModBlocks.PUP_PRESENT.defaultBlockState(), Block.UPDATE_ALL);
 					presentPos = p;
 					landedPuff(level, p);
@@ -383,6 +384,7 @@ public final class Prologue {
 			if (pug != null) {
 				pug.snapTo(x, pos.getY(), z, player.getYRot() + 180f, 0f);
 				pug.setCollarColor(net.minecraft.world.item.DyeColor.RED);
+				pug.addTag(StoryWorld.CHICO_TAG);
 			}
 			StoryDirector.say(player, "chico_found", false,
 					"chico", "Yip! YIP YIP!",
@@ -646,6 +648,7 @@ public final class Prologue {
 		RandomSource r = level.getRandom();
 		dir = dir.normalize();
 		Vec3 side = new Vec3(-dir.z, 0, dir.x);
+		StoryWorld.remember(level, "crash_site", site.offset(-20, -6, -20), site.offset(20, 14, 20));
 		for (int cx = -2; cx <= 2; cx++) {
 			for (int cz = -2; cz <= 2; cz++) level.getChunk((site.getX() >> 4) + cx, (site.getZ() >> 4) + cz);
 		}
@@ -814,6 +817,7 @@ public final class Prologue {
 		if (!summon) return null;
 		PugEntity pug = PugEntity.spawnCompanion(hero);
 		if (pug != null) {
+			pug.addTag(StoryWorld.CHICO_TAG);
 			hero.sendSystemMessage(Component.literal("🐾 Chico comes bounding through the snow!").withStyle(ChatFormatting.GOLD));
 		}
 		return pug;
@@ -836,6 +840,10 @@ public final class Prologue {
 	}
 
 	private static void reset(MinecraftServer server) {
+		if (presentPos != null && server.overworld().getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
+			server.overworld().removeBlock(presentPos, false);
+		}
+		presentPos = null;
 		if (fallingPresent != null) fallingPresent.discard();
 		fallingPresent = null;
 		presentOpened = false;

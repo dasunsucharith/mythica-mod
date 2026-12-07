@@ -293,6 +293,7 @@ public final class StoryDirector {
 	/** Forgets all story progress. The auto-start timer starts over too. */
 	public static void reset(MinecraftServer server) {
 		for (Consumer<MinecraftServer> listener : RESET_LISTENERS) listener.accept(server);
+		StoryWorld.resetWorld(server);
 		StoryData.get(server).reset();
 		sessionTicks = 0;
 		triggerAt = -1;

@@ -317,6 +317,7 @@ final class IceCave {
 		RandomSource r = RandomSource.create(this.mouth.asLong());
 		int my = this.mouth.getY(), f = this.floorY, t = this.tunnel;
 		int flags = Block.UPDATE_CLIENTS;
+		StoryWorld.remember(level, "ice_cave", this.at(-14, -18, f - 3), this.at(t + 52, 18, my + 14));
 		for (int a = -12; a <= t + 50; a += 16) {
 			for (int b = -16; b <= 16; b += 16) {
 				BlockPos p = this.at(a, b, my);
