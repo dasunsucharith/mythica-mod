@@ -92,6 +92,9 @@ public final class Chapter1 {
 	private static boolean cameo;
 	private static int collapsedAt = -1;
 	private static int outsideTicks;
+	/** The hero has been in the cave since the quake started (so stepping out counts as escaping). */
+	private static boolean wasInside;
+	private static int noFragmentNagAt;
 
 	private Chapter1() {
 	}
@@ -110,6 +113,16 @@ public final class Chapter1 {
 		});
 		StoryDirector.handle(StoryBeat.CAVE_EXPLORE, new BeatHandler() {
 			@Override
+			public void died(MinecraftServer server, ServerPlayer hero) {
+				diedInHall(server);
+			}
+
+			@Override
+			public void respawned(MinecraftServer server, ServerPlayer hero) {
+				checkpoint(server, hero, StoryBeat.CAVE_EXPLORE);
+			}
+
+			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 				enterExplore(server, hero, jumped);
 			}
@@ -120,6 +133,16 @@ public final class Chapter1 {
 			}
 		});
 		StoryDirector.handle(StoryBeat.CAVE_BELLS, new BeatHandler() {
+			@Override
+			public void died(MinecraftServer server, ServerPlayer hero) {
+				bellProgress = 0;
+			}
+
+			@Override
+			public void respawned(MinecraftServer server, ServerPlayer hero) {
+				checkpoint(server, hero, StoryBeat.CAVE_BELLS);
+			}
+
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 				enterBells(server, hero, jumped);
@@ -132,6 +155,16 @@ public final class Chapter1 {
 		});
 		StoryDirector.handle(StoryBeat.CAVE_THIEF, new BeatHandler() {
 			@Override
+			public void died(MinecraftServer server, ServerPlayer hero) {
+				// the thief is reset when the hero is back (see checkpoint)
+			}
+
+			@Override
+			public void respawned(MinecraftServer server, ServerPlayer hero) {
+				checkpoint(server, hero, StoryBeat.CAVE_THIEF);
+			}
+
+			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 				enterThief(server, hero, jumped);
 			}
@@ -142,6 +175,16 @@ public final class Chapter1 {
 			}
 		});
 		StoryDirector.handle(StoryBeat.CAVE_ESCAPE, new BeatHandler() {
+			@Override
+			public void died(MinecraftServer server, ServerPlayer hero) {
+				diedInEscape(server);
+			}
+
+			@Override
+			public void respawned(MinecraftServer server, ServerPlayer hero) {
+				checkpoint(server, hero, StoryBeat.CAVE_ESCAPE);
+			}
+
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 				enterEscape(server, hero, jumped);
@@ -333,6 +376,7 @@ public final class Chapter1 {
 	private static void enterScent(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 		beatTicks = 0;
 		StoryData.get(server).setFlag("ch1_outro", 0);
+		StoryData.get(server).setFlag("door_1", 0);
 		removeGoblins(server, hero);
 		takeFragments(hero);
 		// A chapter retake: the calendar's first star point goes dark again.
@@ -344,6 +388,7 @@ public final class Chapter1 {
 		}
 		ensureCave(server, hero, true);
 		Prologue.companionPip(hero);
+		Prologue.giveGear(hero);
 		PugEntity chico = Prologue.chico(hero, true);
 		if (chico != null) chico.sniff();
 		StoryDirector.say(hero, "scent", false,
@@ -397,12 +442,12 @@ public final class Chapter1 {
 		if (c == null || hero.level() != level) return;
 		beatTicks++;
 		keepGoblinsIn(level, c);
-		int alive = caveGoblins(level).size();
+		int alive = caveGoblins(level).size() + caveImps(level).size();
 
 		if (wave == 0 && c.in(c.hall, hero.blockPosition())) {
 			wave = 1;
 			int t = c.tunnel;
-			for (int[] o : new int[][] {{t + 15, -3}, {t + 15, 3}, {t + 14, 0}}) spawnGoblin(level, c.spot(o[0], o[1]), hero);
+			for (int[] o : new int[][] {{t + 15, -3}, {t + 15, 3}, {t + 14, 0}, {t + 12, -5}}) spawnGoblin(level, c.spot(o[0], o[1]), hero);
 			level.playSound(null, hero.blockPosition(), ModSounds.GOBLIN_CACKLE, SoundSource.HOSTILE, 1.5F, 0.9F);
 			StoryDirector.say(hero, "ambush", false,
 					"goblin", "Hee hee hee! Big-folk in OUR cave!",
@@ -420,6 +465,18 @@ public final class Chapter1 {
 			spawnGoblin(level, Vec3.atBottomCenterOf(c.at(t + 10, 2, c.floorY + 4)), hero);
 			spawnGoblin(level, c.spot(t + 16, -1), hero);
 			spawnGoblin(level, c.spot(t + 16, 1), hero);
+			// ...and one of Krampus's Shadow Imps, popping out of the dark.
+			com.mythica.entity.ShadowImpEntity imp = ModEntities.SHADOW_IMP.create(level, EntitySpawnReason.EVENT);
+			if (imp != null) {
+				Vec3 at = c.spot(t + 15, 0);
+				imp.snapTo(at.x, at.y, at.z, 0f, 0f);
+				imp.addTag(CAVE_TAG);
+				imp.setPersistenceRequired();
+				level.addFreshEntity(imp);
+				imp.setTarget(hero);
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 25, 0.3, 0.5, 0.3, 0.03);
+				level.playSound(null, at.x, at.y, at.z, ModSounds.IMP_POOF_IN, SoundSource.HOSTILE, 1.2F, 1.0F);
+			}
 			level.playSound(null, hero.blockPosition(), ModSounds.GOBLIN_CACKLE, SoundSource.HOSTILE, 1.5F, 1.1F);
 		} else if (wave == 2 && waveDelay == 0 && alive == 0) {
 			wave = 3;
@@ -528,25 +585,29 @@ public final class Chapter1 {
 				e -> e.getItem().is(ModItems.STAR_FRAGMENT))) {
 			item.discard();
 		}
-		FrostGoblinEntity thief = ModEntities.FROST_GOBLIN.create(level, EntitySpawnReason.EVENT);
-		if (thief != null) {
-			Vec3 at = c.spot(c.tunnel + 44, 0);
-			thief.snapTo(at.x, at.y, at.z, c.dir.getOpposite().toYRot(), 0f);
-			thief.addTag(CAVE_TAG);
-			thief.addTag(THIEF_TAG);
-			thief.setPersistenceRequired();
-			thief.setNoAi(true);
-			thief.setGlowingTag(true);
-			thief.setCustomName(Component.literal("Goblin Thief").withStyle(ChatFormatting.AQUA));
-			thief.takeLoot();
-			level.addFreshEntity(thief);
-			thief.addLootForStory(new ItemStack(ModItems.STAR_FRAGMENT));
-			thiefId = thief.getUUID();
-			thiefLast = thief.position();
-		}
+		spawnThief(level, c);
 		StoryDirector.say(hero, "thief_spotted", false,
 				"pip", "There! THERE! The Star Fragment!",
 				"pip", "...and a goblin is sitting on it. Of course he is. Easy now, big-folk...");
+	}
+
+	private static void spawnThief(ServerLevel level, IceCave c) {
+		thiefRunning = false;
+		FrostGoblinEntity thief = ModEntities.FROST_GOBLIN.create(level, EntitySpawnReason.EVENT);
+		if (thief == null) return;
+		Vec3 at = c.spot(c.tunnel + 44, 0);
+		thief.snapTo(at.x, at.y, at.z, c.dir.getOpposite().toYRot(), 0f);
+		thief.addTag(CAVE_TAG);
+		thief.addTag(THIEF_TAG);
+		thief.setPersistenceRequired();
+		thief.setNoAi(true);
+		thief.setGlowingTag(true);
+		thief.setCustomName(Component.literal("Goblin Thief").withStyle(ChatFormatting.AQUA));
+		thief.takeLoot();
+		level.addFreshEntity(thief);
+		thief.addLootForStory(new ItemStack(ModItems.STAR_FRAGMENT));
+		thiefId = thief.getUUID();
+		thiefLast = thief.position();
 	}
 
 	private static @Nullable FrostGoblinEntity thief(ServerLevel level) {
@@ -628,6 +689,8 @@ public final class Chapter1 {
 		escapeTick = 0;
 		collapsedAt = -1;
 		outsideTicks = 0;
+		wasInside = false;
+		noFragmentNagAt = 0;
 		removeShadow();
 		IceCave c = ensureCave(server, hero, jumped);
 		ServerLevel level = server.overworld();
@@ -716,17 +779,27 @@ public final class Chapter1 {
 				snow.disableDrop();
 			}
 		}
+		if (in) wasInside = true;
 		outsideTicks = in ? 0 : outsideTicks + 1;
-		if (outsideTicks >= 10) collapse(level, c, hero);
+		if (outsideTicks >= 10 && wasInside) {
+			if (hasFragment(hero)) {
+				collapse(level, c, hero);
+			} else if (t >= noFragmentNagAt) {
+				noFragmentNagAt = t + 300;
+				StoryDirector.say(hero, "no_fragment", false,
+						"pip", "Wait, the Star Fragment! It's still in there! Go back for it, quick!");
+			}
+		}
 	}
 
 	private static void spawnShadow(ServerLevel level, IceCave c, ServerPlayer hero) {
 		// Across the far end of whichever room the hero is in (or the vault).
 		IceCave.Room room = c.in(c.hall, hero.blockPosition()) ? c.hall : c.in(c.bells, hero.blockPosition()) ? c.bells : c.vault;
 		int ha = c.localA(hero.blockPosition());
-		int a = ha - room.a0() > room.a1() - ha ? room.a0() + 1 : room.a1() - 1;
-		shadowFrom = c.spot(a, room.b0() + 1);
-		shadowTo = c.spot(a, room.b1() - 1);
+		// Rooms are rough ovals now, so stay a little in from the ends and sides.
+		int a = ha - room.a0() > room.a1() - ha ? room.a0() + 2 : room.a1() - 2;
+		shadowFrom = c.spot(a, -3);
+		shadowTo = c.spot(a, 3);
 		KrampusEntity k = ModEntities.KRAMPUS.create(level, EntitySpawnReason.EVENT);
 		if (k == null) return;
 		k.setCameo();
@@ -793,10 +866,30 @@ public final class Chapter1 {
 		}
 	}
 
-	/** A Star Fragment went into a calendar: that day's door opens with a gift. */
+	/**
+	 * Whether the calendar takes a fragment now: only while bringing a chapter's fragment home,
+	 * and only into the next empty star point (Chapter 1 fills the first).
+	 */
+	public static boolean calendarWantsFragment(ServerLevel level, int fragments) {
+		MinecraftServer server = level.getServer();
+		return com.mythica.christmas.Christmas.isActive() && StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && fragments == 0;
+	}
+
+	/** A Star Fragment went into a calendar: that day's door opens with a gift (once per door). */
 	public static void onFragmentInserted(ServerLevel level, BlockPos pos, ServerPlayer player, int fragments) {
 		MinecraftServer server = level.getServer();
 		StoryData.get(server).setLocation("calendar", pos);
+		boolean opened = StoryData.get(server).flag("door_" + fragments) != 0;
+		StoryData.get(server).setFlag("door_" + fragments, 1);
+		if (!opened) giveDoorGift(level, pos, player, fragments);
+		if (StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && com.mythica.christmas.Christmas.isActive()) {
+			PipEntity pip = pip(player, false);
+			if (pip != null) pip.cheer();
+			StoryDirector.setBeat(server, StoryBeat.CHAPTER_1_DONE, false);
+		}
+	}
+
+	private static void giveDoorGift(ServerLevel level, BlockPos pos, ServerPlayer player, int fragments) {
 		ItemStack[] gift = switch (fragments) {
 			case 1 -> new ItemStack[] {new ItemStack(ModBlocks.PRESENT, 3), new ItemStack(Items.GOLDEN_APPLE, 2), new ItemStack(Items.COOKIE, 16)};
 			case 2 -> new ItemStack[] {new ItemStack(ModBlocks.PRESENT, 3), new ItemStack(Items.DIAMOND, 3), new ItemStack(Items.PUMPKIN_PIE, 8)};
@@ -813,11 +906,57 @@ public final class Chapter1 {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 15, 0.5, 0.4, 0.5, 0.0);
 		level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.BLOCKS, 1.0F, 1.0F);
 		player.sendSystemMessage(Component.literal("✦ Door " + fragments + " of the Advent Calendar swings open!").withStyle(ChatFormatting.GOLD));
-		if (StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && com.mythica.christmas.Christmas.isActive()) {
-			PipEntity pip = pip(player, false);
-			if (pip != null) pip.cheer();
-			StoryDirector.setBeat(server, StoryBeat.CHAPTER_1_DONE, false);
+	}
+
+	// ================================================================== dying in the cave
+
+	/** Died mid-ambush: the goblins scatter (dropping what they stole) and the ambush starts over. */
+	private static void diedInHall(MinecraftServer server) {
+		if (wave >= 3) return;
+		discardImps(server);
+		for (ServerLevel level : server.getAllLevels()) {
+			for (FrostGoblinEntity g : level.getEntities(EntityTypeTest.forClass(FrostGoblinEntity.class), g -> g.entityTags().contains(CAVE_TAG))) {
+				for (ItemStack stack : g.takeLoot()) {
+					ItemEntity item = new ItemEntity(level, g.getX(), g.getY() + 0.3, g.getZ(), stack);
+					item.setUnlimitedLifetime();
+					level.addFreshEntity(item);
+				}
+				g.discard();
+			}
 		}
+		wave = 0;
+		waveDelay = 0;
+	}
+
+	/** Died during the escape: no Krampus encore, and the cave holds until they've fetched their things. */
+	private static void diedInEscape(MinecraftServer server) {
+		removeShadow();
+		cameo = false;
+		wasInside = false;
+		escapeTick = Math.max(escapeTick, 40);
+	}
+
+	/**
+	 * Back from the dead during a cave beat: the hero wakes at the cave mouth with Pip and Chico,
+	 * and has to go back in for their gravestone. An unfinished chase starts over.
+	 */
+	private static void checkpoint(MinecraftServer server, ServerPlayer hero, StoryBeat beat) {
+		IceCave c = cave(server);
+		if (c == null) return;
+		ServerLevel level = server.overworld();
+		place(hero, c.approach(), c.inwardYaw());
+		hero.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+		if (beat == StoryBeat.CAVE_THIEF && !thiefCaught) {
+			removeThieves(server, hero);
+			spawnThief(level, c);
+		}
+		String where = beat == StoryBeat.CAVE_ESCAPE
+				? "Your things are in your gravestone in there, and the fragment too! Grab them before the whole cave comes down!"
+				: "Your things are waiting by your gravestone, down where you fell. Let's go get them!";
+		StoryDirector.say(hero, "checkpoint", false,
+				"pip", "Big-folk! You're okay! Chico and I dragged you all the way out here.",
+				"chico", "*worried whine* ...*lick*",
+				"pip", where);
 	}
 
 	// ================================================================== helpers
@@ -862,6 +1001,16 @@ public final class Chapter1 {
 		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.3, at.z, 6, 0.3, 0.2, 0.3, 0.02);
 	}
 
+	private static List<? extends com.mythica.entity.ShadowImpEntity> caveImps(ServerLevel level) {
+		return level.getEntities(EntityTypeTest.forClass(com.mythica.entity.ShadowImpEntity.class), e -> e.isAlive() && e.entityTags().contains(CAVE_TAG));
+	}
+
+	private static void discardImps(MinecraftServer server) {
+		for (ServerLevel level : server.getAllLevels()) {
+			for (var imp : level.getEntities(EntityTypeTest.forClass(com.mythica.entity.ShadowImpEntity.class), e -> e.entityTags().contains(CAVE_TAG))) imp.discard();
+		}
+	}
+
 	private static List<? extends FrostGoblinEntity> caveGoblins(ServerLevel level) {
 		return level.getEntities(EntityTypeTest.forClass(FrostGoblinEntity.class), g -> g.isAlive() && g.entityTags().contains(CAVE_TAG));
 	}
@@ -879,6 +1028,7 @@ public final class Chapter1 {
 
 	/** Tidies the story's goblins away, handing anything they stole back to the hero. */
 	private static void removeGoblins(MinecraftServer server, @Nullable ServerPlayer hero) {
+		discardImps(server);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (FrostGoblinEntity g : level.getEntities(EntityTypeTest.forClass(FrostGoblinEntity.class), g -> g.entityTags().contains(CAVE_TAG))) {
 				for (ItemStack stack : g.takeLoot()) {

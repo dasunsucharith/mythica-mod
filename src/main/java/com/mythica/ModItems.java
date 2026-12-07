@@ -17,6 +17,35 @@ import com.mythica.entity.ModEntities;
 /** All Mythica items. Add new ones here, plus a texture, model and name in resources. */
 public final class ModItems {
 	public static final Item EMBER_SHARD = register("ember_shard", Item::new, new Item.Properties());
+	/** Pip's armor: about iron strength, a little tougher, nicer to enchant. */
+	public static final net.minecraft.world.item.equipment.ArmorMaterial ELF_ARMOR = new net.minecraft.world.item.equipment.ArmorMaterial(
+			20, elfDefense(), 18, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, 0.5F, 0.0F,
+			net.minecraft.tags.ItemTags.REPAIRS_IRON_ARMOR,
+			ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Mythica.id("elf")));
+	public static final Item ELF_HAT = register("elf_hat", Item::new,
+			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.HELMET));
+	public static final Item ELF_TUNIC = register("elf_tunic", Item::new,
+			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
+	public static final Item ELF_LEGGINGS = register("elf_leggings", Item::new,
+			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
+	public static final Item ELF_BOOTS = register("elf_boots", Item::new,
+			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.BOOTS));
+	/** Pip's sword: iron-sword damage and speed, more durable, extra hurt for Krampus's minions. */
+	public static final Item CANDY_CANE_SWORD = register("candy_cane_sword", com.mythica.item.CandyCaneSwordItem::new,
+			new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL,
+					500, 6.0F, 2.0F, 18, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS), 3.0F, -2.4F)
+					.rarity(net.minecraft.world.item.Rarity.RARE));
+
+	private static java.util.Map<net.minecraft.world.item.equipment.ArmorType, Integer> elfDefense() {
+		var map = new java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 2);
+		map.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 5);
+		map.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 6);
+		map.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 2);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BODY, 5);
+		return map;
+	}
+
 	public static final Item STAR_FRAGMENT = register("star_fragment", com.mythica.item.StarFragmentItem::new,
 			new Item.Properties().stacksTo(5).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
 	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new,
@@ -48,7 +77,13 @@ public final class ModItems {
 	static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.accept(EMBER_SHARD);
-			output.accept(STAR_FRAGMENT);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
+			output.accept(CANDY_CANE_SWORD);
+			output.accept(ELF_HAT);
+			output.accept(ELF_TUNIC);
+			output.accept(ELF_LEGGINGS);
+			output.accept(ELF_BOOTS);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(KRAMPUS_SPAWN_EGG);

@@ -78,5 +78,12 @@
   "entity.mythica.sleigh": "Santa's Sleigh",
   "block.mythica.paw_print": "Glowing Paw Print",
   "block.mythica.present": "Present",
-  "block.mythica.advent_calendar": "Advent Calendar"
+  "block.mythica.advent_calendar": "Advent Calendar",
+  "block.mythica.pup_present": "Present (with air holes)",
+  "block.mythica.gravestone": "Gravestone",
+  "item.mythica.elf_hat": "Elf-Forged Hat",
+  "item.mythica.elf_tunic": "Elf-Forged Tunic",
+  "item.mythica.elf_leggings": "Elf-Forged Leggings",
+  "item.mythica.elf_boots": "Elf-Forged Boots",
+  "item.mythica.candy_cane_sword": "Candy Cane Sword"
 }

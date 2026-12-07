@@ -196,6 +196,115 @@ save_json(os.path.join(ROOT, 'data', 'mythica', 'loot_table', 'blocks', 'advent_
                'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 save_json(os.path.join(ROOT, 'data', 'mythica', 'loot_table', 'blocks', 'paw_print.json'), {'type': 'minecraft:block', 'pools': []})
 
+# ============================================================================ pup present
+# Chico's present: green paper with air holes, a red ribbon and a gold bow.
+def pres_cube(frm, to, tex_side, tex_top, rot=None):
+    e = {'from': frm, 'to': to, 'faces': {}}
+    for f in ('north', 'south', 'east', 'west'):
+        e['faces'][f] = {'texture': tex_side}
+    e['faces']['up'] = {'texture': tex_top}
+    e['faces']['down'] = {'texture': tex_top}
+    if rot:
+        e['rotation'] = rot
+    return e
+
+
+PUP_PAPER = (40, 140, 70); PUP_RIBBON = (200, 36, 44); HOLE = (22, 30, 24)
+side = Image.new('RGBA', (16, 16)); sp = side.load()
+top = Image.new('RGBA', (16, 16)); tp = top.load()
+for y in range(16):
+    for x in range(16):
+        c = PUP_PAPER if (x // 4 + y // 4) % 2 else tuple(min(255, v + 18) for v in PUP_PAPER)
+        sp[x, y] = noise(c); tp[x, y] = noise(c)
+        if x in (7, 8):
+            sp[x, y] = noise(PUP_RIBBON)
+        if x in (7, 8) or y in (7, 8):
+            tp[x, y] = noise(PUP_RIBBON)
+for hx, hy in ((3, 4), (12, 4), (3, 10), (12, 10), (5, 7), (10, 7)):            # air holes
+    sp[hx, hy] = HOLE; sp[hx + 1, hy] = HOLE; sp[hx, hy + 1] = HOLE; sp[hx + 1, hy + 1] = (40, 52, 42, 255)
+for hx, hy in ((3, 3), (12, 12), (3, 12), (12, 3)):
+    tp[hx, hy] = HOLE; tp[hx + 1, hy] = HOLE
+side.save(os.path.join(TEX, 'pup_present.png'))
+top.save(os.path.join(TEX, 'pup_present_top.png'))
+Image.new('RGBA', (16, 16), (236, 190, 60, 255)).save(os.path.join(TEX, 'pup_present_bow.png'))
+save_json(os.path.join(A, 'models', 'block', 'pup_present.json'), {
+    'parent': 'minecraft:block/block',
+    'textures': {'side': 'mythica:block/pup_present', 'top': 'mythica:block/pup_present_top',
+                 'ribbon': 'mythica:block/pup_present_bow', 'particle': 'mythica:block/pup_present'},
+    'elements': [
+        pres_cube([2, 0, 2], [14, 10, 14], '#side', '#top'),
+        pres_cube([1.5, 9, 1.5], [14.5, 11.5, 14.5], '#side', '#top'),
+        pres_cube([3.5, 11.5, 7], [8, 15, 9], '#ribbon', '#ribbon', {'angle': 22.5, 'axis': 'z', 'origin': [8, 11.5, 8]}),
+        pres_cube([8, 11.5, 7], [12.5, 15, 9], '#ribbon', '#ribbon', {'angle': -22.5, 'axis': 'z', 'origin': [8, 11.5, 8]}),
+    ]})
+save_json(os.path.join(A, 'blockstates', 'pup_present.json'), {'variants': {'': {'model': 'mythica:block/pup_present'}}})
+save_json(os.path.join(A, 'items', 'pup_present.json'), {'model': {'type': 'minecraft:model', 'model': 'mythica:block/pup_present'}})
+save_json(os.path.join(ROOT, 'data', 'mythica', 'loot_table', 'blocks', 'pup_present.json'), {'type': 'minecraft:block', 'pools': []})
+
+# ============================================================================ gravestone
+# A mossy rounded headstone with an engraved cross, on a plinth, with a snowy grave mound.
+STONE = (128, 128, 134); STONE_DK = (92, 92, 98); STONE_LT = (158, 158, 164); MOSS = (72, 110, 52)
+face = Image.new('RGBA', (16, 16)); fp_ = face.load()
+gside = Image.new('RGBA', (16, 16)); gp = gside.load()
+for y in range(16):
+    for x in range(16):
+        c = STONE if (x * 7 + y * 3) % 11 else STONE_DK
+        fp_[x, y] = noise(c, 0.08); gp[x, y] = noise(c, 0.08)
+for y in range(3, 11):                         # the engraved cross
+    fp_[7, y] = noise(STONE_DK, 0.03); fp_[8, y] = noise(STONE_DK, 0.03)
+for x in range(5, 11):
+    fp_[x, 5] = noise(STONE_DK, 0.03); fp_[x, 6] = noise(STONE_DK, 0.03)
+for y in range(3, 11):
+    fp_[9, y] = noise(STONE_LT, 0.03)          # a highlight edge on the cut
+for x in range(5, 11):
+    fp_[x, 7] = noise(STONE_LT, 0.03)
+for x, y in ((3, 12), (4, 12), (3, 11), (12, 12), (11, 12), (12, 13), (4, 13), (3, 13), (5, 13), (11, 13)):
+    fp_[x, y] = noise(MOSS); gp[x % 16, y] = noise(MOSS)
+for x, y in ((2, 14), (13, 14), (6, 13), (9, 14)):
+    gp[x, y] = noise(MOSS)
+face.save(os.path.join(TEX, 'gravestone_front.png'))
+gside.save(os.path.join(TEX, 'gravestone.png'))
+mound = Image.new('RGBA', (16, 16)); mp = mound.load()
+for y in range(16):
+    for x in range(16):
+        mp[x, y] = noise((240, 244, 250) if (x * 5 + y * 3) % 7 else (210, 218, 230), 0.03)   # snow-covered earth
+for x, y in ((4, 6), (11, 9), (7, 12)):
+    mp[x, y] = noise((110, 80, 50))
+mound.save(os.path.join(TEX, 'gravestone_mound.png'))
+dirt = Image.new('RGBA', (16, 16)); dp = dirt.load()
+for y in range(16):
+    for x in range(16):
+        dp[x, y] = noise((112, 80, 52) if (x + y) % 3 else (90, 62, 40), 0.08)
+dirt.save(os.path.join(TEX, 'gravestone_dirt.png'))
+
+
+def gbox(frm, to, tex_all, front=None):
+    e = {'from': frm, 'to': to, 'faces': {}}
+    for f in ('north', 'south', 'east', 'west', 'up', 'down'):
+        e['faces'][f] = {'texture': tex_all}
+    if front:
+        e['faces']['north'] = {'texture': front, 'uv': [frm[0], 16 - to[1], to[0], 16 - frm[1]]}
+    return e
+
+
+grave_elems = [
+    gbox([2, 0, 9], [14, 2, 14], '#stone'),
+    gbox([3, 2, 10], [13, 13, 13], '#stone', '#front'),
+    gbox([4, 13, 10], [12, 14, 13], '#stone'),
+    gbox([5.5, 14, 10], [10.5, 15, 13], '#stone'),
+    {'from': [3, 0, 1], 'to': [13, 1.5, 9], 'faces': {'north': {'texture': '#dirt'}, 'south': {'texture': '#dirt'},
+     'east': {'texture': '#dirt'}, 'west': {'texture': '#dirt'}, 'up': {'texture': '#mound'}, 'down': {'texture': '#dirt'}}},
+]
+save_json(os.path.join(A, 'models', 'block', 'gravestone.json'), {
+    'parent': 'minecraft:block/block',
+    'textures': {'stone': 'mythica:block/gravestone', 'front': 'mythica:block/gravestone_front',
+                 'mound': 'mythica:block/gravestone_mound', 'dirt': 'mythica:block/gravestone_dirt',
+                 'particle': 'mythica:block/gravestone'},
+    'elements': grave_elems})
+save_json(os.path.join(A, 'blockstates', 'gravestone.json'), {'variants': {
+    f'facing={f}': ({'model': 'mythica:block/gravestone', 'y': r} if r else {'model': 'mythica:block/gravestone'})
+    for f, r in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+
 # ============================================================================ star fragment (item)
 # One point of the Christmas Star, snapped off: a golden spike with a jagged broken base.
 ITEM_TEX = os.path.join(A, 'textures', 'item')
@@ -228,5 +337,8 @@ for i, (n, _, _) in enumerate(COLORS):
 for f in range(6):
     sheet.alpha_composite(Image.open(os.path.join(TEX, f'advent_calendar_front_{f}.png')), (32 * f, 32))
 sheet.alpha_composite(frag.resize((32, 32), Image.NEAREST), (32 * 6, 32))
+sheet.alpha_composite(Image.open(os.path.join(TEX, 'pup_present.png')).resize((32, 32), Image.NEAREST), (32 * 5, 0))
+sheet.alpha_composite(face.resize((32, 32), Image.NEAREST), (32 * 6, 0))
+sheet.alpha_composite(mound.resize((32, 32), Image.NEAREST), (32 * 7, 0))
 sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save('D:/Blender/blocks_sheet.png')
 print('blocks written')

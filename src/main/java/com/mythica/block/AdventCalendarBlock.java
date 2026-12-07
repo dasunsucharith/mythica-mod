@@ -66,10 +66,19 @@ public class AdventCalendarBlock extends HorizontalDirectionalBlock {
 			InteractionHand hand, BlockHitResult hit) {
 		if (!stack.is(ModItems.STAR_FRAGMENT)) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		int fragments = state.getValue(FRAGMENTS);
-		if (fragments >= 5) return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level instanceof ServerLevel server) {
+			// Only the fragment the story just won, and only while bringing it home.
+			if (!Chapter1.calendarWantsFragment(server, fragments)) {
+				level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8F, 0.6F);
+				server.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
+				if (player instanceof ServerPlayer sp) {
+					sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
+							"The calendar hums softly... it isn't ready for this fragment.").withStyle(net.minecraft.ChatFormatting.GRAY));
+				}
+				return InteractionResult.SUCCESS;
+			}
 			level.setBlock(pos, state.setValue(FRAGMENTS, fragments + 1), Block.UPDATE_ALL);
-			stack.consume(1, player);
+			stack.shrink(1);   // used up even in creative: one fragment, one star point
 			server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0.08);
 			server.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 25, 0.2, 0.3, 0.2, 0.12);
 			level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 1.0F);

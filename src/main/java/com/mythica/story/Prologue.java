@@ -65,6 +65,13 @@ public final class Prologue {
 	private static @Nullable SleighEntity flyingSleigh;
 	private static Vec3 travel = new Vec3(0, 0, 1);
 
+	// Chico's present, dropped off the sleigh as it passes over
+	private static net.minecraft.world.entity.item.@Nullable FallingBlockEntity fallingPresent;
+	private static @Nullable BlockPos presentPos;
+	private static boolean presentOpened;
+	private static int presentHintAt;
+	private static int chicoFrom = -1;
+
 	private static int beatTicks;
 	private static boolean pipMoaned;
 	private static int nearPipTicks;
@@ -132,6 +139,7 @@ public final class Prologue {
 				beatTicks = 0;
 				if (jumped) {
 					giveCalendar(hero);
+					giveGear(hero);
 					companionPip(hero);
 				}
 			}
@@ -187,6 +195,15 @@ public final class Prologue {
 	private static void startCrash(MinecraftServer server, ServerPlayer hero) {
 		crashTick = 0;
 		crashedAt = -1;
+		if (fallingPresent != null) fallingPresent.discard();
+		fallingPresent = null;
+		if (presentPos != null && server.overworld().getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
+			server.overworld().removeBlock(presentPos, false);
+		}
+		presentPos = null;
+		presentOpened = false;
+		presentHintAt = 0;
+		chicoFrom = -1;
 		if (flyingSleigh != null) flyingSleigh.discard();
 		flyingSleigh = null;
 		removeStoryEntities(server);
@@ -211,8 +228,8 @@ public final class Prologue {
 		crashTick++;
 
 		if (crashTick == 30) {
-			// Chico hears it first.
-			PugEntity chico = chico(hero, true);
+			// Chico (if he's already here) hears it first.
+			PugEntity chico = chico(hero, false);
 			if (chico != null) chico.sniff();
 		}
 		if (crashTick == 50) {
@@ -233,8 +250,10 @@ public final class Prologue {
 			level.playSound(null, hero.getX(), hero.getY() + 16, hero.getZ(), ModSounds.SLEIGH_FLYBY, SoundSource.AMBIENT, 2.5F, 1.0F);
 			StoryDirector.say(hero, "flyby", false,
 					"pip", "WHOAAA! Hold on, hold on, HOLD ONNN!",
-					"pip", "Somebody catch meeeee!");
+					"pip", "Somebody catch meeeee!",
+					"pip", "...NOOO, not the special delivery!");
 		}
+		tickPresent(level, hero);
 
 		SleighEntity sleigh = flyingSleigh;
 		if (crashedAt < 0 && sleigh != null && crashTick > 50) {
@@ -262,14 +281,125 @@ public final class Prologue {
 			level.playSound(null, hero.getX() + travel.x * 16, hero.getY() + 2, hero.getZ() + travel.z * 16,
 					ModSounds.SLEIGH_CRASH_FAR, SoundSource.AMBIENT, 2.5F, 1.0F);
 		}
-		if (since == 50) {
-			PugEntity chico = chico(hero, true);
-			if (chico != null) chico.bark();
+		PugEntity chico = chico(hero, false);
+		if (chico == null) {
+			// No Chico yet: he's in the present that fell off the sleigh.
+			if (since >= 60 && since >= presentHintAt) {
+				presentHintAt = since + 400;
+				StoryDirector.say(hero, "present_hint", false, "narrator",
+						"Something fell off the sleigh right next to you... a present with air holes. It's wriggling! (Right-click it.)");
+			}
+			if (since == 300 && presentPos == null && fallingPresent == null) placePresentNear(level, hero);
+			return;
+		}
+		// He barks at the smoke 2.5 s after the crash, or a few seconds after he's out of his box.
+		if (chicoFrom < 0) chicoFrom = crashTick + (presentOpened ? 120 : 0);
+		int barkAt = Math.max(crashedAt + 50, chicoFrom);
+		if (crashTick == barkAt) {
+			chico.bark();
 			StoryDirector.say(hero, "crashed", false,
 					"chico", "WOOF! WOOF WOOF!",
 					"narrator", "Something just crashed out there... and Chico wants to go and look!");
 		}
-		if (since == 130) StoryDirector.advance(server);
+		if (crashTick == barkAt + 80) StoryDirector.advance(server);
+	}
+
+	/** The sleigh drops a present as it passes overhead; it lands a few blocks from the hero. */
+	private static void tickPresent(ServerLevel level, ServerPlayer hero) {
+		if (crashTick == 92 && presentPos == null && fallingPresent == null && !presentOpened) {
+			Vec3 side = travel.yRot(Mth.HALF_PI);
+			Vec3 at = hero.position().add(side.scale(4)).add(travel.scale(3));
+			BlockPos ground = surface(level, Mth.floor(at.x), Mth.floor(at.z));
+			BlockPos drop = new BlockPos(ground.getX(), Math.min(ground.getY() + 26, level.getMaxY() - 2), ground.getZ());
+			if (level.getBlockState(drop).isAir()) {
+				fallingPresent = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, drop, ModBlocks.PUP_PRESENT.defaultBlockState());
+				level.playSound(null, drop, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 2.0F, 0.6F);
+			} else {
+				placePresentNear(level, hero);
+			}
+		}
+		var falling = fallingPresent;
+		if (falling == null) return;
+		if (falling.isAlive()) {
+			if (crashTick % 2 == 0) {
+				level.sendParticles(hero, ParticleTypes.END_ROD, true, true, falling.getX(), falling.getY() + 0.5, falling.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+				level.sendParticles(hero, ParticleTypes.FIREWORK, true, true, falling.getX(), falling.getY() + 0.8, falling.getZ(), 1, 0.1, 0.1, 0.1, 0.02);
+			}
+			return;
+		}
+		// Landed: find where it ended up (or put it down by the hero if it broke).
+		fallingPresent = null;
+		BlockPos found = null;
+		for (BlockPos p : BlockPos.betweenClosed(falling.blockPosition().offset(-2, -3, -2), falling.blockPosition().offset(2, 2, 2))) {
+			if (level.getBlockState(p).is(ModBlocks.PUP_PRESENT)) {
+				found = p.immutable();
+				break;
+			}
+		}
+		for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, falling.getBoundingBox().inflate(4),
+				e -> e.getItem().is(ModBlocks.PUP_PRESENT.asItem()))) {
+			item.discard();
+		}
+		if (found == null) {
+			placePresentNear(level, hero);
+		} else {
+			presentPos = found;
+			landedPuff(level, found);
+		}
+	}
+
+	private static void placePresentNear(ServerLevel level, ServerPlayer hero) {
+		for (int r = 2; r <= 5; r++) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos p = surface(level, hero.getBlockX() + d.getStepX() * r, hero.getBlockZ() + d.getStepZ() * r);
+				if (level.getBlockState(p).canBeReplaced() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+					level.setBlock(p, ModBlocks.PUP_PRESENT.defaultBlockState(), Block.UPDATE_ALL);
+					presentPos = p;
+					landedPuff(level, p);
+					return;
+				}
+			}
+		}
+	}
+
+	private static void landedPuff(ServerLevel level, BlockPos p) {
+		level.sendParticles(ParticleTypes.SNOWFLAKE, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 30, 0.5, 0.2, 0.5, 0.08);
+		level.sendParticles(ParticleTypes.FIREWORK, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.05);
+		level.playSound(null, p, SoundEvents.SNOW_FALL, SoundSource.BLOCKS, 1.5F, 0.7F);
+		level.playSound(null, p, ModSounds.PUG_WHINE, SoundSource.BLOCKS, 0.8F, 1.3F);
+	}
+
+	/** The present with air holes was opened: Chico! (Or, if the player already has him, a treat for him.) */
+	public static void onPupPresentOpened(ServerLevel level, BlockPos pos, ServerPlayer player) {
+		presentOpened = true;
+		double x = pos.getX() + 0.5, y = pos.getY() + 0.4, z = pos.getZ() + 0.5;
+		level.sendParticles(ParticleTypes.FIREWORK, x, y + 0.4, z, 30, 0.3, 0.3, 0.3, 0.1);
+		level.sendParticles(ParticleTypes.HEART, x, y + 0.8, z, 5, 0.4, 0.3, 0.4, 0.0);
+		level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.8F, 1.6F);
+		level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8F, 0.6F);
+		boolean hasChico = chico(player, false) != null;
+		if (!hasChico) {
+			PugEntity pug = PugEntity.spawnCompanion(player);
+			if (pug != null) {
+				pug.snapTo(x, pos.getY(), z, player.getYRot() + 180f, 0f);
+				pug.setCollarColor(net.minecraft.world.item.DyeColor.RED);
+			}
+			StoryDirector.say(player, "chico_found", false,
+					"chico", "Yip! YIP YIP!",
+					"narrator", "A pug puppy! The tag on his red collar says: 'CHICO. Santa's tracker pup. Best nose at the North Pole.'",
+					"narrator", "He looks at you... and decides you're his human now.");
+			return;
+		}
+		// Already has Chico: a care package for him instead.
+		for (ItemStack stack : new ItemStack[] {new ItemStack(net.minecraft.world.item.Items.COOKIE, 12),
+				new ItemStack(net.minecraft.world.item.Items.BONE, 4), new ItemStack(net.minecraft.world.item.Items.NAME_TAG)}) {
+			var item = new net.minecraft.world.entity.item.ItemEntity(level, x, y, z, stack);
+			item.setDeltaMovement(level.getRandom().nextGaussian() * 0.05, 0.25, level.getRandom().nextGaussian() * 0.05);
+			level.addFreshEntity(item);
+		}
+		StoryDirector.say(player, "chico_parcel", false,
+				"narrator", "Inside: treats, bones and a little note. 'For Chico, Santa's best tracker. Keep that nose sharp! - S.'",
+				"chico", "*happy snort*");
 	}
 
 	// ================================================================== FOLLOW_CHICO
@@ -351,6 +481,8 @@ public final class Prologue {
 				"pip", "But I saved THIS! Santa's Advent Calendar!",
 				"pip", "Every fragment you bring home goes in here, and its magic will sniff out where the next one is hidden.",
 				"pip", "Set it up somewhere safe: your home, your base, wherever you sleep. Then the hunt begins!",
+				"pip", "Oh! And you can't go goblin-hunting in your pyjamas. Here: elf-forged armor and my Candy Cane Sword, fresh from the workshop forge!",
+				"pip", "Goblins and imps HATE peppermint. Bonk them good!",
 				"chico", "WOOF! WOOF!",
 				"pip", "Ha! The potato agrees. Lead the way, big-folk!");
 	}
@@ -358,6 +490,7 @@ public final class Prologue {
 	private static void finishPipIntro(MinecraftServer server, ServerPlayer player) {
 		talking = false;
 		giveCalendar(player);
+		giveGear(player);
 		BlockPos site = StoryData.get(server).location("crash");
 		PipEntity pip = site == null ? null : storyPip(server.overworld(), site, false);
 		if (pip != null) {
@@ -395,6 +528,34 @@ public final class Prologue {
 		}
 		player.sendSystemMessage(Component.literal("✦ You received the Advent Calendar!").withStyle(ChatFormatting.GOLD));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8F, 1.2F);
+	}
+
+	/**
+	 * Pip's gift: the Elf-Forged armor (put straight on where the slot is free) and the Candy
+	 * Cane Sword. Once per story (a full reset gives it again).
+	 */
+	static void giveGear(ServerPlayer player) {
+		StoryData data = StoryData.get(player.level().getServer());
+		if (data.flag("gear_given") != 0) return;
+		data.setFlag("gear_given", 1);
+		var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD,
+				net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+		var items = new net.minecraft.world.item.Item[] {com.mythica.ModItems.ELF_HAT, com.mythica.ModItems.ELF_TUNIC,
+				com.mythica.ModItems.ELF_LEGGINGS, com.mythica.ModItems.ELF_BOOTS};
+		for (int i = 0; i < 4; i++) {
+			ItemStack stack = new ItemStack(items[i]);
+			if (player.getItemBySlot(slots[i]).isEmpty()) {
+				player.setItemSlot(slots[i], stack);
+			} else if (!player.getInventory().add(stack)) {
+				player.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), stack));
+			}
+		}
+		ItemStack sword = new ItemStack(com.mythica.ModItems.CANDY_CANE_SWORD);
+		if (!player.getInventory().add(sword)) {
+			player.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), sword));
+		}
+		player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+		player.sendSystemMessage(Component.literal("✦ Pip gives you the Elf-Forged armor and the Candy Cane Sword!").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Makes sure Pip is with the hero as a companion (after a jump past the crash scene). */
@@ -675,6 +836,9 @@ public final class Prologue {
 	}
 
 	private static void reset(MinecraftServer server) {
+		if (fallingPresent != null) fallingPresent.discard();
+		fallingPresent = null;
+		presentOpened = false;
 		if (flyingSleigh != null) flyingSleigh.discard();
 		flyingSleigh = null;
 		crashedAt = -1;

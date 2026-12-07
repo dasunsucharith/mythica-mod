@@ -12,7 +12,8 @@
 		"LivingEntityPassengerMixin",
 		"ServerLevelMeltMixin",
 		"MinecraftServerWeatherMixin",
-		"BellBlockMixin"
+		"BellBlockMixin",
+		"PlayerGravestoneMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

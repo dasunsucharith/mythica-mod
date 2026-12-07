@@ -45,6 +45,27 @@ public final class ModBlocks {
 			.sound(SoundType.WOOD)
 			.lightLevel(state -> 3 + state.getValue(AdventCalendarBlock.FRAGMENTS) * 2), true);
 
+	/** The wrapped present (with air holes) that falls off the sleigh: Chico is inside. */
+	public static final Block PUP_PRESENT = register("pup_present", PupPresentBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_GREEN)
+			.strength(0.3F)
+			.sound(SoundType.WOOL)
+			.noOcclusion()
+			.pushReaction(PushReaction.POPPED), true);
+
+	/** Where a dead player's things wait for them. Can't be broken, only emptied. */
+	public static final Block GRAVESTONE = register("gravestone", GravestoneBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.STONE)
+			.strength(-1.0F, 3600000.0F)
+			.sound(SoundType.STONE)
+			.noOcclusion()
+			.noLootTable()
+			.pushReaction(PushReaction.IMMOVEABLE), false);
+
+	public static final net.minecraft.world.level.block.entity.BlockEntityType<GravestoneBlockEntity> GRAVESTONE_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Mythica.id("gravestone"),
+			new net.minecraft.world.level.block.entity.BlockEntityType<>(GravestoneBlockEntity::new, java.util.Set.of(GRAVESTONE)));
+
 	private ModBlocks() {
 	}
 

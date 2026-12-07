@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mythica:elf"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mythica:elf"
+      }
+    ]
+  }
+}

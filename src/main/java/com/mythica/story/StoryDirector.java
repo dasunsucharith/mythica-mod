@@ -62,6 +62,14 @@ public final class StoryDirector {
 
 		default void dialogueDone(MinecraftServer server, ServerPlayer player, String dialogueId) {
 		}
+
+		/** The hero just died (their things are in a gravestone where they fell). */
+		default void died(MinecraftServer server, ServerPlayer hero) {
+		}
+
+		/** The hero is back after dying (a tick after respawning): a chance to move them to a checkpoint. */
+		default void respawned(MinecraftServer server, ServerPlayer hero) {
+		}
 	}
 
 	private static final Map<StoryBeat, BeatHandler> HANDLERS = new EnumMap<>(StoryBeat.class);
@@ -72,6 +80,8 @@ public final class StoryDirector {
 	/** The current beat's {@code enter} still has to run (nobody was online when it started). */
 	private static boolean pendingEnter;
 	private static boolean pendingJumped;
+	/** The hero respawned and the beat hasn't been told yet. */
+	private static boolean pendingRespawn;
 
 	private StoryDirector() {
 	}
@@ -96,6 +106,16 @@ public final class StoryDirector {
 			pendingJumped = true;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(StoryDirector::tick);
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!(entity instanceof ServerPlayer player) || !Christmas.isActive()) return;
+			MinecraftServer server = player.level().getServer();
+			if (!player.getUUID().equals(StoryData.get(server).hero())) return;
+			BeatHandler handler = HANDLERS.get(beat(server));
+			if (handler != null) handler.died(server, player);
+		});
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			if (!alive && newPlayer.getUUID().equals(StoryData.get(newPlayer.level().getServer()).hero())) pendingRespawn = true;
+		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				sender.sendPacket(new StorySync(StoryData.get(server).beat().ordinal())));
 		ServerPlayNetworking.registerGlobalReceiver(DialogueDone.TYPE, (payload, context) -> {
@@ -170,8 +190,12 @@ public final class StoryDirector {
 			return;
 		}
 		ServerPlayer hero = hero(server);
-		if (hero == null) return;
+		if (hero == null || hero.isDeadOrDying()) return;
 		BeatHandler handler = HANDLERS.get(beat);
+		if (pendingRespawn) {
+			pendingRespawn = false;
+			if (handler != null && !pendingEnter) handler.respawned(server, hero);
+		}
 		if (pendingEnter) {
 			pendingEnter = false;
 			if (handler != null) handler.enter(server, hero, pendingJumped);
