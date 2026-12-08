@@ -621,6 +621,27 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 		return level.dimension() == Level.OVERWORLD;
 	}
 
+	/**
+	 * Where this pug lives: the Overworld, except the story's Chico, who belongs to the North
+	 * Pole until the story is over (then he comes home with the hero).
+	 */
+	public net.minecraft.resources.ResourceKey<Level> home() {
+		if (this.entityTags().contains(com.mythica.story.StoryWorld.CHICO_TAG) && this.level() instanceof ServerLevel level
+				&& !com.mythica.story.StoryDirector.isComplete(level.getServer())) {
+			return com.mythica.northpole.NorthPole.LEVEL;
+		}
+		return Level.OVERWORLD;
+	}
+
+	public boolean livesIn(Level level) {
+		return level.dimension() == this.home();
+	}
+
+	/** Whether this is the story's Chico, kept at the North Pole for now. */
+	public boolean boundToNorthPole() {
+		return this.home() != Level.OVERWORLD;
+	}
+
 	/** Sits down where it is to wait for the owner to come back to the Overworld. */
 	public void waitForOwner() {
 		if (this.isPassenger()) this.stopRiding();
@@ -632,9 +653,10 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	private void stayInOverworld(ServerLevel level, @Nullable LivingEntity owner) {
 		if (!this.isTame()) return;
-		if (!isHome(level)) {
+		if (!this.livesIn(level)) {
 			// Got into another dimension somehow (from before this rule, or a command): go home.
-			if (this.tickCount % 20 == 0) this.sendHome(level.getServer().overworld());
+			ServerLevel home = level.getServer().getLevel(this.home());
+			if (this.tickCount % 20 == 0 && home != null) this.sendHome(home);
 			return;
 		}
 		// The owner is back: jump up and say hello.
@@ -656,13 +678,15 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	}
 
 	/** Moves to the owner if they're in the Overworld, otherwise to the world spawn to wait. */
-	private void sendHome(ServerLevel overworld) {
+	private void sendHome(ServerLevel home) {
 		LivingEntity owner = this.getOwner();
-		boolean toOwner = owner != null && owner.level() == overworld;
+		boolean toOwner = owner != null && owner.level() == home;
+		BlockPos spot = home.dimension() == Level.OVERWORLD ? home.getRespawnData().pos() : null;
+		if (spot == null) spot = com.mythica.story.StoryData.get(home.getServer()).location("crash");
+		if (spot == null) spot = BlockPos.ZERO;
 		Vec3 target = toOwner ? owner.position()
-				: Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-						overworld.getRespawnData().pos()));
-		Entity moved = this.teleport(new TeleportTransition(overworld, target, Vec3.ZERO, this.getYRot(), 0f,
+				: Vec3.atBottomCenterOf(home.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot));
+		Entity moved = this.teleport(new TeleportTransition(home, target, Vec3.ZERO, this.getYRot(), 0f,
 				TeleportTransition.DO_NOTHING));
 		if (moved instanceof PugEntity pug) {
 			pug.fallDistance = 0;
@@ -674,7 +698,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	@Override
 	public @Nullable Entity teleport(TeleportTransition transition) {
 		// Portals, riding through a portal with the owner, commands: a tame pug stays in the Overworld.
-		if (this.isTame() && isHome(this.level()) && !isHome(transition.newLevel())) {
+		if (this.isTame() && this.livesIn(this.level()) && !this.livesIn(transition.newLevel())) {
 			return null;
 		}
 		return super.teleport(transition);
@@ -682,7 +706,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	@Override
 	public boolean canTeleport(Level from, Level to) {
-		return (!this.isTame() || isHome(to)) && super.canTeleport(from, to);
+		return (!this.isTame() || this.livesIn(to)) && super.canTeleport(from, to);
 	}
 
 	// ------------------------------------------------------------------ following through teleports
@@ -717,8 +741,8 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	public void followOwnerThroughTeleport(ServerPlayer owner) {
 		if (!this.isAlive() || this.isOrderedToSit() || this.mayBeLeashed() || owner.isSpectator()) return;
 		ServerLevel target = owner.level();
-		if (!isHome(target)) {
-			// Owner left the Overworld: Chico waits at home and runs to them when they're back.
+		if (!this.livesIn(target)) {
+			// Owner left home: Chico waits there and runs to them when they're back.
 			((PugCarrier) owner).mythica$sendAway(List.of(this));
 			return;
 		}

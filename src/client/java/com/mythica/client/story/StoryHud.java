@@ -1,6 +1,5 @@
 package com.mythica.client.story;
 
-import com.mythica.christmas.Christmas;
 import com.mythica.story.StoryBeat;
 
 import java.util.ArrayList;
@@ -49,7 +48,7 @@ public final class StoryHud {
 
 	private static void drawTracker(GuiGraphicsExtractor g, Font font, float partial) {
 		StoryBeat beat = StoryClient.beat;
-		if (beat == StoryBeat.NOT_STARTED || beat.objective.isEmpty() || !Christmas.isActive()) return;
+		if (beat == StoryBeat.NOT_STARTED || beat.objective.isEmpty()) return;
 
 		float age = StoryClient.ticks - StoryClient.objectiveChangedAt + partial;
 		Component header = Component.literal("✦ " + beat.chapter.label.toUpperCase()).withStyle(ChatFormatting.BOLD);

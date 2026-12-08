@@ -10,7 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Melts leftover Christmas snow once Christmas Mode is off.
+ * Melts the snow the old Christmas Mode left in the Overworld (it used to turn rain into snow
+ * everywhere). Runs for the first few in-game days after updating; the North Pole is left alone.
  *
  * Vanilla checks one random column per chunk roughly every 16 ticks. Each time, this melts
  * one layer from a few random columns of that chunk, so a snowy area goes back to normal
@@ -25,8 +26,15 @@ public final class ChristmasMelt {
 	private ChristmasMelt() {
 	}
 
+	/** How long the cleanup runs: three in-game days. */
+	private static final long CLEANUP_TICKS = 3 * 24000L;
+
 	public static void meltAround(ServerLevel level, BlockPos chunkPos) {
-		if (Christmas.isActive()) return;
+		if (com.mythica.northpole.NorthPole.is(level)) return;
+		MythicaWorldData data = MythicaWorldData.get(level.getServer());
+		long now = level.getServer().overworld().getGameTime();
+		if (data.snowCleanupUntil() == 0L) data.setSnowCleanupUntil(now + CLEANUP_TICKS);
+		if (now > data.snowCleanupUntil()) return;
 		RandomSource random = level.getRandom();
 		int minX = chunkPos.getX() & ~15;
 		int minZ = chunkPos.getZ() & ~15;

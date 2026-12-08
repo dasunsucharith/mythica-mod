@@ -108,7 +108,7 @@ public class SnowFairyEntity extends PathfinderMob implements GeoEntity {
 				.add(Attributes.FOLLOW_RANGE, 32.0);
 	}
 
-	/** Natural spawns: Christmas Mode, at night, under the open sky. */
+	/** Natural spawns: at the North Pole (anywhere else only from spawners and eggs). */
 	public static boolean checkSpawnRules(EntityType<SnowFairyEntity> type, ServerLevelAccessor level,
 			EntitySpawnReason reason, BlockPos pos, RandomSource random) {
 		if (EntitySpawnReason.isSpawner(reason)) return true;

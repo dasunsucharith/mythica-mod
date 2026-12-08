@@ -36,11 +36,9 @@ public abstract class ServerPlayerTeleportMixin {
 		this.mythica$travellingPugs = List.of();
 		ServerPlayer player = cir.getReturnValue();
 		if (player == null) return;
-		if (PugEntity.isHome(player.level())) {
-			for (PugEntity pug : pugs) pug.followOwnerThroughTeleport(player);
-			((PugCarrier) player).mythica$bringBackAway();   // back from another dimension
-		} else {
-			((PugCarrier) player).mythica$sendAway(pugs);   // pugs stay home in the Overworld
-		}
+		// Each pug follows if the destination is its home; otherwise it waits at home
+		// (the Overworld, or the North Pole for the story's Chico).
+		for (PugEntity pug : pugs) pug.followOwnerThroughTeleport(player);
+		if (PugEntity.isHome(player.level())) ((PugCarrier) player).mythica$bringBackAway();   // back from another dimension
 	}
 }

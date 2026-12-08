@@ -3,7 +3,6 @@
 	"package": "com.mythica.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"BiomeMixin",
 		"ServerPlayerTeleportMixin",
 		"PlayerListRespawnMixin",
 		"ServerPlayerCarryPugsMixin",

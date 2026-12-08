@@ -3,7 +3,6 @@ package com.mythica;
 import com.mythica.block.ModBlocks;
 import com.mythica.entity.ModEntities;
 import com.mythica.admin.AdminPanelServer;
-import com.mythica.christmas.ChristmasWeather;
 import com.mythica.network.MythicaPayloads;
 import com.mythica.sound.ModSounds;
 import com.mythica.story.Prologue;
@@ -28,7 +27,6 @@ public class Mythica implements ModInitializer {
 		com.mythica.northpole.NorthPoleLoot.register();
 		ModBlocks.register();
 		ModItems.register();
-		ChristmasWeather.register();
 		MythicaPayloads.register();
 		AdminPanelServer.register();
 		StoryDirector.register();

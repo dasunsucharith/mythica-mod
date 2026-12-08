@@ -2,8 +2,6 @@ package com.mythica.entity;
 
 import com.mythica.Mythica;
 
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
 import net.minecraft.core.Registry;
@@ -11,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -110,25 +107,17 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(FROST_GOBLIN, FrostGoblinEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(REINDEER, ReindeerEntity.createAttributes());
 
-		// Shadow Imps prowl the dark Overworld at night, but only in Christmas Mode
-		// (checked in ShadowImpEntity.checkSpawnRules).
+		// Shadow Imps and Frost Goblins only appear in story places (the Overworld stays vanilla).
 		FabricDefaultAttributeRegistry.register(SHADOW_IMP, ShadowImpEntity.createAttributes());
 		SpawnPlacements.register(SHADOW_IMP, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				ShadowImpEntity::checkSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, SHADOW_IMP, 10, 1, 2);
 
-		// Frost Goblins roam the Overworld surface at night, but only in Christmas Mode
-		// (checked in FrostGoblinEntity.checkSpawnRules).
 		SpawnPlacements.register(FROST_GOBLIN, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				FrostGoblinEntity::checkSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, FROST_GOBLIN, 12, 1, 2);
 
-		// Snow Fairies flutter about forests and taigas at night in Christmas Mode
-		// (checked in SnowFairyEntity.checkSpawnRules).
+		// Snow Fairies flutter about the North Pole (its biomes list them; see SnowFairyEntity.checkSpawnRules).
 		FabricDefaultAttributeRegistry.register(SNOW_FAIRY, SnowFairyEntity.createAttributes());
 		SpawnPlacements.register(SNOW_FAIRY, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				SnowFairyEntity::checkSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)),
-				MobCategory.AMBIENT, SNOW_FAIRY, 8, 1, 2);
 	}
 }

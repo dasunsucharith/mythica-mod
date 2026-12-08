@@ -238,9 +238,9 @@ public final class StoryWorld extends SavedData {
 		}
 		// The Advent Calendar the hero hung up.
 		BlockPos calendar = StoryData.get(server).location("calendar");
-		ServerLevel overworld = server.overworld();
-		if (calendar != null && overworld.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR)) {
-			overworld.setBlock(calendar, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		ServerLevel world = StoryDirector.world(server);
+		if (calendar != null && world.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR)) {
+			world.setBlock(calendar, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		int blocks = restore(server);
 		// The story's items, so the next run starts empty-handed.

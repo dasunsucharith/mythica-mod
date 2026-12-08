@@ -117,7 +117,7 @@ public final class Prologue {
 				pipMoaned = false;
 				nearPipTicks = 0;
 				talking = false;
-				PipEntity pip = storyPip(server.overworld(), site, true);
+				PipEntity pip = storyPip(StoryDirector.world(server), site, true);
 				if (pip != null) pip.setDazed(true);
 				PugEntity chico = chico(hero, false);
 				if (chico != null) chico.stopLeading();
@@ -148,8 +148,8 @@ public final class Prologue {
 			public void tick(MinecraftServer server, ServerPlayer hero) {
 				if (++beatTicks % 1200 == 0) {
 					StoryDirector.say(hero, "calendar_hint", false, "pip", beatTicks % 2400 == 0
-							? "Anywhere you call home will do! Just set the calendar down."
-							: "Your base, your house, by your bed... somewhere safe for the calendar!");
+							? "Anywhere here at the North Pole will do! Just set the calendar down."
+							: "Pick a cosy spot for our camp... somewhere safe for the calendar!");
 				}
 			}
 
@@ -167,7 +167,7 @@ public final class Prologue {
 						.then(net.minecraft.commands.Commands.literal("story").then(net.minecraft.commands.Commands.literal("testsite")
 								.then(net.minecraft.commands.Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
 										.executes(ctx -> {
-											ServerLevel level = ctx.getSource().getServer().overworld();
+											ServerLevel level = StoryDirector.world(ctx.getSource().getServer());
 											BlockPos at = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pos");
 											BlockPos site = surface(level, at.getX(), at.getZ());
 											buildSite(level, site, new Vec3(1, 0, 0.3));
@@ -197,8 +197,8 @@ public final class Prologue {
 		crashedAt = -1;
 		if (fallingPresent != null) fallingPresent.discard();
 		fallingPresent = null;
-		if (presentPos != null && server.overworld().getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
-			server.overworld().removeBlock(presentPos, false);
+		if (presentPos != null && StoryDirector.world(server).getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
+			StoryDirector.world(server).removeBlock(presentPos, false);
 		}
 		presentPos = null;
 		presentOpened = false;
@@ -207,7 +207,7 @@ public final class Prologue {
 		if (flyingSleigh != null) flyingSleigh.discard();
 		flyingSleigh = null;
 		removeStoryEntities(server);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		StoryData data = StoryData.get(server);
 		BlockPos site = data.location("crash");
 		if (site == null || hero.level() == level && horizontalDistance(hero.position(), site) > 400) {
@@ -221,7 +221,7 @@ public final class Prologue {
 	}
 
 	private static void tickCrash(MinecraftServer server, ServerPlayer hero) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		if (hero.level() != level) return;   // the sky show needs the hero in the Overworld
 		BlockPos site = StoryData.get(server).location("crash");
 		if (site == null) return;
@@ -407,7 +407,7 @@ public final class Prologue {
 	// ================================================================== FOLLOW_CHICO
 
 	private static void tickFollow(MinecraftServer server, ServerPlayer hero) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		BlockPos site = StoryData.get(server).location("crash");
 		if (site == null || hero.level() != level) return;
 		beatTicks++;
@@ -426,7 +426,7 @@ public final class Prologue {
 	// ================================================================== MEET_PIP
 
 	private static void tickMeetPip(MinecraftServer server, ServerPlayer hero) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		BlockPos site = StoryData.get(server).location("crash");
 		if (site == null || hero.level() != level || talking) return;
 		beatTicks++;
@@ -449,7 +449,7 @@ public final class Prologue {
 	/** Pip right-clicked. Returns true if the story handled it. */
 	public static boolean onPipInteract(ServerPlayer player, PipEntity pip) {
 		MinecraftServer server = player.level().getServer();
-		if (server == null || !com.mythica.christmas.Christmas.isActive()) return false;
+		if (server == null) return false;
 		StoryBeat beat = StoryDirector.beat(server);
 		if (beat == StoryBeat.MEET_PIP && pip.entityTags().contains(TAG)) {
 			if (!talking) startPipIntro(player, pip);
@@ -458,7 +458,7 @@ public final class Prologue {
 		if (beat == StoryBeat.PLACE_CALENDAR && pip.isFollowing(player)) {
 			pip.talk();
 			StoryDirector.say(player, "calendar_hint", false,
-					"pip", "Set the Advent Calendar down at your base and its magic will wake up!");
+					"pip", "Set the Advent Calendar down somewhere here at the North Pole and its magic will wake up!");
 			return true;
 		}
 		return false;
@@ -482,7 +482,7 @@ public final class Prologue {
 				"pip", "It has to be whole again by Christmas Eve. Five fragments, and Krampus will have hidden every one of them.",
 				"pip", "But I saved THIS! Santa's Advent Calendar!",
 				"pip", "Every fragment you bring home goes in here, and its magic will sniff out where the next one is hidden.",
-				"pip", "Set it up somewhere safe: your home, your base, wherever you sleep. Then the hunt begins!",
+				"pip", "Set it up somewhere safe here at the North Pole: that'll be our camp. Then the hunt begins!",
 				"pip", "Oh! And you can't go goblin-hunting in your pyjamas. Here: elf-forged armor and my Candy Cane Sword, fresh from the workshop forge!",
 				"pip", "Goblins and imps HATE peppermint. Bonk them good!",
 				"chico", "WOOF! WOOF!",
@@ -494,7 +494,7 @@ public final class Prologue {
 		giveCalendar(player);
 		giveGear(player);
 		BlockPos site = StoryData.get(server).location("crash");
-		PipEntity pip = site == null ? null : storyPip(server.overworld(), site, false);
+		PipEntity pip = site == null ? null : storyPip(StoryDirector.world(server), site, false);
 		if (pip != null) {
 			pip.setDazed(false);
 			pip.cheer();
@@ -508,11 +508,19 @@ public final class Prologue {
 	/** Called whenever an Advent Calendar is placed. */
 	public static void onCalendarPlaced(ServerLevel level, BlockPos pos, ServerPlayer player) {
 		MinecraftServer server = level.getServer();
+		if (!com.mythica.northpole.NorthPole.is(level)) {
+			// The calendar's magic only works where the Star fell.
+			if (StoryDirector.beat(server) != StoryBeat.NOT_STARTED) {
+				player.sendOverlayMessage(Component.literal("✦ The Advent Calendar only wakes up at the North Pole.")
+						.withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
 		StoryData.get(server).setLocation("calendar", pos);
 		level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 30, 0.4, 0.5, 0.4, 0.05);
 		level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
-		if (StoryDirector.beat(server) != StoryBeat.PLACE_CALENDAR || !com.mythica.christmas.Christmas.isActive()) return;
+		if (StoryDirector.beat(server) != StoryBeat.PLACE_CALENDAR) return;
 		for (PipEntity pip : level.getEntitiesOfClass(PipEntity.class, player.getBoundingBox().inflate(32), p -> p.isFollowing(player))) {
 			pip.cheer();
 		}
@@ -618,7 +626,7 @@ public final class Prologue {
 
 	/** Makes sure the crash site exists (story jumps skip the flyover). Returns its position. */
 	static BlockPos ensureSite(MinecraftServer server, ServerPlayer hero, boolean jumped) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		StoryData data = StoryData.get(server);
 		BlockPos site = data.location("crash");
 		boolean fresh = site == null;
@@ -840,8 +848,8 @@ public final class Prologue {
 	}
 
 	private static void reset(MinecraftServer server) {
-		if (presentPos != null && server.overworld().getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
-			server.overworld().removeBlock(presentPos, false);
+		if (presentPos != null && StoryDirector.world(server).getBlockState(presentPos).is(ModBlocks.PUP_PRESENT)) {
+			StoryDirector.world(server).removeBlock(presentPos, false);
 		}
 		presentPos = null;
 		if (fallingPresent != null) fallingPresent.discard();

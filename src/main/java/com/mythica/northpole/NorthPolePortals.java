@@ -116,6 +116,19 @@ public final class NorthPolePortals extends SavedData {
 				TeleportTransition.PLACE_PORTAL_TICKET.then(e -> arrived(e, toNorthPole)));
 	}
 
+	/** Admin shortcut (story start/jump): puts the player at the North Pole beside a portal there, built if none is near. */
+	public static void sendToNorthPole(ServerPlayer player) {
+		ServerLevel to = player.level().getServer().getLevel(NorthPole.LEVEL);
+		if (to == null || NorthPole.is(player.level())) return;
+		BlockPos approx = to.getWorldBorder().clampToBounds(player.getX(), player.getY(), player.getZ());
+		BlockUtil.FoundRectangle portal = findNear(to, approx);
+		if (portal == null) portal = build(to, approx, Direction.Axis.X);
+		boolean alongX = to.getBlockState(portal.minCorner).getOptionalValue(NorthPolePortalBlock.AXIS).orElse(Direction.Axis.X) == Direction.Axis.X;
+		BlockPos front = portal.minCorner.relative(alongX ? Direction.SOUTH : Direction.EAST, 2);
+		player.teleport(new TeleportTransition(to, Vec3.atBottomCenterOf(front), Vec3.ZERO, alongX ? 0f : -90f, 0f,
+				TeleportTransition.PLACE_PORTAL_TICKET.then(e -> arrived(e, true))));
+	}
+
 	private static void arrived(Entity e, boolean inNorthPole) {
 		if (!(e.level() instanceof ServerLevel level)) return;
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);

@@ -238,7 +238,7 @@ public final class Chapter1 {
 								.then(net.minecraft.commands.Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
 										.executes(ctx -> {
 											MinecraftServer server = ctx.getSource().getServer();
-											ServerLevel level = server.overworld();
+											ServerLevel level = StoryDirector.world(server);
 											BlockPos at = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pos");
 											BlockPos mouth = Prologue.surface(level, at.getX(), at.getZ());
 											int floor = IceCave.pickFloor(level, mouth, Direction.EAST);
@@ -301,7 +301,7 @@ public final class Chapter1 {
 	 * (or the old one is far away); {@code rebuild} rebuilds an existing one from scratch.
 	 */
 	private static IceCave ensureCave(MinecraftServer server, ServerPlayer hero, boolean rebuild) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		StoryData data = StoryData.get(server);
 		IceCave c = cave(server);
 		boolean far = c != null && hero.level() == level && Prologue.horizontalDistance(hero.position(), c.mouth) > 700;
@@ -327,7 +327,7 @@ public final class Chapter1 {
 		int code = data.flag("bell_order");
 		if (code <= 0) {
 			int[][] orders = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
-			int[] pick = orders[server.overworld().getRandom().nextInt(orders.length)];
+			int[] pick = orders[StoryDirector.world(server).getRandom().nextInt(orders.length)];
 			code = 1 + pick[0] * 9 + pick[1] * 3 + pick[2];
 			data.setFlag("bell_order", code);
 		}
@@ -343,7 +343,7 @@ public final class Chapter1 {
 
 	/** Puts the hero (and Pip and Chico) at a spot in the cave, facing in. */
 	private static void place(ServerPlayer hero, Vec3 at, float yaw) {
-		ServerLevel level = hero.level().getServer().overworld();
+		ServerLevel level = StoryDirector.world(hero.level().getServer());
 		hero.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw, 10f, true);
 		PipEntity pip = pip(hero, true);
 		if (pip != null) pip.snapTo(at.x + 1, at.y, at.z, yaw, 0f);
@@ -381,9 +381,9 @@ public final class Chapter1 {
 		takeFragments(hero);
 		// A chapter retake: the calendar's first star point goes dark again.
 		BlockPos calendar = StoryData.get(server).location("calendar");
-		ServerLevel overworld = server.overworld();
-		if (calendar != null && overworld.isLoaded(calendar) && overworld.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR)) {
-			overworld.setBlock(calendar, overworld.getBlockState(calendar).setValue(com.mythica.block.AdventCalendarBlock.FRAGMENTS, 0),
+		ServerLevel world = StoryDirector.world(server);
+		if (calendar != null && world.isLoaded(calendar) && world.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR)) {
+			world.setBlock(calendar, world.getBlockState(calendar).setValue(com.mythica.block.AdventCalendarBlock.FRAGMENTS, 0),
 					net.minecraft.world.level.block.Block.UPDATE_ALL);
 		}
 		ensureCave(server, hero, true);
@@ -399,7 +399,7 @@ public final class Chapter1 {
 
 	private static void tickScent(MinecraftServer server, ServerPlayer hero) {
 		IceCave c = cave(server);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		if (c == null || hero.level() != level) return;
 		beatTicks++;
 		if (beatTicks % 8 == 0) {
@@ -438,7 +438,7 @@ public final class Chapter1 {
 
 	private static void tickExplore(MinecraftServer server, ServerPlayer hero) {
 		IceCave c = cave(server);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		if (c == null || hero.level() != level) return;
 		beatTicks++;
 		keepGoblinsIn(level, c);
@@ -501,7 +501,7 @@ public final class Chapter1 {
 		bellProgress = 0;
 		wrongCooldown = 0;
 		IceCave c = ensureCave(server, hero, jumped);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		c.breakBarricade(level);
 		if (jumped) {
 			removeGoblins(server, hero);
@@ -524,7 +524,7 @@ public final class Chapter1 {
 	/** A bell rang somewhere (from the mixin). */
 	public static void onBellRung(ServerLevel level, BlockPos pos) {
 		MinecraftServer server = level.getServer();
-		if (level != server.overworld() || StoryDirector.beat(server) != StoryBeat.CAVE_BELLS) return;
+		if (level != StoryDirector.world(server) || StoryDirector.beat(server) != StoryBeat.CAVE_BELLS) return;
 		IceCave c = cave(server);
 		if (c == null) return;
 		int idx = c.bellIndex(pos);
@@ -571,7 +571,7 @@ public final class Chapter1 {
 		thiefTired = false;
 		missingFragment = 0;
 		IceCave c = ensureCave(server, hero, jumped);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		c.breakBarricade(level);
 		c.openDoor(level);
 		if (jumped) {
@@ -618,7 +618,7 @@ public final class Chapter1 {
 
 	private static void tickThief(MinecraftServer server, ServerPlayer hero) {
 		IceCave c = cave(server);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		if (c == null || hero.level() != level) return;
 		beatTicks++;
 
@@ -693,7 +693,7 @@ public final class Chapter1 {
 		noFragmentNagAt = 0;
 		removeShadow();
 		IceCave c = ensureCave(server, hero, jumped);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		c.breakBarricade(level);
 		c.openDoor(level);
 		if (jumped) place(hero, c.spot(c.tunnel + 40, 0), c.inwardYaw());
@@ -704,7 +704,7 @@ public final class Chapter1 {
 
 	private static void tickEscape(MinecraftServer server, ServerPlayer hero) {
 		IceCave c = cave(server);
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		if (c == null || hero.level() != level) return;
 		escapeTick++;
 		int t = escapeTick;
@@ -839,7 +839,7 @@ public final class Chapter1 {
 		removeShadow();
 		if (jumped && !hasFragment(hero)) giveFragment(hero);
 		BlockPos calendar = StoryData.get(server).location("calendar");
-		boolean calendarStanding = calendar != null && server.overworld().getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR);
+		boolean calendarStanding = calendar != null && StoryDirector.world(server).getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR);
 		if (!calendarStanding && !hero.getInventory().contains(s -> s.is(ModBlocks.ADVENT_CALENDAR.asItem()))) {
 			hero.getInventory().add(new ItemStack(ModBlocks.ADVENT_CALENDAR));
 			hero.sendSystemMessage(Component.literal("✦ Pip hands you the Advent Calendar.").withStyle(ChatFormatting.GOLD));
@@ -847,7 +847,7 @@ public final class Chapter1 {
 	}
 
 	private static void tickReturn(MinecraftServer server, ServerPlayer hero) {
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		beatTicks++;
 		BlockPos calendar = StoryData.get(server).location("calendar");
 		boolean standing = calendar != null && level.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR);
@@ -861,8 +861,8 @@ public final class Chapter1 {
 		}
 		if (beatTicks % 1200 == 600) {
 			StoryDirector.say(hero, "return_hint", false, "pip", standing
-					? "Home sweet home! Right-click the Advent Calendar with the Star Fragment."
-					: "Put the Advent Calendar down at your base, then right-click it with the fragment!");
+					? "Back at camp! Right-click the Advent Calendar with the Star Fragment."
+					: "Put the Advent Calendar down here at the North Pole, then right-click it with the fragment!");
 		}
 	}
 
@@ -872,7 +872,7 @@ public final class Chapter1 {
 	 */
 	public static boolean calendarWantsFragment(ServerLevel level, int fragments) {
 		MinecraftServer server = level.getServer();
-		return com.mythica.christmas.Christmas.isActive() && StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && fragments == 0;
+		return com.mythica.northpole.NorthPole.is(level) && StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && fragments == 0;
 	}
 
 	/** A Star Fragment went into a calendar: that day's door opens with a gift (once per door). */
@@ -882,7 +882,7 @@ public final class Chapter1 {
 		boolean opened = StoryData.get(server).flag("door_" + fragments) != 0;
 		StoryData.get(server).setFlag("door_" + fragments, 1);
 		if (!opened) giveDoorGift(level, pos, player, fragments);
-		if (StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && com.mythica.christmas.Christmas.isActive()) {
+		if (StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT) {
 			PipEntity pip = pip(player, false);
 			if (pip != null) pip.cheer();
 			StoryDirector.setBeat(server, StoryBeat.CHAPTER_1_DONE, false);
@@ -943,7 +943,7 @@ public final class Chapter1 {
 	private static void checkpoint(MinecraftServer server, ServerPlayer hero, StoryBeat beat) {
 		IceCave c = cave(server);
 		if (c == null) return;
-		ServerLevel level = server.overworld();
+		ServerLevel level = StoryDirector.world(server);
 		place(hero, c.approach(), c.inwardYaw());
 		hero.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
 		if (beat == StoryBeat.CAVE_THIEF && !thiefCaught) {

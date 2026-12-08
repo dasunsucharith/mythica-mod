@@ -72,6 +72,14 @@ public abstract class ServerPlayerCarryPugsMixin implements PugCarrier {
 		ServerPlayer self = (ServerPlayer) (Object) this;
 		MutableComponent names = null;
 		for (PugEntity pug : pugs) {
+			if (pug.isAlive() && pug.boundToNorthPole() && pug.livesIn(pug.level())) {
+				// The story's Chico stays at the North Pole until the Star is mended.
+				pug.waitForOwner();
+				self.sendOverlayMessage(Component.literal("🐾 ").append(pug.getName())
+						.append(" won't leave the North Pole until the Star is whole again.")
+						.withStyle(ChatFormatting.GOLD));
+				continue;
+			}
 			if (!pug.isAlive() || !PugEntity.isHome(pug.level())) continue;
 			if (pug.isPassenger()) pug.stopRiding();
 			TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, pug.registryAccess());
@@ -126,8 +134,12 @@ public abstract class ServerPlayerCarryPugsMixin implements PugCarrier {
 	private void mythica$spawnPugs(ValueInput input, CallbackInfo ci) {
 		ServerPlayer self = (ServerPlayer) (Object) this;
 		this.mythica$awayPugs.clear();
-		input.read(MYTHICA_PUGS, CompoundTag.CODEC.listOf()).ifPresent(this.mythica$awayPugs::addAll);
 		input.read(MYTHICA_AWAY_PUGS, CompoundTag.CODEC.listOf()).ifPresent(this.mythica$awayPugs::addAll);
+		// Pugs that logged out with the player were at home where the player stood: back beside them.
+		for (CompoundTag tag : input.read(MYTHICA_PUGS, CompoundTag.CODEC.listOf()).orElse(List.of())) {
+			if (PugEntity.isHome(self.level())) this.mythica$awayPugs.add(tag);
+			else this.mythica$spawnBeside(TagValueInput.create(ProblemReporter.DISCARDING, self.registryAccess(), tag), false);
+		}
 		// In the Overworld they all pop out now; anywhere else they keep waiting for the player.
 		this.mythica$bringBackAway();
 		if (!this.mythica$awayPugs.isEmpty() && !PugEntity.isHome(self.level())) {

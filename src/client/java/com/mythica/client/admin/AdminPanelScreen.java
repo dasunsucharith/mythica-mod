@@ -96,8 +96,8 @@ public class AdminPanelScreen extends Screen {
 						b -> send(AdminAction.SET_CHRISTMAS, xmas ? 0 : 1))
 				.bounds(x, y, full, 20)
 				.tooltip(Tooltip.create(Component.literal(
-						"Turns on everything Christmas: snow instead of rain and frequent snowfall. "
-								+ "Decorations, Christmas adventures and Krampus events will hook in here later.")))
+						"Festive extras in the Overworld (Santa hats, red and green collars). "
+								+ "The weather and the story don't depend on it: they live at the North Pole.")))
 				.build());
 
 		// ---- Weather
@@ -374,8 +374,8 @@ public class AdminPanelScreen extends Screen {
 		}
 		g.text(this.font, Component.literal("Christmas").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), x, this.top + 28, 0xFFFFFFFF);
 		g.text(this.font, Component.literal(this.state.christmasMode()
-				? "Active: snow weather. Coming later: decorations, adventures."
-				: "Off: normal Minecraft weather.").withStyle(ChatFormatting.GRAY), x, this.top + 64, 0xFFFFFFFF);
+				? "Active: festive hats and collars. The snow lives at the North Pole."
+				: "Off. The Overworld always has normal Minecraft weather.").withStyle(ChatFormatting.GRAY), x, this.top + 64, 0xFFFFFFFF);
 
 		g.text(this.font, Component.literal("Weather").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), x, this.top + 82, 0xFFFFFFFF);
 		g.text(this.font, weatherStatus(), x, this.top + 95, 0xFFFFFFFF);
@@ -392,16 +392,15 @@ public class AdminPanelScreen extends Screen {
 		if (beat == StoryBeat.NOT_STARTED) {
 			int ticks = this.state.storyTicksUntilStart();
 			status = Component.literal("Not started").withStyle(ChatFormatting.WHITE).append(Component.literal(
-					ticks < 0 ? "  (auto-start off)" : "  (starts in " + formatTicks(ticks) + ", once it's evening)")
+					ticks == -1 ? "  (auto-start off)" : ticks < 0 ? "  (starts when someone reaches the North Pole)"
+							: "  (starts in " + formatTicks(ticks) + ")")
 					.withStyle(ChatFormatting.GRAY));
 		} else {
 			status = Component.literal(beat.chapter.label + ": ").withStyle(ChatFormatting.YELLOW)
 					.append(Component.literal(beat.label).withStyle(ChatFormatting.WHITE));
 		}
 		g.text(this.font, status, x, this.top + 42, 0xFFFFFFFF);
-		Component detail = !this.state.christmasMode()
-				? Component.literal("Paused: Christmas Mode is off (World tab).").withStyle(ChatFormatting.RED)
-				: beat.objective.isEmpty()
+		Component detail = beat.objective.isEmpty()
 						? Component.literal(beat == StoryBeat.NOT_STARTED ? "Use Start to begin right away." : "Free play.")
 								.withStyle(ChatFormatting.DARK_GRAY)
 						: Component.literal("Objective: " + beat.objective).withStyle(ChatFormatting.GRAY);

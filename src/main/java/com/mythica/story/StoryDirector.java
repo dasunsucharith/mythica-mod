@@ -4,8 +4,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mythica.Mythica;
-import com.mythica.admin.AdminPanelServer;
-import com.mythica.christmas.Christmas;
+import com.mythica.northpole.NorthPole;
 import com.mythica.network.MythicaPayloads.Dialogue;
 import com.mythica.network.MythicaPayloads.DialogueDone;
 import com.mythica.network.MythicaPayloads.DialogueLine;
@@ -31,14 +30,16 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * Runs the Christmas story: starts it 15-20 minutes after login (once it's evening), moves
+ * Runs the Christmas story: starts it soon after a player first reaches the North Pole, moves
  * it from beat to beat, keeps every client's tracker up to date and sends title cards and
- * dialogue. The story only runs while Christmas Mode is on; turning it off pauses it.
+ * dialogue. The story lives in the North Pole: it pauses while the hero is back in the
+ * Overworld (or anywhere else) and carries on when they return.
  *
  * What actually happens in each beat (the sleigh crash, Pip's scene, the cave...) lives in a
  * {@link BeatHandler} registered with {@link #handle}. Handlers get {@code enter} when their
@@ -47,11 +48,8 @@ import org.jspecify.annotations.Nullable;
  * finishes a conversation.
  */
 public final class StoryDirector {
-	/** The story starts this long after login (random in between), counting only Christmas Mode time. */
-	public static final int TRIGGER_MIN_TICKS = 15 * 60 * 20;
-	public static final int TRIGGER_MAX_TICKS = 20 * 60 * 20;
-	/** After the timer, wait at most this long for evening before starting anyway. */
-	public static final int EVENING_GRACE_TICKS = 5 * 60 * 20;
+	/** The story starts this long after a player arrives at the North Pole (time to take in the view). */
+	public static final int ARRIVAL_DELAY_TICKS = 45 * 20;
 
 	public interface BeatHandler {
 		default void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -75,13 +73,15 @@ public final class StoryDirector {
 	private static final Map<StoryBeat, BeatHandler> HANDLERS = new EnumMap<>(StoryBeat.class);
 	private static final List<Consumer<MinecraftServer>> RESET_LISTENERS = new ArrayList<>();
 
-	private static int sessionTicks;
-	private static int triggerAt = -1;
+	/** Ticks a player has spent at the North Pole before the story started. */
+	private static int arrivalTicks;
 	/** The current beat's {@code enter} still has to run (nobody was online when it started). */
 	private static boolean pendingEnter;
 	private static boolean pendingJumped;
 	/** The hero respawned and the beat hasn't been told yet. */
 	private static boolean pendingRespawn;
+	/** The hero's last death was at the North Pole (so they respawn back into the story). */
+	private static boolean diedInStory;
 
 	private StoryDirector() {
 	}
@@ -98,8 +98,7 @@ public final class StoryDirector {
 
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			sessionTicks = 0;
-			triggerAt = -1;
+			arrivalTicks = 0;
 			// A story in progress picks up where it was: the current beat sets itself up again
 			// (as after a jump) once the hero is online.
 			pendingEnter = StoryData.get(server).beat() != StoryBeat.NOT_STARTED;
@@ -107,9 +106,10 @@ public final class StoryDirector {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(StoryDirector::tick);
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (!(entity instanceof ServerPlayer player) || !Christmas.isActive()) return;
+			if (!(entity instanceof ServerPlayer player)) return;
 			MinecraftServer server = player.level().getServer();
-			if (!player.getUUID().equals(StoryData.get(server).hero())) return;
+			if (!player.getUUID().equals(StoryData.get(server).hero()) || !NorthPole.is(player.level())) return;
+			diedInStory = beat(server) != StoryBeat.NOT_STARTED;
 			BeatHandler handler = HANDLERS.get(beat(server));
 			if (handler != null) handler.died(server, player);
 		});
@@ -121,7 +121,7 @@ public final class StoryDirector {
 		ServerPlayNetworking.registerGlobalReceiver(DialogueDone.TYPE, (payload, context) -> {
 			MinecraftServer server = context.server();
 			BeatHandler handler = HANDLERS.get(StoryData.get(server).beat());
-			if (handler != null && Christmas.isActive()) handler.dialogueDone(server, context.player(), payload.id());
+			if (handler != null) handler.dialogueDone(server, context.player(), payload.id());
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("mythica")
@@ -160,12 +160,13 @@ public final class StoryDirector {
 		String text;
 		if (beat == StoryBeat.NOT_STARTED) {
 			int left = ticksUntilStart(server);
-			text = "Story: not started" + (left >= 0 ? " (starts in about " + (left / 20 / 60) + " min "
-					+ (left / 20 % 60) + " s, once it's evening)" : data.autoStart() ? "" : " (auto-start off)");
+			text = "Story: not started" + (left >= 0 ? " (starts in " + (left / 20) + " s)"
+					: left == -2 ? " (starts when someone reaches the North Pole)" : " (auto-start off)");
 		} else {
 			text = "Story: " + beat.chapter.label + ", " + beat.label + " [" + beat.name().toLowerCase() + "]";
 		}
-		if (!Christmas.isActive()) text += ". Paused: Christmas Mode is off.";
+		ServerPlayer hero = beat == StoryBeat.NOT_STARTED ? null : hero(server);
+		if (hero != null && !NorthPole.is(hero.level())) text += ". Paused until " + hero.getPlainTextName() + " is back at the North Pole.";
 		String message = text;
 		ctx.getSource().sendSuccess(() -> Component.literal(message), false);
 		return beat.ordinal();
@@ -174,18 +175,17 @@ public final class StoryDirector {
 	// ------------------------------------------------------------------ ticking
 
 	private static void tick(MinecraftServer server) {
-		if (!Christmas.isActive() || server.getPlayerList().getPlayerCount() == 0) return;
+		if (server.getPlayerList().getPlayerCount() == 0) return;
 		StoryData data = StoryData.get(server);
 		StoryBeat beat = data.beat();
 		if (beat == StoryBeat.NOT_STARTED) {
 			if (!data.autoStart()) return;
-			if (triggerAt < 0) {
-				triggerAt = TRIGGER_MIN_TICKS + server.overworld().getRandom().nextInt(TRIGGER_MAX_TICKS - TRIGGER_MIN_TICKS + 1);
-			}
-			sessionTicks++;
-			if (sessionTicks >= triggerAt && (isEvening(server) || sessionTicks >= triggerAt + EVENING_GRACE_TICKS)) {
-				Mythica.LOGGER.info("Christmas story starting after {} minutes", sessionTicks / 1200);
-				start(server);
+			ServerPlayer arrived = playerInNorthPole(server);
+			if (arrived == null) return;
+			if (++arrivalTicks >= ARRIVAL_DELAY_TICKS) {
+				Mythica.LOGGER.info("Christmas story starting: {} reached the North Pole", arrived.getPlainTextName());
+				data.setHero(arrived.getUUID());
+				setBeat(server, StoryBeat.CRASH, false);
 			}
 			return;
 		}
@@ -195,7 +195,11 @@ public final class StoryDirector {
 		if (pendingRespawn) {
 			pendingRespawn = false;
 			if (handler != null && !pendingEnter) handler.respawned(server, hero);
+			// Died out in the snow with no checkpoint: wake up back at camp, not in the Overworld.
+			if (diedInStory && !NorthPole.is(hero.level())) returnToStory(server, hero);
+			diedInStory = false;
 		}
+		if (!NorthPole.is(hero.level())) return;   // the story waits for the hero to come back
 		if (pendingEnter) {
 			pendingEnter = false;
 			if (handler != null) handler.enter(server, hero, pendingJumped);
@@ -203,23 +207,41 @@ public final class StoryDirector {
 		if (handler != null) handler.tick(server, hero);
 	}
 
-	/** Dusk through the night (the sleigh needs a dark sky to show up). */
-	public static boolean isEvening(MinecraftServer server) {
-		long time = server.overworld().getOverworldClockTime() % 24000L;
-		return time >= 11500 && time <= 23000;
-	}
-
-	/** Ticks until the automatic start (not counting the wait for evening), or -1 if it isn't counting. */
+	/**
+	 * Ticks until the automatic start; -2 while nobody has reached the North Pole yet, -1 if it
+	 * won't start by itself (auto-start off, or already started).
+	 */
 	public static int ticksUntilStart(MinecraftServer server) {
 		StoryData data = StoryData.get(server);
 		if (data.beat() != StoryBeat.NOT_STARTED || !data.autoStart()) return -1;
-		if (triggerAt < 0) return TRIGGER_MIN_TICKS - sessionTicks;
-		return Math.max(0, triggerAt - sessionTicks);
+		if (arrivalTicks == 0 && playerInNorthPole(server) == null) return -2;
+		return Math.max(0, ARRIVAL_DELAY_TICKS - arrivalTicks);
+	}
+
+	/** The world the story happens in: the North Pole (the Overworld if the dimension is missing). */
+	public static ServerLevel world(MinecraftServer server) {
+		ServerLevel level = server.getLevel(NorthPole.LEVEL);
+		return level != null ? level : server.overworld();
+	}
+
+	/** Whether the whole story is done (the finale sets this). Until then the story's Chico stays at the North Pole. */
+	public static boolean isComplete(MinecraftServer server) {
+		return StoryData.get(server).flag("story_complete") != 0;
+	}
+
+	private static @Nullable ServerPlayer playerInNorthPole(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (NorthPole.is(player.level()) && !player.isSpectator()) return player;
+		}
+		return null;
 	}
 
 	// ------------------------------------------------------------------ the hero
 
-	/** The player the story follows; picks (and saves) the first online player if there is none yet. */
+	/**
+	 * The player the story follows; if the saved hero is offline, picks (and saves) someone else,
+	 * preferring a player who is at the North Pole.
+	 */
 	public static @Nullable ServerPlayer hero(MinecraftServer server) {
 		StoryData data = StoryData.get(server);
 		UUID uuid = data.hero();
@@ -230,7 +252,8 @@ public final class StoryDirector {
 		}
 		List<ServerPlayer> players = server.getPlayerList().getPlayers();
 		if (players.isEmpty()) return null;
-		ServerPlayer player = players.getFirst();
+		ServerPlayer player = playerInNorthPole(server);
+		if (player == null) player = players.getFirst();
 		data.setHero(player.getUUID());
 		return player;
 	}
@@ -241,11 +264,31 @@ public final class StoryDirector {
 		return StoryData.get(server).beat();
 	}
 
-	/** Starts the story from the top (Christmas Mode is switched on if it's off). */
+	/** Admin start: the story from the top, right away (the hero is taken to the North Pole if they aren't there). */
 	public static void start(MinecraftServer server) {
-		if (!Christmas.isActive()) AdminPanelServer.setChristmas(server, true);
 		StoryData.get(server).setHero(null);
+		bringHeroToNorthPole(server);
 		setBeat(server, StoryBeat.CRASH, false);
+	}
+
+	/** Puts the hero back at the North Pole: by the calendar, else by the crash site, else beside a portal. */
+	private static void returnToStory(MinecraftServer server, ServerPlayer hero) {
+		StoryData data = StoryData.get(server);
+		net.minecraft.core.BlockPos spot = data.location("calendar");
+		if (spot == null) spot = data.location("crash");
+		if (spot == null) {
+			com.mythica.northpole.NorthPolePortals.sendToNorthPole(hero);
+			return;
+		}
+		ServerLevel level = world(server);
+		level.getChunk(spot.getX() >> 4, spot.getZ() >> 4);
+		net.minecraft.core.BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.east(2));
+		hero.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), hero.getYRot(), 0f, true);
+	}
+
+	private static void bringHeroToNorthPole(MinecraftServer server) {
+		ServerPlayer hero = hero(server);
+		if (hero != null && !NorthPole.is(hero.level())) com.mythica.northpole.NorthPolePortals.sendToNorthPole(hero);
 	}
 
 	/** The story's own way forward: the current beat is done, go to the next one. */
@@ -265,7 +308,7 @@ public final class StoryDirector {
 		BeatHandler handler = HANDLERS.get(beat);
 		ServerPlayer hero = hero(server);
 		if (handler == null) return;
-		if (hero != null && Christmas.isActive()) {
+		if (hero != null && NorthPole.is(hero.level())) {
 			handler.enter(server, hero, jumped);
 		} else {
 			pendingEnter = true;
@@ -273,13 +316,13 @@ public final class StoryDirector {
 		}
 	}
 
-	/** Admin jump (K menu / command): Christmas Mode is switched on so the story actually runs. */
+	/** Admin jump (K menu / command): the hero is taken to the North Pole so the story actually runs. */
 	public static void jump(MinecraftServer server, StoryBeat beat) {
 		if (beat == StoryBeat.NOT_STARTED) {
 			reset(server);
 			return;
 		}
-		if (!Christmas.isActive()) AdminPanelServer.setChristmas(server, true);
+		bringHeroToNorthPole(server);
 		setBeat(server, beat, true);
 	}
 
@@ -290,13 +333,12 @@ public final class StoryDirector {
 		jump(server, beat.chapter.firstBeat());
 	}
 
-	/** Forgets all story progress. The auto-start timer starts over too. */
+	/** Forgets all story progress. The story starts again on the next arrival at the North Pole. */
 	public static void reset(MinecraftServer server) {
 		for (Consumer<MinecraftServer> listener : RESET_LISTENERS) listener.accept(server);
 		StoryWorld.resetWorld(server);
 		StoryData.get(server).reset();
-		sessionTicks = 0;
-		triggerAt = -1;
+		arrivalTicks = 0;
 		pendingEnter = false;
 		syncAll(server);
 	}
