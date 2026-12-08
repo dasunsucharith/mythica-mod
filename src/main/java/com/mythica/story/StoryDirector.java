@@ -205,6 +205,7 @@ public final class StoryDirector {
 			if (handler != null) handler.enter(server, hero, pendingJumped);
 		}
 		if (handler != null) handler.tick(server, hero);
+		Companions.tick(hero);
 	}
 
 	/**

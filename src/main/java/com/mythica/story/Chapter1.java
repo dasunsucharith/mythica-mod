@@ -345,13 +345,7 @@ public final class Chapter1 {
 	private static void place(ServerPlayer hero, Vec3 at, float yaw) {
 		ServerLevel level = StoryDirector.world(hero.level().getServer());
 		hero.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw, 10f, true);
-		PipEntity pip = pip(hero, true);
-		if (pip != null) pip.snapTo(at.x + 1, at.y, at.z, yaw, 0f);
-		PugEntity chico = Prologue.chico(hero, true);
-		if (chico != null) {
-			chico.stopLeading();
-			chico.snapTo(at.x - 1, at.y, at.z, yaw, 0f);
-		}
+		Companions.gather(hero, at, yaw);
 	}
 
 	private static char mapChar(ServerLevel level, BlockPos p) {
@@ -452,6 +446,12 @@ public final class Chapter1 {
 			StoryDirector.say(hero, "ambush", false,
 					"goblin", "Hee hee hee! Big-folk in OUR cave!",
 					"pip", "Here they come! Watch your pockets!");
+		} else if (wave == 2 && waveDelay < 0 && c.in(c.hall, hero.blockPosition())) {
+			// Back after dying in wave two: wave one stays beaten, wave two comes again.
+			waveDelay = 30;
+			level.playSound(null, hero.blockPosition(), ModSounds.GOBLIN_CACKLE, SoundSource.HOSTILE, 1.5F, 1.1F);
+			StoryDirector.say(hero, "wave2_again", false,
+					"pip", "They're back for round two! Get ready!");
 		} else if (wave == 1 && alive == 0) {
 			wave = 2;
 			waveDelay = 50;
@@ -910,7 +910,10 @@ public final class Chapter1 {
 
 	// ================================================================== dying in the cave
 
-	/** Died mid-ambush: the goblins scatter (dropping what they stole) and the ambush starts over. */
+	/**
+	 * Died mid-ambush: the goblins scatter (dropping what they stole). Only the wave they died in
+	 * starts over: a beaten first wave stays beaten.
+	 */
 	private static void diedInHall(MinecraftServer server) {
 		if (wave >= 3) return;
 		discardImps(server);
@@ -924,8 +927,12 @@ public final class Chapter1 {
 				g.discard();
 			}
 		}
-		wave = 0;
-		waveDelay = 0;
+		if (wave == 2) {
+			waveDelay = -1;   // wave two comes back when the hero walks into the hall again
+		} else {
+			wave = 0;
+			waveDelay = 0;
+		}
 	}
 
 	/** Died during the escape: no Krampus encore, and the cave holds until they've fetched their things. */
