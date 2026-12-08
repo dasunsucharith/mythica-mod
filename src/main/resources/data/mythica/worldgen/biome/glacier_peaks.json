@@ -32,6 +32,15 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "mythica:yeti",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              }
             }
           ],
           "water_creature": [

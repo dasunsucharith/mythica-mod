@@ -23,12 +23,21 @@ public enum StoryBeat {
 	CAVE_THIEF(Chapter.CHAPTER_1, "Goblin thief", "Catch the goblin thief!", null, null),
 	CAVE_ESCAPE(Chapter.CHAPTER_1, "Krampus appears", "Get out of the cave!", null, null),
 	RETURN_FRAGMENT(Chapter.CHAPTER_1, "Bring it home", "Put the Star Fragment in the Advent Calendar", null, null),
-	CHAPTER_1_DONE(Chapter.CHAPTER_1, "Chapter 1 complete", "", "CHAPTER 1 COMPLETE", "Four fragments remain...");
+	CHAPTER_1_DONE(Chapter.CHAPTER_1, "Chapter 1 complete", "", "CHAPTER 1 COMPLETE", "Four fragments remain..."),
+
+	// ---- Chapter 2: The Yeti's Peak
+	PEAK_SCENT(Chapter.CHAPTER_2, "Goblin tracks", "Follow Chico to the Frozen Peak", "CHAPTER 2", "The Yeti's Peak"),
+	PEAK_CLIMB(Chapter.CHAPTER_2, "Climb the peak", "Climb the Frozen Peak (crouch when the wind blows!)", null, null),
+	PEAK_YETI(Chapter.CHAPTER_2, "The cursed Yeti", "Free the Yeti: hit the collar's crystals while she's stuck", null, null),
+	PEAK_CUB(Chapter.CHAPTER_2, "Rescue the cub", "Rescue the Yeti's cub from the goblins", null, null),
+	PEAK_RETURN(Chapter.CHAPTER_2, "Bring it home", "Put the Star Fragment in the Advent Calendar", null, null),
+	CHAPTER_2_DONE(Chapter.CHAPTER_2, "Chapter 2 complete", "", "CHAPTER 2 COMPLETE", "Three fragments remain...");
 
 	public enum Chapter {
 		NONE(""),
 		PROLOGUE("Prologue"),
-		CHAPTER_1("Chapter 1");
+		CHAPTER_1("Chapter 1"),
+		CHAPTER_2("Chapter 2");
 
 		public final String label;
 

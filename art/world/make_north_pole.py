@@ -84,6 +84,7 @@ RABBIT, FOX = mob('minecraft:rabbit', 10, 2, 3), mob('minecraft:fox', 6, 1, 2)
 DEER, POLAR_BEAR = mob('mythica:deer', 10, 2, 4), mob('minecraft:polar_bear', 2, 1, 2)
 WOLF, GOAT = mob('minecraft:wolf', 4, 2, 4), mob('minecraft:goat', 6, 1, 3)
 FAIRY = mob('mythica:snow_fairy', 6, 1, 2)
+YETI = mob('mythica:yeti', 3, 1, 1)
 
 def make(name, vegetation, creature, sky, extra_raw=(), landmarks=(), villages=(), lakes=False, ambient=(FAIRY,), water='#3d57d6', creature_chance=0.08):
     features = [[], ['minecraft:lake_lava_underground'] if lakes else [], ['minecraft:amethyst_geode'], [], list(landmarks),
@@ -143,7 +144,7 @@ make('frosted_forest', [FOREST_PINES, DECOR, 'minecraft:pile_snow'], [RABBIT, FO
      landmarks=[WORKSHOP], villages=[VILLAGE_FOREST], creature_chance=0.1)
 make('candy_cane_grove', [GROVE_TREES, GROVE_PINES, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, DEER], '#b2c4ff',
      landmarks=[RUINS], creature_chance=0.1)
-make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT, GOAT, POLAR_BEAR], '#8fb8ff', ambient=(),
+make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT, GOAT, POLAR_BEAR, YETI], '#8fb8ff', ambient=(),
      landmarks=[SPIRE])
 make('frozen_sea', ['minecraft:iceberg_packed', 'minecraft:iceberg_blue', 'minecraft:blue_ice'], [], '#9cc4ff', ambient=(),
      water='#3938c9')

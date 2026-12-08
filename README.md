@@ -18,6 +18,12 @@ To build it yourself: install JDK 25 and run `./gradlew build`. The jar ends up 
 
 ## Content
 
+- **Story mode**: a Christmas adventure at the North Pole with Pip the elf and Chico the pug. Start it from the admin panel or with `/mythica story start`.
+  - *Prologue and Chapter 1: The Stolen Star*: find the North Pole, meet Pip, track the goblins to the ice cave and bring the first Star Fragment back to the Advent Calendar.
+  - *Chapter 2: The Yeti's Peak*: tap the Advent Calendar with an empty hand to begin. Climb the Frozen Peak past goblin lookouts (crouch when the wind howls), free the Frost-Cursed Yeti by smashing her collar's crystals while she's stuck, rescue her cub, and bring the second fragment home.
+  - Chapters 3, 4 and the finale are on the way.
+- **Yeti**: a gentle giant of the glacier peaks, in female, male and cub variants. Wild yetis wave at you and fight back only if hurt; cubs follow their mum. Spawn one with the Yeti Spawn Egg.
+- **Elves and Elf Villages**: elf villages appear in the North Pole's snowfields and frosted forests, and their elves trade.
 - **Krampus** (boss): a 4-block-tall winter demon with 400 HP and a boss bar. Spawn him with the Krampus Spawn Egg or `/summon mythica:krampus`.
   - *Spawn rise*: he can't move for 2 seconds while he rises, then blacks everyone out.
   - *Claw*: every melee hit rings his bell and blacks out nearby players.

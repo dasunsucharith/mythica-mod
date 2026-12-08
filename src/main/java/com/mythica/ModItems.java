@@ -72,6 +72,9 @@ public final class ModItems {
 	public static final Item DEER_SPAWN_EGG = register("deer_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.DEER));
 
+	public static final Item YETI_SPAWN_EGG = register("yeti_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.YETI));
+
 	public static final Item SHADOW_IMP_SPAWN_EGG = register("shadow_imp_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_IMP));
 
@@ -108,6 +111,7 @@ public final class ModItems {
 			output.accept(REINDEER_SPAWN_EGG);
 			output.accept(DEER_SPAWN_EGG);
 			output.accept(ELF_SPAWN_EGG);
+			output.accept(YETI_SPAWN_EGG);
 			output.accept(SHADOW_IMP_SPAWN_EGG);
 		});
 	}

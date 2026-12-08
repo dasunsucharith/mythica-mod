@@ -113,5 +113,8 @@
   "entity.mythica.deer": "Deer",
   "item.mythica.deer_spawn_egg": "Deer Spawn Egg",
   "entity.mythica.elf": "Elf",
-  "item.mythica.elf_spawn_egg": "Elf Spawn Egg"
+  "item.mythica.elf_spawn_egg": "Elf Spawn Egg",
+  "entity.mythica.yeti": "Yeti",
+  "entity.mythica.yeti_boulder": "Ice Boulder",
+  "item.mythica.yeti_spawn_egg": "Yeti Spawn Egg"
 }

@@ -117,6 +117,26 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(DEER_KEY));
 
+	private static final ResourceKey<EntityType<?>> YETI_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("yeti"));
+
+	/** The Yeti of the Glacier Peaks, about 3.5 blocks tall (cubs are scaled down in YetiEntity). */
+	public static final EntityType<YetiEntity> YETI = Registry.register(BuiltInRegistries.ENTITY_TYPE, YETI_KEY,
+			EntityType.Builder.of(YetiEntity::new, MobCategory.CREATURE)
+					.sized(1.7f, 3.4f)
+					.eyeHeight(3.0f)
+					.clientTrackingRange(12)
+					.build(YETI_KEY));
+
+	private static final ResourceKey<EntityType<?>> YETI_BOULDER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("yeti_boulder"));
+
+	/** A chunk of packed ice a Yeti throws. */
+	public static final EntityType<YetiBoulderEntity> YETI_BOULDER = Registry.register(BuiltInRegistries.ENTITY_TYPE, YETI_BOULDER_KEY,
+			EntityType.Builder.<YetiBoulderEntity>of(YetiBoulderEntity::new, MobCategory.MISC)
+					.sized(0.9f, 0.9f)
+					.clientTrackingRange(8)
+					.updateInterval(10)
+					.build(YETI_BOULDER_KEY));
+
 	private ModEntities() {
 	}
 
@@ -140,6 +160,11 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(DEER, DeerEntity.createAttributes());
 		SpawnPlacements.register(DEER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				DeerEntity::checkSpawnRules);
+
+		// Yeti families live up on the Glacier Peaks.
+		FabricDefaultAttributeRegistry.register(YETI, YetiEntity.createAttributes());
+		SpawnPlacements.register(YETI, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				YetiEntity::checkSpawnRules);
 
 		// Snow Fairies flutter about the North Pole (its biomes list them; see SnowFairyEntity.checkSpawnRules).
 		FabricDefaultAttributeRegistry.register(SNOW_FAIRY, SnowFairyEntity.createAttributes());

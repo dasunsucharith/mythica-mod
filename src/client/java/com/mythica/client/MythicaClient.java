@@ -21,6 +21,8 @@ public class MythicaClient implements ClientModInitializer {
 		EntityRenderers.register(ModEntities.SLEIGH, SleighRenderer::new);
 		EntityRenderers.register(ModEntities.DEER, DeerRenderer::new);
 		EntityRenderers.register(ModEntities.ELF, ElfRenderer::new);
+		EntityRenderers.register(ModEntities.YETI, YetiRenderer::new);
+		EntityRenderers.register(ModEntities.YETI_BOULDER, ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 3.0F, false));
 		AdminPanelClient.register();
 		StoryClient.register();
 	}

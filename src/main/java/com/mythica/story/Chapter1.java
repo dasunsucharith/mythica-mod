@@ -216,7 +216,11 @@ public final class Chapter1 {
 
 			@Override
 			public void tick(MinecraftServer server, ServerPlayer hero) {
-				if (++beatTicks != 120 || StoryData.get(server).flag("ch1_outro") != 0) return;
+				beatTicks++;
+				if (beatTicks % 6000 == 3000 && StoryData.get(server).flag("ch1_outro") != 0) {
+					StoryDirector.say(hero, "ch2_ready", false, "pip", "Whenever you're ready for the next fragment, give the Advent Calendar a tap!");
+				}
+				if (beatTicks != 120 || StoryData.get(server).flag("ch1_outro") != 0) return;
 				StoryData.get(server).setFlag("ch1_outro", 1);
 				PipEntity pip = pip(hero, false);
 				if (pip != null) pip.cheer();
@@ -225,7 +229,7 @@ public final class Chapter1 {
 						"pip", "And the calendar's magic is already stirring... it's sniffing out the next fragment.",
 						"pip", "Somewhere high up and frozen solid... with something BIG and grumpy guarding it.",
 						"chico", "*gulp* ...woof?",
-						"pip", "Ha! Get some rest, big-folk. Tomorrow we climb!");
+						"pip", "Ha! Get some rest, big-folk. When you're ready to climb, tap the Advent Calendar!");
 			}
 		});
 		StoryDirector.onReset(Chapter1::reset);
@@ -838,6 +842,11 @@ public final class Chapter1 {
 		beatTicks = 0;
 		removeShadow();
 		if (jumped && !hasFragment(hero)) giveFragment(hero);
+		ensureCalendar(server, hero);
+	}
+
+	/** Makes sure the hero can put the fragment somewhere: a standing calendar, or one in hand. */
+	static void ensureCalendar(MinecraftServer server, ServerPlayer hero) {
 		BlockPos calendar = StoryData.get(server).location("calendar");
 		boolean calendarStanding = calendar != null && StoryDirector.world(server).getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR);
 		if (!calendarStanding && !hero.getInventory().contains(s -> s.is(ModBlocks.ADVENT_CALENDAR.asItem()))) {
@@ -847,11 +856,16 @@ public final class Chapter1 {
 	}
 
 	private static void tickReturn(MinecraftServer server, ServerPlayer hero) {
-		ServerLevel level = StoryDirector.world(server);
 		beatTicks++;
+		tickBringHome(server, hero, beatTicks);
+	}
+
+	/** Bringing a fragment home: Chico leads the way back to the calendar, Pip reminds now and then. */
+	static void tickBringHome(MinecraftServer server, ServerPlayer hero, int ticks) {
+		ServerLevel level = StoryDirector.world(server);
 		BlockPos calendar = StoryData.get(server).location("calendar");
 		boolean standing = calendar != null && level.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR);
-		if (standing && hero.level() == level && beatTicks % 40 == 0) {
+		if (standing && hero.level() == level && ticks % 40 == 0) {
 			PugEntity chico = Prologue.chico(hero, false);
 			double dist = Prologue.horizontalDistance(hero.position(), calendar);
 			if (chico != null) {
@@ -859,10 +873,21 @@ public final class Chapter1 {
 				if (dist < 10 && chico.isLeading()) chico.stopLeading();
 			}
 		}
-		if (beatTicks % 1200 == 600) {
+		if (ticks % 1200 == 600) {
 			StoryDirector.say(hero, "return_hint", false, "pip", standing
 					? "Back at camp! Right-click the Advent Calendar with the Star Fragment."
 					: "Put the Advent Calendar down here at the North Pole, then right-click it with the fragment!");
+		}
+	}
+
+	/** Sets how many star points the story's calendar shows (a chapter retake turns its point dark again). */
+	static void setCalendarFragments(MinecraftServer server, int fragments) {
+		BlockPos calendar = StoryData.get(server).location("calendar");
+		ServerLevel world = StoryDirector.world(server);
+		if (calendar != null && world.isLoaded(calendar) && world.getBlockState(calendar).is(ModBlocks.ADVENT_CALENDAR)
+				&& world.getBlockState(calendar).getValue(com.mythica.block.AdventCalendarBlock.FRAGMENTS) > fragments) {
+			world.setBlock(calendar, world.getBlockState(calendar).setValue(com.mythica.block.AdventCalendarBlock.FRAGMENTS, fragments),
+					net.minecraft.world.level.block.Block.UPDATE_ALL);
 		}
 	}
 
@@ -872,7 +897,9 @@ public final class Chapter1 {
 	 */
 	public static boolean calendarWantsFragment(ServerLevel level, int fragments) {
 		MinecraftServer server = level.getServer();
-		return com.mythica.northpole.NorthPole.is(level) && StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT && fragments == 0;
+		if (!com.mythica.northpole.NorthPole.is(level)) return false;
+		StoryBeat beat = StoryDirector.beat(server);
+		return (beat == StoryBeat.RETURN_FRAGMENT && fragments == 0) || (beat == StoryBeat.PEAK_RETURN && fragments == 1);
 	}
 
 	/** A Star Fragment went into a calendar: that day's door opens with a gift (once per door). */
@@ -882,10 +909,11 @@ public final class Chapter1 {
 		boolean opened = StoryData.get(server).flag("door_" + fragments) != 0;
 		StoryData.get(server).setFlag("door_" + fragments, 1);
 		if (!opened) giveDoorGift(level, pos, player, fragments);
-		if (StoryDirector.beat(server) == StoryBeat.RETURN_FRAGMENT) {
+		StoryBeat beat = StoryDirector.beat(server);
+		if (beat == StoryBeat.RETURN_FRAGMENT || beat == StoryBeat.PEAK_RETURN) {
 			PipEntity pip = pip(player, false);
 			if (pip != null) pip.cheer();
-			StoryDirector.setBeat(server, StoryBeat.CHAPTER_1_DONE, false);
+			StoryDirector.setBeat(server, beat == StoryBeat.RETURN_FRAGMENT ? StoryBeat.CHAPTER_1_DONE : StoryBeat.CHAPTER_2_DONE, false);
 		}
 	}
 
@@ -1034,6 +1062,10 @@ public final class Chapter1 {
 	}
 
 	/** Tidies the story's goblins away, handing anything they stole back to the hero. */
+	static void removeStoryGoblins(MinecraftServer server, @Nullable ServerPlayer hero) {
+		removeGoblins(server, hero);
+	}
+
 	private static void removeGoblins(MinecraftServer server, @Nullable ServerPlayer hero) {
 		discardImps(server);
 		for (ServerLevel level : server.getAllLevels()) {
