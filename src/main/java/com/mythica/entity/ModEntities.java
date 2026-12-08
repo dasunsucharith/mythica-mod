@@ -97,6 +97,16 @@ public final class ModEntities {
 					.updateInterval(1)
 					.build(SLEIGH_KEY));
 
+	private static final ResourceKey<EntityType<?>> DEER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("deer"));
+
+	/** A wild North Pole deer, a bit smaller than Juniper. */
+	public static final EntityType<DeerEntity> DEER = Registry.register(BuiltInRegistries.ENTITY_TYPE, DEER_KEY,
+			EntityType.Builder.of(DeerEntity::new, MobCategory.CREATURE)
+					.sized(0.95f, 1.6f)
+					.eyeHeight(1.45f)
+					.clientTrackingRange(10)
+					.build(DEER_KEY));
+
 	private ModEntities() {
 	}
 
@@ -114,6 +124,11 @@ public final class ModEntities {
 
 		SpawnPlacements.register(FROST_GOBLIN, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				FrostGoblinEntity::checkSpawnRules);
+
+		// Wild deer roam the North Pole's snowfields and forests.
+		FabricDefaultAttributeRegistry.register(DEER, DeerEntity.createAttributes());
+		SpawnPlacements.register(DEER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				DeerEntity::checkSpawnRules);
 
 		// Snow Fairies flutter about the North Pole (its biomes list them; see SnowFairyEntity.checkSpawnRules).
 		FabricDefaultAttributeRegistry.register(SNOW_FAIRY, SnowFairyEntity.createAttributes());

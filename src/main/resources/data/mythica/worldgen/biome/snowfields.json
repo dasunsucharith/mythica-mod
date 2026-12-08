@@ -25,12 +25,21 @@
               }
             },
             {
-              "type": "mythica:reindeer",
-              "weight": 8,
+              "type": "mythica:deer",
+              "weight": 10,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 2,
                 "max_inclusive": 4
+              }
+            },
+            {
+              "type": "minecraft:polar_bear",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
               }
             }
           ],

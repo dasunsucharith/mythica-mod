@@ -106,5 +106,10 @@
   "block.mythica.blue_ornament": "Blue Ornament",
   "block.mythica.silver_ornament": "Silver Ornament",
   "block.mythica.candy_cane": "Candy Cane",
-  "block.mythica.frost_flower": "Frost Flower"
+  "block.mythica.frost_flower": "Frost Flower",
+  "block.mythica.gingerbread_block": "Gingerbread Block",
+  "block.mythica.gingerbread_bricks": "Gingerbread Bricks",
+  "block.mythica.icing_block": "Icing Block",
+  "entity.mythica.deer": "Deer",
+  "item.mythica.deer_spawn_egg": "Deer Spawn Egg"
 }

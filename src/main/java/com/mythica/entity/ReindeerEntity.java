@@ -154,12 +154,24 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 		output.putBoolean("Injured", this.isInjured());
 		output.putBoolean("Staying", this.isStaying());
 		if (this.owner != null) output.putString("Owner", this.owner.toString());
+		if (this.placedOnPurpose) output.putBoolean("PlacedOnPurpose", true);
+	}
+
+	/** Spawned by an egg, a command or a spawner (not a wild copy from early versions). */
+	private boolean placedOnPurpose;
+
+	@Override
+	public net.minecraft.world.entity.@Nullable SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+			net.minecraft.world.DifficultyInstance difficulty, EntitySpawnReason reason, net.minecraft.world.entity.@Nullable SpawnGroupData data) {
+		this.placedOnPurpose = reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION;
+		return super.finalizeSpawn(level, difficulty, reason, data);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.setInjured(input.getBooleanOr("Injured", true));
+		this.placedOnPurpose = input.getBooleanOr("PlacedOnPurpose", false);
 		this.entityData.set(DATA_STAYING, input.getBooleanOr("Staying", false));
 		String o = input.getStringOr("Owner", "");
 		try {
@@ -184,6 +196,13 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 	public void tick() {
 		super.tick();
 		Level level = this.level();
+		// Early versions let reindeer spawn wild at the North Pole, making a herd of Junipers.
+		// Unnamed, unbonded ones are just wild deer: turn them into one.
+		if (this.tickCount == 5 && level instanceof ServerLevel server && !this.hasCustomName() && this.owner == null
+				&& !this.placedOnPurpose) {
+			this.becomeDeer(server);
+			return;
+		}
 		int wasAir = this.airTicks;
 		this.airTicks = this.onGround() || this.isInWater() ? 0 : this.airTicks + 1;
 		if (this.onGround()) this.leaping = false;
@@ -584,6 +603,17 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.cache;
+	}
+
+	private void becomeDeer(ServerLevel level) {
+		DeerEntity deer = ModEntities.DEER.create(level, EntitySpawnReason.CONVERSION);
+		if (deer != null) {
+			deer.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0f);
+			deer.finalizeSpawn(level, level.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.CONVERSION, null);
+			deer.setPersistenceRequired();
+			level.addFreshEntity(deer);
+		}
+		this.discard();
 	}
 
 	/** Spawns Juniper lying hurt in the snow 4 blocks in front of the player (admin panel). */

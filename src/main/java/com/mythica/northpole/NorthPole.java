@@ -105,6 +105,8 @@ public final class NorthPole {
 
 	/** Snow Fairies: in the North Pole any time on open ground. */
 	public static boolean fairyCanSpawn(LevelAccessor level, BlockPos pos) {
-		return level.canSeeSky(pos) && level.getBlockState(pos.below()).isSolid();
+		// A few at a time: a crowd of them is just noise.
+		return level.canSeeSky(pos) && level.getBlockState(pos.below()).isSolid()
+				&& level.getEntitiesOfClass(com.mythica.entity.SnowFairyEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(48)).size() < 2;
 	}
 }

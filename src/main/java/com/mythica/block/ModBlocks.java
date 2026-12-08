@@ -115,6 +115,21 @@ public final class ModBlocks {
 			.offsetType(BlockBehaviour.OffsetType.XZ)
 			.pushReaction(PushReaction.POPPED), true);
 
+	public static final Block GINGERBREAD_BLOCK = register("gingerbread_block", Block::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.TERRACOTTA_ORANGE)
+			.strength(1.2F)
+			.sound(SoundType.WOOD), true);
+
+	public static final Block GINGERBREAD_BRICKS = register("gingerbread_bricks", Block::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.TERRACOTTA_ORANGE)
+			.strength(1.5F)
+			.sound(SoundType.WOOD), true);
+
+	public static final Block ICING_BLOCK = register("icing_block", Block::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.SNOW)
+			.strength(0.6F)
+			.sound(SoundType.SNOW), true);
+
 	public static final net.minecraft.world.level.block.entity.BlockEntityType<GravestoneBlockEntity> GRAVESTONE_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Mythica.id("gravestone"),
 			new net.minecraft.world.level.block.entity.BlockEntityType<>(GravestoneBlockEntity::new, java.util.Set.of(GRAVESTONE)));
@@ -154,6 +169,11 @@ public final class ModBlocks {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(ADVENT_CALENDAR);
 			output.accept(PRESENT);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
+			output.accept(GINGERBREAD_BLOCK);
+			output.accept(GINGERBREAD_BRICKS);
+			output.accept(ICING_BLOCK);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
 			for (Block b : new Block[] {FROSTED_PINE_LOG, FROSTED_PINE_LEAVES, FROSTED_PINE_LIGHTS, CANDY_CANE_LOG, PEPPERMINT_LEAVES,

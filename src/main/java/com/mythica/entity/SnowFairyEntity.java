@@ -195,10 +195,11 @@ public class SnowFairyEntity extends PathfinderMob implements GeoEntity {
 		if (this.giftCooldown > 0) this.giftCooldown--;
 		if (--this.flutterSoundIn <= 0) {
 			this.playSound(ModSounds.FAIRY_FLUTTER, 0.15F, 0.9F + this.random.nextFloat() * 0.3F);
-			this.flutterSoundIn = 30 + this.random.nextInt(40);
+			this.flutterSoundIn = 80 + this.random.nextInt(80);
 		}
-		// Natural fairies fade away when the sun comes up.
-		if (this.nocturnal && this.giftPos == null && !level.isDarkOutside() && this.random.nextInt(200) == 0) {
+		// Natural fairies fade away when the sun comes up (not at the North Pole, where they live).
+		if (this.nocturnal && this.giftPos == null && !level.isDarkOutside() && !com.mythica.northpole.NorthPole.is(level)
+				&& this.random.nextInt(200) == 0) {
 			this.vanish();
 		}
 	}
@@ -241,7 +242,7 @@ public class SnowFairyEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public int getAmbientSoundInterval() {
-		return 120;
+		return 400;
 	}
 
 	@Override

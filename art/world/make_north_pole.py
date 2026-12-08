@@ -79,7 +79,10 @@ def spawns(creature, ambient=(), water=True):
     return {'argument': {'spawn_costs': {}, 'spawns_by_category': by}, 'modifier': 'overlay'}
 
 def mob(t, w, lo, hi): return {'type': t, 'weight': w, 'count': {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi}}
-RABBIT, FOX, REINDEER = mob('minecraft:rabbit', 10, 2, 3), mob('minecraft:fox', 6, 1, 2), mob('mythica:reindeer', 8, 2, 4)
+RABBIT, FOX = mob('minecraft:rabbit', 10, 2, 3), mob('minecraft:fox', 6, 1, 2)
+# Wild deer (not Juniper: she's the story's one and only reindeer) and vanilla neutral mobs.
+DEER, POLAR_BEAR = mob('mythica:deer', 10, 2, 4), mob('minecraft:polar_bear', 2, 1, 2)
+WOLF, GOAT = mob('minecraft:wolf', 4, 2, 4), mob('minecraft:goat', 6, 1, 3)
 FAIRY = mob('mythica:snow_fairy', 6, 1, 2)
 
 def make(name, vegetation, creature, sky, extra_raw=(), lakes=False, ambient=(FAIRY,), water='#3d57d6', creature_chance=0.08):
@@ -127,12 +130,12 @@ DECOR = placed('decor', 'north_pole_decor', trees(1, 50, 1))
 DECOR_RICH = placed('decor_rich', 'north_pole_decor', trees(2, 50, 2))
 DECOR_SPARSE = placed('decor_sparse', 'north_pole_decor', rare(3))
 
-make('snowfields', [FIELD_PINES, FIELD_CRYSTALS, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#a3c8ff')
-make('frosted_forest', [FOREST_PINES, DECOR, 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#9cc0ff',
+make('snowfields', [FIELD_PINES, FIELD_CRYSTALS, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, FOX, DEER, POLAR_BEAR], '#a3c8ff')
+make('frosted_forest', [FOREST_PINES, DECOR, 'minecraft:pile_snow'], [RABBIT, FOX, DEER, WOLF], '#9cc0ff',
      creature_chance=0.1)
-make('candy_cane_grove', [GROVE_TREES, GROVE_PINES, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, REINDEER], '#b2c4ff',
+make('candy_cane_grove', [GROVE_TREES, GROVE_PINES, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, DEER], '#b2c4ff',
      creature_chance=0.1)
-make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT], '#8fb8ff', ambient=())
+make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT, GOAT, POLAR_BEAR], '#8fb8ff', ambient=())
 make('frozen_sea', ['minecraft:iceberg_packed', 'minecraft:iceberg_blue', 'minecraft:blue_ice'], [], '#9cc4ff', ambient=(),
      water='#3938c9')
 
@@ -160,4 +163,13 @@ for tag in ('spawns_snow_foxes', 'spawns_white_rabbits'):
     with open(p, 'w', encoding='utf8') as f:
         json.dump({'replace': False, 'values': ALL}, f, indent=2)
         f.write('\n')
+# Polar bears spawn on snow and ice here (vanilla wants grass, or ice in frozen oceans).
+def add_tag(path, values):
+    p = os.path.join('src/main/resources/data/minecraft/tags', path + '.json')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf8') as f:
+        json.dump({'replace': False, 'values': values}, f, indent=2)
+        f.write('\n')
+add_tag('worldgen/biome/polar_bears_spawn_on_alternate_blocks', ALL)
+add_tag('block/polar_bears_spawnable_on_alternate', ['minecraft:snow', 'minecraft:snow_block', 'minecraft:packed_ice'])
 print('ok')

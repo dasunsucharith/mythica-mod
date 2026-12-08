@@ -16,8 +16,8 @@
               }
             },
             {
-              "type": "mythica:reindeer",
-              "weight": 8,
+              "type": "mythica:deer",
+              "weight": 10,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 2,
