@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mythica:block/north_pole_portal_ns"
+    },
+    "axis=z": {
+      "model": "mythica:block/north_pole_portal_ew"
+    }
+  }
+}

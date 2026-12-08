@@ -62,6 +62,17 @@ public final class ModBlocks {
 			.noLootTable()
 			.pushReaction(PushReaction.IMMOVEABLE), false);
 
+	/** The shimmering doorway to the North Pole (made by ringing a Sleigh Bell inside a snow-block frame). */
+	public static final Block NORTH_POLE_PORTAL = register("north_pole_portal", com.mythica.northpole.NorthPolePortalBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.ICE)
+					.noCollision()
+					.strength(-1.0F)
+					.sound(SoundType.GLASS)
+					.lightLevel(state -> 11)
+					.noLootTable()
+					.pushReaction(PushReaction.IMMOVEABLE), false);
+
 	public static final net.minecraft.world.level.block.entity.BlockEntityType<GravestoneBlockEntity> GRAVESTONE_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Mythica.id("gravestone"),
 			new net.minecraft.world.level.block.entity.BlockEntityType<>(GravestoneBlockEntity::new, java.util.Set.of(GRAVESTONE)));

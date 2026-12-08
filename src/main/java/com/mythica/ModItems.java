@@ -46,6 +46,10 @@ public final class ModItems {
 		return map;
 	}
 
+	public static final Item SLEIGH_BELL = register("sleigh_bell", com.mythica.northpole.SleighBellItem::new,
+			new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+	public static final Item NORTH_POLE_LETTER = register("north_pole_letter", com.mythica.northpole.NorthPoleLetterItem::new,
+			new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
 	public static final Item STAR_FRAGMENT = register("star_fragment", com.mythica.item.StarFragmentItem::new,
 			new Item.Properties().stacksTo(5).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
 	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new,
@@ -77,6 +81,10 @@ public final class ModItems {
 	static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.accept(EMBER_SHARD);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
+			output.accept(SLEIGH_BELL);
+			output.accept(NORTH_POLE_LETTER);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(CANDY_CANE_SWORD);

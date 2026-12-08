@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:snowball",
+    "L": "mythica:north_pole_letter"
+  },
+  "pattern": [
+    "SGS",
+    "GLG",
+    "SGS"
+  ],
+  "result": {
+    "id": "mythica:sleigh_bell"
+  }
+}

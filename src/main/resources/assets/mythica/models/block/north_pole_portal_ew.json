@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ew",
+  "textures": {
+    "particle": "mythica:block/north_pole_portal",
+    "portal": "mythica:block/north_pole_portal"
+  }
+}

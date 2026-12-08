@@ -90,5 +90,8 @@
   "biome.mythica.frosted_forest": "Frosted Forest",
   "biome.mythica.glacier_peaks": "Glacier Peaks",
   "biome.mythica.frozen_sea": "Frozen Sea",
-  "dimension.mythica.north_pole": "The North Pole"
+  "dimension.mythica.north_pole": "The North Pole",
+  "item.mythica.sleigh_bell": "Sleigh Bell",
+  "item.mythica.north_pole_letter": "Letter from the North Pole",
+  "block.mythica.north_pole_portal": "North Pole Portal"
 }
