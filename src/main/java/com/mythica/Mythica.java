@@ -25,6 +25,7 @@ public class Mythica implements ModInitializer {
 		ModEntities.register();
 		com.mythica.northpole.NorthPole.register();
 		com.mythica.northpole.NorthPoleLoot.register();
+		com.mythica.item.ElfGear.register();
 		com.mythica.northpole.worldgen.NorthPoleFeatures.register();
 		ModBlocks.register();
 		ModItems.register();

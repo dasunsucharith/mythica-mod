@@ -106,7 +106,9 @@
       "minecraft:amethyst_geode"
     ],
     [],
-    [],
+    [
+      "mythica:elf_workshop"
+    ],
     [],
     [
       "minecraft:ore_dirt",

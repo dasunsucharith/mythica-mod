@@ -88,7 +88,9 @@
       "minecraft:amethyst_geode"
     ],
     [],
-    [],
+    [
+      "mythica:gingerbread_ruins"
+    ],
     [],
     [
       "minecraft:ore_dirt",

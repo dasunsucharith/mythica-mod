@@ -86,7 +86,9 @@
       "minecraft:amethyst_geode"
     ],
     [],
-    [],
+    [
+      "mythica:ice_spire"
+    ],
     [],
     [
       "minecraft:ore_dirt",

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,16 +30,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class PresentBlock extends Block {
 	public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, 3);
+	/** The welcome gift left near new players: it holds a Letter from the North Pole as well as a treat. */
+	public static final BooleanProperty LETTER = BooleanProperty.create("letter");
 	private static final VoxelShape SHAPE = Block.box(1.5, 0, 1.5, 14.5, 12, 14.5);
 
 	public PresentBlock(BlockBehaviour.Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(COLOR, 0));
+		this.registerDefaultState(this.stateDefinition.any().setValue(COLOR, 0).setValue(LETTER, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(COLOR);
+		builder.add(COLOR, LETTER);
 	}
 
 	@Override
@@ -55,18 +58,25 @@ public class PresentBlock extends Block {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel server) {
 			level.removeBlock(pos, false);
-			open(server, pos);
+			open(server, pos, state, player);
 		}
 		return InteractionResult.SUCCESS;
 	}
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (level instanceof ServerLevel server && !player.isCreative()) open(server, pos);
+		if (level instanceof ServerLevel server && !player.isCreative()) open(server, pos, state, player);
 		return super.playerWillDestroy(level, pos, state, player);
 	}
 
-	/** Pop! Confetti, a jingle and a treat. */
+	/** Pop! Confetti, a jingle and a treat (and the letter, from the welcome gift). */
+	public static void open(ServerLevel level, BlockPos pos, BlockState state, Player player) {
+		open(level, pos);
+		if (!state.getValue(LETTER)) return;
+		drop(level, pos, new ItemStack(com.mythica.ModItems.NORTH_POLE_LETTER));
+		player.addTag(com.mythica.northpole.NorthPoleLoot.GOT_LETTER_TAG);
+	}
+
 	public static void open(ServerLevel level, BlockPos pos) {
 		RandomSource r = level.getRandom();
 		double x = pos.getX() + 0.5, y = pos.getY() + 0.4, z = pos.getZ() + 0.5;
@@ -74,8 +84,12 @@ public class PresentBlock extends Block {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.3, z, 6, 0.3, 0.2, 0.3, 0.0);
 		level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8F, 0.6F);
 		level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.7F, 1.6F);
-		ItemStack treat = treat(r);
-		ItemEntity item = new ItemEntity(level, x, y, z, treat);
+		drop(level, pos, treat(r));
+	}
+
+	private static void drop(ServerLevel level, BlockPos pos, ItemStack stack) {
+		RandomSource r = level.getRandom();
+		ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, stack);
 		item.setDeltaMovement((r.nextDouble() - 0.5) * 0.1, 0.25, (r.nextDouble() - 0.5) * 0.1);
 		item.setDefaultPickUpDelay();
 		level.addFreshEntity(item);

@@ -40,6 +40,9 @@ public final class NorthPoleFeatures {
 		reg("candy_cane_tree", CandyCaneTree.CODEC);
 		reg("crystal_tree", CrystalTree.CODEC);
 		reg("north_pole_decor", Decor.CODEC);
+		reg("elf_workshop", Landmarks.ElfWorkshop.CODEC);
+		reg("gingerbread_ruins", Landmarks.GingerbreadRuins.CODEC);
+		reg("ice_spire", Landmarks.IceSpire.CODEC);
 	}
 
 	private static void reg(String name, MapCodec<? extends Feature> codec) {

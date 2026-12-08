@@ -2,6 +2,20 @@
 
 A Fabric mod for Minecraft **26.3** that adds custom creatures, items and bosses for the Mythica survival world.
 
+## Install
+
+You need Minecraft **26.3** with:
+- [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
+- [Fabric API](https://modrinth.com/mod/fabric-api)
+- [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.7 or newer
+
+Download `mythica-<version>.jar` from the [Releases](https://github.com/dasunsucharith/mythica-mod/releases) page (not the `-sources` jar).
+
+- **Singleplayer:** put the jar, Fabric API and GeckoLib in your `.minecraft/mods` folder and start the Fabric profile.
+- **Multiplayer server:** put the same three jars in the server's `mods` folder. Every player also needs them in their own `mods` folder.
+
+To build it yourself: install JDK 25 and run `./gradlew build`. The jar ends up in `build/libs/`.
+
 ## Content
 
 - **Krampus** (boss): a 4-block-tall winter demon with 400 HP and a boss bar. Spawn him with the Krampus Spawn Egg or `/summon mythica:krampus`.
