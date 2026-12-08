@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mythica:snowfields",
+    "mythica:frosted_forest",
+    "mythica:glacier_peaks",
+    "mythica:frozen_sea"
+  ]
+}

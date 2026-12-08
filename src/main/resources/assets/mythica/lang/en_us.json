@@ -85,5 +85,10 @@
   "item.mythica.elf_tunic": "Elf-Forged Tunic",
   "item.mythica.elf_leggings": "Elf-Forged Leggings",
   "item.mythica.elf_boots": "Elf-Forged Boots",
-  "item.mythica.candy_cane_sword": "Candy Cane Sword"
+  "item.mythica.candy_cane_sword": "Candy Cane Sword",
+  "biome.mythica.snowfields": "Snowfields",
+  "biome.mythica.frosted_forest": "Frosted Forest",
+  "biome.mythica.glacier_peaks": "Glacier Peaks",
+  "biome.mythica.frozen_sea": "Frozen Sea",
+  "dimension.mythica.north_pole": "The North Pole"
 }

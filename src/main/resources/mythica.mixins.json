@@ -13,7 +13,9 @@
 		"ServerLevelMeltMixin",
 		"MinecraftServerWeatherMixin",
 		"BellBlockMixin",
-		"PlayerGravestoneMixin"
+		"PlayerGravestoneMixin",
+		"ServerLevelNorthPoleWeatherMixin",
+		"WeatherCommandNorthPoleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

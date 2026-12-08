@@ -112,6 +112,7 @@ public class SnowFairyEntity extends PathfinderMob implements GeoEntity {
 	public static boolean checkSpawnRules(EntityType<SnowFairyEntity> type, ServerLevelAccessor level,
 			EntitySpawnReason reason, BlockPos pos, RandomSource random) {
 		if (EntitySpawnReason.isSpawner(reason)) return true;
+		if (com.mythica.northpole.NorthPole.is(level.getLevel())) return com.mythica.northpole.NorthPole.fairyCanSpawn(level, pos);
 		return Christmas.isActive() && level.canSeeSky(pos) && level.getLevel().isDarkOutside()
 				&& level.getBlockState(pos.below()).isSolid();
 	}

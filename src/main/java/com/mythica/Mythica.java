@@ -24,6 +24,7 @@ public class Mythica implements ModInitializer {
 	public void onInitialize() {
 		ModSounds.register();
 		ModEntities.register();
+		com.mythica.northpole.NorthPole.register();
 		ModBlocks.register();
 		ModItems.register();
 		ChristmasWeather.register();

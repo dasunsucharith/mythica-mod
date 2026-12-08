@@ -1,0 +1,132 @@
+"""Writes the North Pole dimension's data files (dimension, dimension type, noise settings,
+surface rule, biomes, tags). Run from the repo root: python art/world/make_north_pole.py <minecraft jar>"""
+import json, os, sys, zipfile
+
+JAR = sys.argv[1]
+OUT = 'src/main/resources/data/mythica'
+jar = zipfile.ZipFile(JAR)
+
+def vanilla(path):
+    return json.loads(jar.read('data/minecraft/' + path))
+
+def write(path, data):
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf8') as f:
+        json.dump(data, f, indent=2)
+        f.write('\n')
+
+# ---------------------------------------------------------------- dimension type
+dt = vanilla('dimension_type/overworld.json')
+dt['attributes'].update({
+    'minecraft:visual/sky_color': '#9cc4ff',
+    'minecraft:visual/fog_color': '#e4efff',
+    'minecraft:visual/cloud_color': '#f4ffffff',
+    'minecraft:audio/background_music': {
+        'default': {'max_delay': 18000, 'min_delay': 6000, 'sound': 'minecraft:music.overworld.frozen_peaks'},
+        'creative': {'max_delay': 18000, 'min_delay': 6000, 'sound': 'minecraft:music.overworld.snowy_slopes'},
+    },
+})
+dt['attributes'].pop('minecraft:gameplay/nether_portal_spawns_piglin', None)
+write('dimension_type/north_pole.json', dt)
+
+# ---------------------------------------------------------------- terrain: the Overworld's shapes, our own ground
+ns = vanilla('worldgen/noise_settings/overworld.json')
+ns['material_rule'] = 'mythica:north_pole'
+write('worldgen/noise_settings/north_pole.json', ns)
+
+def block(b): return {'type': 'minecraft:block', 'result_state': b}
+def cond(c, then): return {'type': 'minecraft:condition', 'if_true': c, 'then_run': then}
+def noise(name, lo, hi): return {'type': 'minecraft:noise_threshold', 'noise': name, 'min_threshold': lo, 'max_threshold': hi}
+def biome(*ids): return {'type': 'minecraft:biome', 'biome_is': list(ids)}
+
+floor_ground = {'type': 'minecraft:sequence', 'sequence': [
+    # Ice cliffs on the peaks, rock cliffs elsewhere.
+    cond({'type': 'minecraft:steep'}, {'type': 'minecraft:sequence', 'sequence': [
+        cond(biome('mythica:glacier_peaks'), block('minecraft:packed_ice')),
+        block('minecraft:stone')]}),
+    # Glacier patches of packed and blue ice up high.
+    cond(biome('mythica:glacier_peaks'), {'type': 'minecraft:sequence', 'sequence': [
+        cond(noise('minecraft:packed_ice', 0.0, 0.2), block('minecraft:packed_ice')),
+        cond(noise('minecraft:ice', 0.0, 0.03), block('minecraft:blue_ice'))]}),
+    cond('minecraft:not_underwater', block('minecraft:snow_block')),
+    block('minecraft:gravel')]}
+under_ground = {'type': 'minecraft:sequence', 'sequence': [
+    cond('minecraft:not_underwater', {'type': 'minecraft:sequence', 'sequence': [
+        cond(noise('minecraft:surface', -0.2, 0.2), block('minecraft:packed_ice')),
+        block('minecraft:snow_block')]}),
+    block('minecraft:gravel')]}
+write('worldgen/material_rule/north_pole.json', {'type': 'minecraft:sequence', 'sequence': [
+    'minecraft:bedrock_floor',
+    'minecraft:overworld/copper_ore_vein',
+    'minecraft:overworld/iron_ore_vein',
+    cond({'type': 'minecraft:above_preliminary_surface'}, {'type': 'minecraft:sequence', 'sequence': [
+        cond('minecraft:on_floor', floor_ground),
+        cond('minecraft:under_floor', under_ground)]}),
+    'minecraft:overworld/underground']})
+
+# ---------------------------------------------------------------- biomes
+snowy = vanilla('worldgen/biome/snowy_plains.json')
+ores = snowy['features'][6]
+
+def spawns(creature, ambient=(), water=True):
+    by = {'creature': creature}
+    if ambient: by['ambient'] = list(ambient)
+    if water:
+        by['water_creature'] = [{'type': 'minecraft:squid', 'count': {'type': 'minecraft:uniform', 'min_inclusive': 1, 'max_inclusive': 3}, 'weight': 2}]
+        by['water_ambient'] = [{'type': 'minecraft:salmon', 'count': {'type': 'minecraft:uniform', 'min_inclusive': 1, 'max_inclusive': 4}, 'weight': 10},
+                               {'type': 'minecraft:cod', 'count': {'type': 'minecraft:uniform', 'min_inclusive': 2, 'max_inclusive': 5}, 'weight': 8}]
+    return {'argument': {'spawn_costs': {}, 'spawns_by_category': by}, 'modifier': 'overlay'}
+
+def mob(t, w, lo, hi): return {'type': t, 'weight': w, 'count': {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi}}
+RABBIT, FOX, REINDEER = mob('minecraft:rabbit', 10, 2, 3), mob('minecraft:fox', 6, 1, 2), mob('mythica:reindeer', 8, 2, 4)
+FAIRY = mob('mythica:snow_fairy', 6, 1, 2)
+
+def make(name, vegetation, creature, sky, extra_raw=(), lakes=False, ambient=(FAIRY,), water='#3d57d6', creature_chance=0.08):
+    features = [[], ['minecraft:lake_lava_underground'] if lakes else [], ['minecraft:amethyst_geode'], [], [],
+                list(extra_raw), ores, [], ['minecraft:spring_water'], vegetation, ['minecraft:freeze_top_layer']]
+    write(f'worldgen/biome/{name}.json', {
+        'attributes': {
+            'minecraft:gameplay/creature_world_gen_spawn_probability': creature_chance,
+            'minecraft:gameplay/natural_mob_spawns': spawns(creature, ambient),
+            'minecraft:visual/sky_color': sky,
+        },
+        'carvers': ['minecraft:cave', 'minecraft:cave_extra_underground'],
+        'downfall': 0.6,
+        'effects': {'water_color': water},
+        'features': features,
+        'has_precipitation': True,
+        'temperature': -0.5,
+    })
+
+make('snowfields', ['minecraft:trees_snowy', 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#a3c8ff')
+make('frosted_forest', ['minecraft:trees_grove', 'minecraft:trees_snowy', 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#9cc0ff',
+     creature_chance=0.1)
+make('glacier_peaks', ['minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice'], [RABBIT], '#8fb8ff', ambient=())
+make('frozen_sea', ['minecraft:iceberg_packed', 'minecraft:iceberg_blue', 'minecraft:blue_ice'], [], '#9cc4ff', ambient=(),
+     water='#3938c9')
+
+# ---------------------------------------------------------------- where each biome goes
+ANY, UP = [-1.0, 1.0], [-2.0, 2.0]
+def point(b, temp=ANY, hum=ANY, cont=UP, ero=ANY, weird=ANY):
+    return {'biome': 'mythica:' + b, 'parameters': {'temperature': temp, 'humidity': hum, 'continentalness': cont,
+            'erosion': ero, 'weirdness': weird, 'depth': 0.0, 'offset': 0.0}}
+biomes = [
+    point('frozen_sea', cont=[-1.2, -0.19]),
+    point('glacier_peaks', cont=[0.2, 1.0], ero=[-1.0, 0.05]),
+    point('frosted_forest', cont=[-0.19, 1.0], hum=[0.1, 1.0], ero=[0.05, 1.0]),
+    point('snowfields', cont=[-0.19, 1.0], hum=[-1.0, 0.1], ero=[0.05, 1.0]),
+]
+write('dimension/north_pole.json', {'type': 'mythica:north_pole', 'generator': {
+    'type': 'minecraft:noise', 'settings': 'mythica:north_pole',
+    'biome_source': {'type': 'minecraft:multi_noise', 'biomes': biomes}}})
+
+# White rabbits and snow foxes, like any snowy place.
+ALL = ['mythica:snowfields', 'mythica:frosted_forest', 'mythica:glacier_peaks', 'mythica:frozen_sea']
+for tag in ('spawns_snow_foxes', 'spawns_white_rabbits'):
+    p = os.path.join('src/main/resources/data/minecraft/tags/worldgen/biome', tag + '.json')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf8') as f:
+        json.dump({'replace': False, 'values': ALL}, f, indent=2)
+        f.write('\n')
+print('ok')
