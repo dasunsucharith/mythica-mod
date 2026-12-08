@@ -85,9 +85,9 @@ DEER, POLAR_BEAR = mob('mythica:deer', 10, 2, 4), mob('minecraft:polar_bear', 2,
 WOLF, GOAT = mob('minecraft:wolf', 4, 2, 4), mob('minecraft:goat', 6, 1, 3)
 FAIRY = mob('mythica:snow_fairy', 6, 1, 2)
 
-def make(name, vegetation, creature, sky, extra_raw=(), landmarks=(), lakes=False, ambient=(FAIRY,), water='#3d57d6', creature_chance=0.08):
+def make(name, vegetation, creature, sky, extra_raw=(), landmarks=(), villages=(), lakes=False, ambient=(FAIRY,), water='#3d57d6', creature_chance=0.08):
     features = [[], ['minecraft:lake_lava_underground'] if lakes else [], ['minecraft:amethyst_geode'], [], list(landmarks),
-                list(extra_raw), ores, [], ['minecraft:spring_water'], vegetation, ['minecraft:freeze_top_layer']]
+                list(extra_raw), ores, [], ['minecraft:spring_water'], vegetation, list(villages) + ['minecraft:freeze_top_layer']]
     write(f'worldgen/biome/{name}.json', {
         'attributes': {
             'minecraft:gameplay/creature_world_gen_spawn_probability': creature_chance,
@@ -133,11 +133,14 @@ DECOR_SPARSE = placed('decor_sparse', 'north_pole_decor', rare(3))
 WORKSHOP = placed('elf_workshop', 'elf_workshop', rare(48))
 RUINS = placed('gingerbread_ruins', 'gingerbread_ruins', rare(40))
 SPIRE = placed('ice_spire', 'ice_spire', rare(30))
+# Elf villages go in the last step, after the trees, so their plots are cleared of them.
+VILLAGE = placed('elf_village', 'elf_village', rare(36))
+VILLAGE_FOREST = placed('elf_village_forest', 'elf_village', rare(48))
 
 make('snowfields', [FIELD_PINES, FIELD_CRYSTALS, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, FOX, DEER, POLAR_BEAR], '#a3c8ff',
-     landmarks=[WORKSHOP])
+     landmarks=[WORKSHOP], villages=[VILLAGE])
 make('frosted_forest', [FOREST_PINES, DECOR, 'minecraft:pile_snow'], [RABBIT, FOX, DEER, WOLF], '#9cc0ff',
-     landmarks=[WORKSHOP], creature_chance=0.1)
+     landmarks=[WORKSHOP], villages=[VILLAGE_FOREST], creature_chance=0.1)
 make('candy_cane_grove', [GROVE_TREES, GROVE_PINES, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, DEER], '#b2c4ff',
      landmarks=[RUINS], creature_chance=0.1)
 make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT, GOAT, POLAR_BEAR], '#8fb8ff', ambient=(),

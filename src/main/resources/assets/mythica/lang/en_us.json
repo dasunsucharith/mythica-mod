@@ -111,5 +111,7 @@
   "block.mythica.gingerbread_bricks": "Gingerbread Bricks",
   "block.mythica.icing_block": "Icing Block",
   "entity.mythica.deer": "Deer",
-  "item.mythica.deer_spawn_egg": "Deer Spawn Egg"
+  "item.mythica.deer_spawn_egg": "Deer Spawn Egg",
+  "entity.mythica.elf": "Elf",
+  "item.mythica.elf_spawn_egg": "Elf Spawn Egg"
 }

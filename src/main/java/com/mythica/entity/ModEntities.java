@@ -46,6 +46,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(PIP_KEY));
 
+	private static final ResourceKey<EntityType<?>> ELF_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("elf"));
+
+	/** The North Pole's elves (village folk), Pip's size. */
+	public static final EntityType<ElfEntity> ELF = Registry.register(BuiltInRegistries.ENTITY_TYPE, ELF_KEY,
+			EntityType.Builder.of(ElfEntity::new, MobCategory.CREATURE)
+					.sized(0.5f, 1.25f)
+					.eyeHeight(1.0f)
+					.clientTrackingRange(10)
+					.build(ELF_KEY));
+
 	private static final ResourceKey<EntityType<?>> FROST_GOBLIN_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("frost_goblin"));
 
 	/** Krampus's sneaky item thief, a little shorter than a player. */
@@ -114,6 +124,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PUG, PugEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIP, PipEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(ELF, ElfEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(FROST_GOBLIN, FrostGoblinEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(REINDEER, ReindeerEntity.createAttributes());
 

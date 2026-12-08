@@ -85,6 +85,7 @@ public class PresentBlock extends Block {
 		level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8F, 0.6F);
 		level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.7F, 1.6F);
 		drop(level, pos, treat(r));
+		com.mythica.entity.ElfEntity.cheerAround(level, pos);
 	}
 
 	private static void drop(ServerLevel level, BlockPos pos, ItemStack stack) {

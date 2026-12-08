@@ -43,6 +43,7 @@ public final class NorthPoleFeatures {
 		reg("elf_workshop", Landmarks.ElfWorkshop.CODEC);
 		reg("gingerbread_ruins", Landmarks.GingerbreadRuins.CODEC);
 		reg("ice_spire", Landmarks.IceSpire.CODEC);
+		reg("elf_village", ElfVillage.CODEC);
 	}
 
 	private static void reg(String name, MapCodec<? extends Feature> codec) {

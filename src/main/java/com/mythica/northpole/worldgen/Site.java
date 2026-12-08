@@ -32,6 +32,14 @@ final class Site {
 		this.rotation = Rotation.getRandom(random);
 	}
 
+	/** A site facing a set way (for buildings arranged round a centre). */
+	Site(WorldGenLevel level, BlockPos origin, RandomSource random, Rotation rotation) {
+		this.level = level;
+		this.origin = origin;
+		this.random = random;
+		this.rotation = rotation;
+	}
+
 	BlockPos at(int x, int y, int z) {
 		return switch (this.rotation) {
 			case NONE -> this.origin.offset(x, y, z);
@@ -92,6 +100,27 @@ final class Site {
 				// ragged edges, so the plot doesn't sit on an obvious square slab
 				boolean edgeX = x == x0 || x == x1, edgeZ = z == z0 || z == z1;
 				if ((edgeX && edgeZ) || ((edgeX || edgeZ) && this.chance(0.5F))) {
+					if (!this.get(x, 0, z).isAir()) this.set(x, 0, z, top);
+					continue;
+				}
+				this.set(x, 0, z, top);
+				for (int y = -1; y >= -10; y--) {
+					BlockState s = this.get(x, y, z);
+					if (!s.isAir() && !s.canBeReplaced() && !s.liquid()) break;
+					this.set(x, y, z, under);
+				}
+			}
+		}
+	}
+
+	/** Like {@link #prepare}, for a round plot with a ragged rim. */
+	void prepareDisc(int radius, int clearTo, BlockState top, BlockState under) {
+		for (int x = -radius; x <= radius; x++) {
+			for (int z = -radius; z <= radius; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d > radius + 0.5) continue;
+				for (int y = 1; y <= clearTo; y++) this.set(x, y, z, Blocks.AIR.defaultBlockState());
+				if (d > radius - 1.5 && this.chance(0.5F)) {
 					if (!this.get(x, 0, z).isAir()) this.set(x, 0, z, top);
 					continue;
 				}
