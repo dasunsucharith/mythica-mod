@@ -99,10 +99,40 @@ def make(name, vegetation, creature, sky, extra_raw=(), lakes=False, ambient=(FA
         'temperature': -0.5,
     })
 
-make('snowfields', ['minecraft:trees_snowy', 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#a3c8ff')
-make('frosted_forest', ['minecraft:trees_grove', 'minecraft:trees_snowy', 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#9cc0ff',
+# ---------------------------------------------------------------- our trees and decor (Java features in
+# com.mythica.northpole.worldgen.NorthPoleFeatures), placed like vanilla trees
+def trees(count, extra_chance=0, extra=1):
+    c = count if not extra_chance else {'type': 'minecraft:weighted_list', 'distribution': [
+        {'data': count, 'weight': 100 - extra_chance}, {'data': count + extra, 'weight': extra_chance}]}
+    return [{'type': 'minecraft:count', 'count': c}, {'type': 'minecraft:in_square'},
+            {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0},
+            {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}, {'type': 'minecraft:biome'}]
+
+def rare(chance):
+    return [{'type': 'minecraft:rarity_filter', 'chance': chance}, {'type': 'minecraft:in_square'},
+            {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0},
+            {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}, {'type': 'minecraft:biome'}]
+
+def placed(name, feature, placement):
+    write(f'worldgen/placed_feature/{name}.json', {'feature': 'mythica:' + feature, 'placement': placement})
+    return 'mythica:' + name
+
+FOREST_PINES = placed('forest_pines', 'frosted_pine', trees(5, 30, 2))
+FIELD_PINES = placed('field_pines', 'frosted_pine', rare(3))
+GROVE_TREES = placed('grove_trees', 'candy_cane_tree', trees(4, 40, 2))
+GROVE_PINES = placed('grove_pines', 'frosted_pine', rare(4))
+PEAK_CRYSTALS = placed('peak_crystals', 'crystal_tree', trees(1, 50, 1))
+FIELD_CRYSTALS = placed('field_crystals', 'crystal_tree', rare(9))
+DECOR = placed('decor', 'north_pole_decor', trees(1, 50, 1))
+DECOR_RICH = placed('decor_rich', 'north_pole_decor', trees(2, 50, 2))
+DECOR_SPARSE = placed('decor_sparse', 'north_pole_decor', rare(3))
+
+make('snowfields', [FIELD_PINES, FIELD_CRYSTALS, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#a3c8ff')
+make('frosted_forest', [FOREST_PINES, DECOR, 'minecraft:pile_snow'], [RABBIT, FOX, REINDEER], '#9cc0ff',
      creature_chance=0.1)
-make('glacier_peaks', ['minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice'], [RABBIT], '#8fb8ff', ambient=())
+make('candy_cane_grove', [GROVE_TREES, GROVE_PINES, DECOR_RICH, 'minecraft:pile_snow'], [RABBIT, REINDEER], '#b2c4ff',
+     creature_chance=0.1)
+make('glacier_peaks', [PEAK_CRYSTALS, 'minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:pile_ice', DECOR_SPARSE], [RABBIT], '#8fb8ff', ambient=())
 make('frozen_sea', ['minecraft:iceberg_packed', 'minecraft:iceberg_blue', 'minecraft:blue_ice'], [], '#9cc4ff', ambient=(),
      water='#3938c9')
 
@@ -114,7 +144,8 @@ def point(b, temp=ANY, hum=ANY, cont=UP, ero=ANY, weird=ANY):
 biomes = [
     point('frozen_sea', cont=[-1.2, -0.19]),
     point('glacier_peaks', cont=[0.2, 1.0], ero=[-1.0, 0.05]),
-    point('frosted_forest', cont=[-0.19, 1.0], hum=[0.1, 1.0], ero=[0.05, 1.0]),
+    point('frosted_forest', cont=[-0.19, 1.0], hum=[0.1, 1.0], ero=[0.05, 1.0], weird=[-1.0, 0.4]),
+    point('candy_cane_grove', cont=[-0.19, 1.0], hum=[0.1, 1.0], ero=[0.05, 1.0], weird=[0.4, 1.0]),
     point('snowfields', cont=[-0.19, 1.0], hum=[-1.0, 0.1], ero=[0.05, 1.0]),
 ]
 write('dimension/north_pole.json', {'type': 'mythica:north_pole', 'generator': {
@@ -122,7 +153,7 @@ write('dimension/north_pole.json', {'type': 'mythica:north_pole', 'generator': {
     'biome_source': {'type': 'minecraft:multi_noise', 'biomes': biomes}}})
 
 # White rabbits and snow foxes, like any snowy place.
-ALL = ['mythica:snowfields', 'mythica:frosted_forest', 'mythica:glacier_peaks', 'mythica:frozen_sea']
+ALL = ['mythica:snowfields', 'mythica:frosted_forest', 'mythica:candy_cane_grove', 'mythica:glacier_peaks', 'mythica:frozen_sea']
 for tag in ('spawns_snow_foxes', 'spawns_white_rabbits'):
     p = os.path.join('src/main/resources/data/minecraft/tags/worldgen/biome', tag + '.json')
     os.makedirs(os.path.dirname(p), exist_ok=True)

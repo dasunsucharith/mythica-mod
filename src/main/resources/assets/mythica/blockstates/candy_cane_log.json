@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mythica:block/candy_cane_log"
+    },
+    "axis=z": {
+      "model": "mythica:block/candy_cane_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mythica:block/candy_cane_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

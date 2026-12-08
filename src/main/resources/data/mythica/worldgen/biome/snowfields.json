@@ -135,7 +135,9 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:trees_snowy",
+      "mythica:field_pines",
+      "mythica:field_crystals",
+      "mythica:decor_rich",
       "minecraft:pile_snow"
     ],
     [

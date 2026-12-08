@@ -106,9 +106,11 @@
       "minecraft:spring_water"
     ],
     [
+      "mythica:peak_crystals",
       "minecraft:ice_spike",
       "minecraft:ice_patch",
-      "minecraft:pile_ice"
+      "minecraft:pile_ice",
+      "mythica:decor_sparse"
     ],
     [
       "minecraft:freeze_top_layer"

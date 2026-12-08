@@ -15,6 +15,10 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -73,11 +77,64 @@ public final class ModBlocks {
 					.noLootTable()
 					.pushReaction(PushReaction.IMMOVEABLE), false);
 
+	// ------------------------------------------------------------------ North Pole trees and decor
+
+	public static final Block FROSTED_PINE_LOG = register("frosted_pine_log", RotatedPillarBlock::new,
+			Blocks.logProperties(MapColor.PODZOL, MapColor.COLOR_BROWN, SoundType.WOOD), true);
+	public static final Block FROSTED_PINE_LEAVES = register("frosted_pine_leaves", ModBlocks::leaves,
+			Blocks.leavesProperties(SoundType.GRASS).mapColor(MapColor.COLOR_GREEN), true);
+	/** Pine needles strung with little lights. */
+	public static final Block FROSTED_PINE_LIGHTS = register("frosted_pine_lights", ModBlocks::leaves,
+			Blocks.leavesProperties(SoundType.GRASS).mapColor(MapColor.COLOR_GREEN).lightLevel(state -> 9), true);
+	public static final Block CANDY_CANE_LOG = register("candy_cane_log", RotatedPillarBlock::new,
+			Blocks.logProperties(MapColor.QUARTZ, MapColor.COLOR_RED, SoundType.WOOD), true);
+	public static final Block PEPPERMINT_LEAVES = register("peppermint_leaves", ModBlocks::leaves,
+			Blocks.leavesProperties(SoundType.GRASS).mapColor(MapColor.COLOR_PINK), true);
+	/** The glacier tree's crown: glowing crystal instead of leaves. */
+	public static final Block ICE_CRYSTAL = register("ice_crystal", ModBlocks::leaves,
+			Blocks.leavesProperties(SoundType.AMETHYST).mapColor(MapColor.ICE).lightLevel(state -> 10), true);
+
+	public static final Block RED_ORNAMENT = ornament("red_ornament", MapColor.COLOR_RED);
+	public static final Block GOLD_ORNAMENT = ornament("gold_ornament", MapColor.GOLD);
+	public static final Block BLUE_ORNAMENT = ornament("blue_ornament", MapColor.COLOR_BLUE);
+	public static final Block SILVER_ORNAMENT = ornament("silver_ornament", MapColor.METAL);
+
+	public static final Block CANDY_CANE = register("candy_cane", CandyCaneBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_RED)
+			.strength(0.5F)
+			.sound(SoundType.BONE_BLOCK)
+			.noOcclusion()
+			.pushReaction(PushReaction.POPPED), true);
+
+	public static final Block FROST_FLOWER = register("frost_flower", FrostFlowerBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.ICE)
+			.noCollision()
+			.instabreak()
+			.sound(SoundType.GLASS)
+			.lightLevel(state -> 6)
+			.offsetType(BlockBehaviour.OffsetType.XZ)
+			.pushReaction(PushReaction.POPPED), true);
+
 	public static final net.minecraft.world.level.block.entity.BlockEntityType<GravestoneBlockEntity> GRAVESTONE_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Mythica.id("gravestone"),
 			new net.minecraft.world.level.block.entity.BlockEntityType<>(GravestoneBlockEntity::new, java.util.Set.of(GRAVESTONE)));
 
 	private ModBlocks() {
+	}
+
+	private static Block leaves(BlockBehaviour.Properties properties) {
+		return new LeavesBlock(AmbientLeavesBlockSoundPlayer.noAmbientSound(), properties);
+	}
+
+	private static Block ornament(String name, MapColor color) {
+		return register(name, OrnamentBlock::new, BlockBehaviour.Properties.of()
+				.mapColor(color)
+				.noCollision()
+				.strength(0.3F)
+				.sound(SoundType.GLASS)
+				.lightLevel(state -> 10)
+				.noOcclusion()
+				.pushReaction(PushReaction.POPPED), true);
 	}
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
@@ -97,6 +154,12 @@ public final class ModBlocks {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(ADVENT_CALENDAR);
 			output.accept(PRESENT);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
+			for (Block b : new Block[] {FROSTED_PINE_LOG, FROSTED_PINE_LEAVES, FROSTED_PINE_LIGHTS, CANDY_CANE_LOG, PEPPERMINT_LEAVES,
+					ICE_CRYSTAL, FROST_FLOWER, CANDY_CANE, RED_ORNAMENT, GOLD_ORNAMENT, BLUE_ORNAMENT, SILVER_ORNAMENT}) {
+				output.accept(b);
+			}
 		});
 	}
 }

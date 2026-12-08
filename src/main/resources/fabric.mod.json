@@ -26,6 +26,10 @@
 		"geckolib": ">=5.5.7"
 	},
 	"mixins": [
-		"mythica.mixins.json"
+		"mythica.mixins.json",
+		{
+			"config": "mythica.client.mixins.json",
+			"environment": "client"
+		}
 	]
 }

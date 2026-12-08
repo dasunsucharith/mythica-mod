@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mythica:block/candy_cane_log_top",
+    "side": "mythica:block/candy_cane_log"
+  }
+}
