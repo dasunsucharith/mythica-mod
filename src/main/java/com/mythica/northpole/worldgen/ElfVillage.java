@@ -47,7 +47,7 @@ public record ElfVillage() implements Feature {
 	/** The four houses: offset from the centre and the turn that makes their door face it. */
 	private static final int[][] HOUSES = {{0, -11}, {11, 0}, {0, 11}, {-11, 0}};
 	private static final Rotation[] FACING = {Rotation.NONE, Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90};
-	private static final Block[][] ROOFS = {
+	static final Block[][] ROOFS = {
 			{Blocks.RED_NETHER_BRICK_STAIRS, Blocks.RED_NETHER_BRICKS, Blocks.RED_NETHER_BRICK_SLAB},
 			{Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_SLAB},
 			{Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_SLAB},
@@ -109,7 +109,7 @@ public record ElfVillage() implements Feature {
 
 	// ------------------------------------------------------------------ the square
 
-	private static void square(Site s, RandomSource random) {
+	static void square(Site s, RandomSource random) {
 		BlockState brick = Blocks.STONE_BRICKS.defaultBlockState(), snowBrick = Blocks.SNOW_BLOCK.defaultBlockState();
 		for (int x = -7; x <= 7; x++) {
 			for (int z = -7; z <= 7; z++) {
@@ -168,7 +168,7 @@ public record ElfVillage() implements Feature {
 
 	// ------------------------------------------------------------------ a cottage (door at +z)
 
-	private static void cottage(Site s, Block[] roof, int job, RandomSource random) {
+	static void cottage(Site s, Block[] roof, int job, RandomSource random) {
 		BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState(), post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
 		BlockState air = Blocks.AIR.defaultBlockState();
 		s.fill(-3, 0, -3, 3, 0, 3, Blocks.STONE_BRICKS.defaultBlockState());

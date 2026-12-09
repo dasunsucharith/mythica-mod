@@ -116,5 +116,10 @@
   "item.mythica.elf_spawn_egg": "Elf Spawn Egg",
   "entity.mythica.yeti": "Yeti",
   "entity.mythica.yeti_boulder": "Ice Boulder",
-  "item.mythica.yeti_spawn_egg": "Yeti Spawn Egg"
+  "item.mythica.yeti_spawn_egg": "Yeti Spawn Egg",
+  "entity.mythica.nutcracker": "Nutcracker Guard",
+  "entity.mythica.goblin_chief": "Goblin Chief",
+  "entity.mythica.snow_bomb": "Snow Bomb",
+  "item.mythica.nutcracker_spawn_egg": "Nutcracker Guard Spawn Egg",
+  "item.mythica.goblin_chief_spawn_egg": "Goblin Chief Spawn Egg"
 }

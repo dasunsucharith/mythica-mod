@@ -137,6 +137,36 @@ public final class ModEntities {
 					.updateInterval(10)
 					.build(YETI_BOULDER_KEY));
 
+	private static final ResourceKey<EntityType<?>> NUTCRACKER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("nutcracker"));
+
+	/** Nutcracker Guard: a wind-up toy soldier ally, about 2.3 blocks tall. */
+	public static final EntityType<NutcrackerEntity> NUTCRACKER = Registry.register(BuiltInRegistries.ENTITY_TYPE, NUTCRACKER_KEY,
+			EntityType.Builder.of(NutcrackerEntity::new, MobCategory.MISC)
+					.sized(0.8f, 2.6f)
+					.eyeHeight(2.2f)
+					.clientTrackingRange(10)
+					.build(NUTCRACKER_KEY));
+
+	private static final ResourceKey<EntityType<?>> GOBLIN_CHIEF_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("goblin_chief"));
+
+	/** The Goblin Chief, Chapter 3's mini-boss. */
+	public static final EntityType<GoblinChiefEntity> GOBLIN_CHIEF = Registry.register(BuiltInRegistries.ENTITY_TYPE, GOBLIN_CHIEF_KEY,
+			EntityType.Builder.of(GoblinChiefEntity::new, MobCategory.MONSTER)
+					.sized(1.6f, 2.6f)
+					.eyeHeight(2.2f)
+					.clientTrackingRange(12)
+					.build(GOBLIN_CHIEF_KEY));
+
+	private static final ResourceKey<EntityType<?>> SNOW_BOMB_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("snow_bomb"));
+
+	/** A fizzing snow bomb the Goblin Chief lobs. */
+	public static final EntityType<SnowBombEntity> SNOW_BOMB = Registry.register(BuiltInRegistries.ENTITY_TYPE, SNOW_BOMB_KEY,
+			EntityType.Builder.<SnowBombEntity>of(SnowBombEntity::new, MobCategory.MISC)
+					.sized(0.5f, 0.5f)
+					.clientTrackingRange(8)
+					.updateInterval(10)
+					.build(SNOW_BOMB_KEY));
+
 	private ModEntities() {
 	}
 
@@ -163,6 +193,8 @@ public final class ModEntities {
 
 		// Yeti families live up on the Glacier Peaks.
 		FabricDefaultAttributeRegistry.register(YETI, YetiEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(NUTCRACKER, NutcrackerEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(GOBLIN_CHIEF, GoblinChiefEntity.createAttributes());
 		SpawnPlacements.register(YETI, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				YetiEntity::checkSpawnRules);
 

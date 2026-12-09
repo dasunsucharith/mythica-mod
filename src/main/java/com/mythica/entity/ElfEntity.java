@@ -174,6 +174,11 @@ public class ElfEntity extends PathfinderMob implements GeoEntity, Merchant, Npc
 		this.offers = null;
 	}
 
+	/** Gives a story elf its own name. */
+	public void setElfName(String name) {
+		this.name = name;
+	}
+
 	/** Where this elf lives and where the village gathers in the evening. */
 	public void setHomes(BlockPos home, @Nullable BlockPos square) {
 		this.home = home.immutable();

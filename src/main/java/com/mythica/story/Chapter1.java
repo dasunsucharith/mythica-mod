@@ -899,7 +899,8 @@ public final class Chapter1 {
 		MinecraftServer server = level.getServer();
 		if (!com.mythica.northpole.NorthPole.is(level)) return false;
 		StoryBeat beat = StoryDirector.beat(server);
-		return (beat == StoryBeat.RETURN_FRAGMENT && fragments == 0) || (beat == StoryBeat.PEAK_RETURN && fragments == 1);
+		return (beat == StoryBeat.RETURN_FRAGMENT && fragments == 0) || (beat == StoryBeat.PEAK_RETURN && fragments == 1)
+				|| (beat == StoryBeat.HOLLOW_RETURN && fragments == 2);
 	}
 
 	/** A Star Fragment went into a calendar: that day's door opens with a gift (once per door). */
@@ -910,10 +911,11 @@ public final class Chapter1 {
 		StoryData.get(server).setFlag("door_" + fragments, 1);
 		if (!opened) giveDoorGift(level, pos, player, fragments);
 		StoryBeat beat = StoryDirector.beat(server);
-		if (beat == StoryBeat.RETURN_FRAGMENT || beat == StoryBeat.PEAK_RETURN) {
+		if (beat == StoryBeat.RETURN_FRAGMENT || beat == StoryBeat.PEAK_RETURN || beat == StoryBeat.HOLLOW_RETURN) {
 			PipEntity pip = pip(player, false);
 			if (pip != null) pip.cheer();
-			StoryDirector.setBeat(server, beat == StoryBeat.RETURN_FRAGMENT ? StoryBeat.CHAPTER_1_DONE : StoryBeat.CHAPTER_2_DONE, false);
+			StoryDirector.setBeat(server, beat == StoryBeat.RETURN_FRAGMENT ? StoryBeat.CHAPTER_1_DONE
+					: beat == StoryBeat.PEAK_RETURN ? StoryBeat.CHAPTER_2_DONE : StoryBeat.CHAPTER_3_DONE, false);
 		}
 	}
 

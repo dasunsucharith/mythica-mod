@@ -23,6 +23,10 @@ public enum Speaker {
 	IMP("imp", "Shadow Imp", 0xFFC08CF0, "imp", SoundEvents.NOTE_BLOCK_PLING, 1.8f, 1.0f),
 	YETI("yeti", "Yeti", 0xFFA8D8FF, "yeti", SoundEvents.NOTE_BLOCK_BASS, 0.8f, 0.7f),
 	ELF("elf", "Elf Runner", 0xFFFF9EC8, null, SoundEvents.NOTE_BLOCK_BELL, 1.9f, 1.3f),
+	MAYOR("mayor", "Mayor Clementine", 0xFFFFB347, null, SoundEvents.NOTE_BLOCK_BELL, 1.5f, 1.0f),
+	HOLLY("holly", "Holly", 0xFFFF8A8A, null, SoundEvents.NOTE_BLOCK_BELL, 1.6f, 1.0f),
+	TINKER("tinker", "Grandpa Tinker", 0xFFC9A26B, null, SoundEvents.NOTE_BLOCK_GUITAR, 1.2f, 0.85f),
+	CHIEF("chief", "Goblin Chief", 0xFFFFD24A, "chief", SoundEvents.NOTE_BLOCK_DIDGERIDOO, 1.4f, 1.0f),
 	FAIRY("fairy", "Snow Fairy", 0xFFBFEFFF, "fairy", SoundEvents.NOTE_BLOCK_CHIME, 1.9f, 1.0f),
 	PLAYER("player", "", 0xFFFFFFFF, null, null, 1f, 1.0f),
 	NARRATOR("narrator", "", 0xFFB0B0B0, null, null, 1f, 1.0f);

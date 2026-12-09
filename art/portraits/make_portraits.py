@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SRC = 'D:/Blender/portraits'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/mythica/textures/gui/portrait')
 RENDERS = {'pip': 'pip', 'chico': 'pug', 'juniper': 'reindeer', 'goblin': 'frost_goblin',
-           'imp': 'shadow_imp', 'fairy': 'snow_fairy', 'yeti': 'yeti'}
+           'imp': 'shadow_imp', 'fairy': 'snow_fairy', 'yeti': 'yeti', 'chief': 'goblin_chief'}
 
 for speaker, render in RENDERS.items():
     im = Image.open(os.path.join(SRC, render + '.png')).convert('RGBA')

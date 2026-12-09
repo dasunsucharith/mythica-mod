@@ -560,7 +560,11 @@ public final class Chapter2 {
 					"pip", "Tinsel?! What are you doing all the way out here?",
 					"elf", "It's Tinsel Hollow! Goblins, hundreds of them, and the lights went out, and... they're attacking the village!",
 					"pip", "...That's MY village.",
-					"chico", "*growl* WOOF!");
+					"chico", "*growl* WOOF!",
+					"pip", "Big-folk... tap the Advent Calendar and let's GO. My family's there!");
+		}
+		if (beatTicks % 6000 == 3000 && data.flag("ch2_outro") == 2) {
+			StoryDirector.say(hero, "ch3_ready", false, "pip", "Tinsel Hollow needs us! Tap the Advent Calendar when you're ready to go.");
 		}
 		if (beatTicks == 520 && data.flag("ch2_outro") == 1) {
 			data.setFlag("ch2_outro", 2);

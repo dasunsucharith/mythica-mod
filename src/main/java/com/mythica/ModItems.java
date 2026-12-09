@@ -74,6 +74,10 @@ public final class ModItems {
 
 	public static final Item YETI_SPAWN_EGG = register("yeti_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.YETI));
+	public static final Item NUTCRACKER_SPAWN_EGG = register("nutcracker_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.NUTCRACKER));
+	public static final Item GOBLIN_CHIEF_SPAWN_EGG = register("goblin_chief_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.GOBLIN_CHIEF));
 
 	public static final Item SHADOW_IMP_SPAWN_EGG = register("shadow_imp_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_IMP));
@@ -112,6 +116,8 @@ public final class ModItems {
 			output.accept(DEER_SPAWN_EGG);
 			output.accept(ELF_SPAWN_EGG);
 			output.accept(YETI_SPAWN_EGG);
+			output.accept(NUTCRACKER_SPAWN_EGG);
+			output.accept(GOBLIN_CHIEF_SPAWN_EGG);
 			output.accept(SHADOW_IMP_SPAWN_EGG);
 		});
 	}
