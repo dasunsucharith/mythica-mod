@@ -26,6 +26,7 @@ public enum Speaker {
 	MAYOR("mayor", "Mayor Clementine", 0xFFFFB347, null, SoundEvents.NOTE_BLOCK_BELL, 1.5f, 1.0f),
 	HOLLY("holly", "Holly", 0xFFFF8A8A, null, SoundEvents.NOTE_BLOCK_BELL, 1.6f, 1.0f),
 	TINKER("tinker", "Grandpa Tinker", 0xFFC9A26B, null, SoundEvents.NOTE_BLOCK_GUITAR, 1.2f, 0.85f),
+	MECHANIC("mechanic", "Cog the Mechanic", 0xFF9FD3FF, null, SoundEvents.NOTE_BLOCK_BELL, 1.7f, 1.1f),
 	CHIEF("chief", "Goblin Chief", 0xFFFFD24A, "chief", SoundEvents.NOTE_BLOCK_DIDGERIDOO, 1.4f, 1.0f),
 	FAIRY("fairy", "Snow Fairy", 0xFFBFEFFF, "fairy", SoundEvents.NOTE_BLOCK_CHIME, 1.9f, 1.0f),
 	PLAYER("player", "", 0xFFFFFFFF, null, null, 1f, 1.0f),

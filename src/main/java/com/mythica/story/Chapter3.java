@@ -671,6 +671,9 @@ public final class Chapter3 {
 					"pip", "You're right, Chico. No moping. Across the frozen sea... we need wings.",
 					"pip", "And I know EXACTLY where to find some. Grandpa always said the old sleigh just needs a bit of magic...");
 		}
+		if (beatTicks % 6000 == 3000 && data.flag("ch3_outro") == 2) {
+			StoryDirector.say(hero, "ch4_ready", false, "pip", "Grandpa's waiting. Tap the Advent Calendar when you're ready to fix up the sleigh!");
+		}
 		if (beatTicks == 560 && data.flag("ch3_outro") == 1) {
 			data.setFlag("ch3_outro", 2);
 			StoryDirector.titleCard(server, "TO BE CONTINUED", "Chapter 4: Flight of the Sleigh");

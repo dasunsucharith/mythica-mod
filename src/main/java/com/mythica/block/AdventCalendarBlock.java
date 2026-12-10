@@ -63,7 +63,8 @@ public class AdventCalendarBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (level instanceof ServerLevel server && player instanceof ServerPlayer sp && (com.mythica.story.Chapter2.onCalendarTapped(server, sp) || com.mythica.story.Chapter3.onCalendarTapped(server, sp))) {
+		if (level instanceof ServerLevel server && player instanceof ServerPlayer sp && (com.mythica.story.Chapter2.onCalendarTapped(server, sp) || com.mythica.story.Chapter3.onCalendarTapped(server, sp)
+				|| com.mythica.story.Chapter4.onCalendarTapped(server, sp))) {
 			return InteractionResult.SUCCESS;
 		}
 		return super.useWithoutItem(state, level, pos, player, hit);

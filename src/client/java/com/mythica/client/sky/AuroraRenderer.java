@@ -67,13 +67,30 @@ public final class AuroraRenderer {
 
 	private AuroraRenderer() {}
 
+	private static com.mythica.story.StoryBeat lastBeat;
+	private static float flare;
+
+	/**
+	 * Chapter 4: Krampus stole the aurora's fragment, so it burns low until the sleigh catches it
+	 * back, then flares bright for a few seconds.
+	 */
+	private static float storyStrength() {
+		com.mythica.story.StoryBeat beat = com.mythica.client.story.StoryClient.beat();
+		boolean dim = beat.ordinal() >= com.mythica.story.StoryBeat.SLEIGH_HERD.ordinal()
+				&& beat.ordinal() < com.mythica.story.StoryBeat.SLEIGH_CRASH.ordinal();
+		if (lastBeat == com.mythica.story.StoryBeat.SLEIGH_AURORA && beat == com.mythica.story.StoryBeat.SLEIGH_CRASH) flare = 1.0F;
+		lastBeat = beat;
+		flare = Math.max(0.0F, flare - 0.0025F);
+		return dim ? 0.22F : 1.0F + flare * 1.2F;
+	}
+
 	public static void render(RenderTarget target, SkyRenderState state) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.level.dimension() != NorthPole.LEVEL || state.skybox != Skybox.OVERWORLD) return;
 
 		// Fade with the stars (night), a little dimmer through heavy snow.
 		float night = Mth.clamp(state.starBrightness * 2.2F, 0.0F, 1.0F);
-		float target01 = night * (0.6F + 0.4F * state.rainBrightness);
+		float target01 = night * (0.6F + 0.4F * state.rainBrightness) * storyStrength();
 		brightness += (target01 - brightness) * 0.05F;
 		if (brightness < 0.01F) return;
 

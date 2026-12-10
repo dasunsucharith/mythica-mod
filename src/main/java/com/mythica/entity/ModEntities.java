@@ -85,6 +85,7 @@ public final class ModEntities {
 					.eyeHeight(1.75f)
 					.passengerAttachments(1.2f)
 					.clientTrackingRange(10)
+					.updateInterval(1)          // smooth when the story flies the sleigh team
 					.build(REINDEER_KEY));
 
 	private static final ResourceKey<EntityType<?>> SHADOW_IMP_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("shadow_imp"));
@@ -167,6 +168,27 @@ public final class ModEntities {
 					.updateInterval(10)
 					.build(SNOW_BOMB_KEY));
 
+	private static final ResourceKey<EntityType<?>> AURORA_WISP_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("aurora_wisp"));
+
+	/** Aurora Wisp: a little glowing spirit of the northern lights. */
+	public static final EntityType<AuroraWispEntity> AURORA_WISP = Registry.register(BuiltInRegistries.ENTITY_TYPE, AURORA_WISP_KEY,
+			EntityType.Builder.of(AuroraWispEntity::new, MobCategory.AMBIENT)
+					.sized(0.5f, 0.6f)
+					.eyeHeight(0.35f)
+					.clientTrackingRange(10)
+					.build(AURORA_WISP_KEY));
+
+	private static final ResourceKey<EntityType<?>> SHADOW_CROW_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("shadow_crow"));
+
+	/** Shadow Crow: one of Krampus's crows. */
+	public static final EntityType<ShadowCrowEntity> SHADOW_CROW = Registry.register(BuiltInRegistries.ENTITY_TYPE, SHADOW_CROW_KEY,
+			EntityType.Builder.of(ShadowCrowEntity::new, MobCategory.MONSTER)
+					.sized(0.7f, 0.6f)
+					.eyeHeight(0.45f)
+					.clientTrackingRange(10)
+					.updateInterval(1)
+					.build(SHADOW_CROW_KEY));
+
 	private ModEntities() {
 	}
 
@@ -195,6 +217,11 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(YETI, YetiEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(NUTCRACKER, NutcrackerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(GOBLIN_CHIEF, GoblinChiefEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(SHADOW_CROW, ShadowCrowEntity.createAttributes());
+		// Aurora Wisps drift about the North Pole at night (its biomes list them).
+		FabricDefaultAttributeRegistry.register(AURORA_WISP, AuroraWispEntity.createAttributes());
+		SpawnPlacements.register(AURORA_WISP, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				AuroraWispEntity::checkSpawnRules);
 		SpawnPlacements.register(YETI, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				YetiEntity::checkSpawnRules);
 

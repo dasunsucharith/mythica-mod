@@ -39,14 +39,23 @@ public enum StoryBeat {
 	HOLLOW_SIEGE(Chapter.CHAPTER_3, "The siege", "Defend Tinsel Hollow!", null, null),
 	HOLLOW_CHIEF(Chapter.CHAPTER_3, "The Goblin Chief", "Defeat the Goblin Chief", null, null),
 	HOLLOW_RETURN(Chapter.CHAPTER_3, "Bring it home", "Put the Star Fragment in the Advent Calendar", null, null),
-	CHAPTER_3_DONE(Chapter.CHAPTER_3, "Chapter 3 complete", "", "CHAPTER 3 COMPLETE", "Two fragments remain...");
+	CHAPTER_3_DONE(Chapter.CHAPTER_3, "Chapter 3 complete", "", "CHAPTER 3 COMPLETE", "Two fragments remain..."),
+
+	// ---- Chapter 4: Flight of the Sleigh
+	SLEIGH_HERD(Chapter.CHAPTER_4, "Round up the reindeer", "Find Santa's five lost reindeer (follow Chico's nose)", "CHAPTER 4", "Flight of the Sleigh"),
+	SLEIGH_BOARD(Chapter.CHAPTER_4, "All aboard", "Climb into the sleigh", null, null),
+	SLEIGH_FLIGHT(Chapter.CHAPTER_4, "The flight", "Fly! Look where you want to steer, throw snowballs at the crows", null, null),
+	SLEIGH_AURORA(Chapter.CHAPTER_4, "Into the aurora", "Steer into the Star Fragment the wisps are guarding", null, null),
+	SLEIGH_CRASH(Chapter.CHAPTER_4, "Krampus's fortress", "Hold on!", null, null),
+	CHAPTER_4_DONE(Chapter.CHAPTER_4, "Chapter 4 complete", "", "CHAPTER 4 COMPLETE", "One fragment remains...");
 
 	public enum Chapter {
 		NONE(""),
 		PROLOGUE("Prologue"),
 		CHAPTER_1("Chapter 1"),
 		CHAPTER_2("Chapter 2"),
-		CHAPTER_3("Chapter 3");
+		CHAPTER_3("Chapter 3"),
+		CHAPTER_4("Chapter 4");
 
 		public final String label;
 

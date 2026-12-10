@@ -235,5 +235,26 @@ M.anim('crashed', C, 'hold', {
     'sack': M.hold('rotation', C, (12, 0, 8)),
 })
 
+I = 3.0
+M.anim('idle', I, 'loop', {       # repaired and parked (Chapter 4); the Star is still in pieces
+    'root': M.wave('position', I, 'y', 0.3),
+    'lantern': M.wave('rotation', I, 'x', 6, phase=0.6),
+    'reins': M.wave('rotation', I, 'x', 4),
+    'star': M.hold('scale', I, (0, 0, 0)),
+})
+M.anim('ride', S, 'loop', {       # the Chapter 4 flight: like 'fly', without the Star
+    'root': [M.wave('position', S, 'y', 0.8), M.merge(M.wave('rotation', S, 'z', 3), M.wave('rotation', S, 'x', 2, phase=1.2))],
+    'lantern': M.wave('rotation', S, 'x', 14, phase=0.6),
+    'reins': M.wave('rotation', S, 'x', 10, freq=2),
+    'star': M.hold('scale', S, (0, 0, 0)),
+})
+K = 0.4
+M.anim('shake', K, 'loop', {      # hit! rocks side to side
+    'root': [M.wave('rotation', K, 'z', 12, freq=2), M.wave('position', K, 'y', 1.0, freq=2, phase=0.5)],
+    'lantern': M.wave('rotation', K, 'x', 35, freq=2),
+    'reins': M.wave('rotation', K, 'x', 20, freq=2),
+    'star': M.hold('scale', K, (0, 0, 0)),
+})
+
 M.write(HERE, img)
 glow.save(os.path.join(HERE, 'sleigh_glowmask.png'))

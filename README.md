@@ -22,10 +22,13 @@ To build it yourself: install JDK 25 and run `./gradlew build`. The jar ends up 
   - *Prologue and Chapter 1: The Stolen Star*: find the North Pole, meet Pip, track the goblins to the ice cave and bring the first Star Fragment back to the Advent Calendar.
   - *Chapter 2: The Yeti's Peak*: tap the Advent Calendar with an empty hand to begin. Climb the Frozen Peak past goblin lookouts (crouch when the wind howls), free the Frost-Cursed Yeti by smashing her collar's crystals while she's stuck, rescue her cub, and bring the second fragment home.
   - *Chapter 3: Siege of Tinsel Hollow*: tap the calendar again and follow Pip home. Get the village ready before nightfall (relight the lamp posts, patch the wall, wind up Grandpa Tinker's Nutcracker Guards), ring the alarm bell, then hold off goblins, Shadow Imps and Goblin Chief Snaggletooth himself. Every job you finish makes the siege easier.
+  - *Chapter 4: Flight of the Sleigh*: tap the calendar once more. Santa's five reindeer scattered in the crash, so follow Chico's nose to find them (one stuck on a frozen pond, one hiding in a deer herd, one cornered by a polar bear, two in an old elf barn). Pip and the mechanics fix the sleigh, then you fly it by night: look where you want to steer, throw snowballs at Krampus's Shadow Crows, and catch the Star Fragment the Aurora Wisps are guarding. The ride ends at the gates of Krampus's Ice Fortress.
   - Chapters 3, 4 and the finale are on the way.
 - **Yeti**: a gentle giant of the glacier peaks, in female, male and cub variants. Wild yetis wave at you and fight back only if hurt; cubs follow their mum. Spawn one with the Yeti Spawn Egg.
 - **Nutcracker Guard**: Grandpa Tinker's wind-up soldiers, in red-coated and blue-coated variants. Use one with an empty hand to wind its key and it will fight monsters near its post until it runs down.
 - **Goblin Chief**: Snaggletooth, the crowned boss of the frost goblins. He lobs snow bombs, smashes the ground with his candy-cane club and calls in his goblins. Beat him and he sits down to sulk.
+- **Aurora Wisp**: little glowing spirits of the aurora (green, teal, violet or rose) that drift over the North Pole on clear nights. They fly over to say hello and fade away at dawn, or if you hit them.
+- **Shadow Crow**: Krampus's spies. Big black crows with ember-red eyes that circle overhead and dive at you. One snowball knocks them out of the sky.
 - **Elves and Elf Villages**: elf villages appear in the North Pole's snowfields and frosted forests, and their elves trade.
 - **Krampus** (boss): a 4-block-tall winter demon with 400 HP and a boss bar. Spawn him with the Krampus Spawn Egg or `/summon mythica:krampus`.
   - *Spawn rise*: he can't move for 2 seconds while he rises, then blacks everyone out.
