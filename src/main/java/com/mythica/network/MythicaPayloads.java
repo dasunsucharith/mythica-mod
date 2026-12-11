@@ -159,6 +159,17 @@ public final class MythicaPayloads {
 		}
 	}
 
+	/** Roll the credits (the story's over). */
+	public record Credits() implements CustomPacketPayload {
+		public static final Type<Credits> TYPE = new Type<>(Mythica.id("credits"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Credits> CODEC = StreamCodec.unit(new Credits());
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/** The player finished (or skipped) a dialogue, so the story can carry on. */
 	public record DialogueDone(String id) implements CustomPacketPayload {
 		public static final Type<DialogueDone> TYPE = new Type<>(Mythica.id("dialogue_done"));
@@ -179,6 +190,7 @@ public final class MythicaPayloads {
 		PayloadTypeRegistry.clientboundPlay().register(StorySync.TYPE, StorySync.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TitleCard.TYPE, TitleCard.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Dialogue.TYPE, Dialogue.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Credits.TYPE, Credits.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DialogueDone.TYPE, DialogueDone.CODEC);
 	}
 }

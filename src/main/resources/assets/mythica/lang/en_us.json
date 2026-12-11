@@ -125,5 +125,7 @@
   "entity.mythica.aurora_wisp": "Aurora Wisp",
   "entity.mythica.shadow_crow": "Shadow Crow",
   "item.mythica.aurora_wisp_spawn_egg": "Aurora Wisp Spawn Egg",
-  "item.mythica.shadow_crow_spawn_egg": "Shadow Crow Spawn Egg"
+  "item.mythica.shadow_crow_spawn_egg": "Shadow Crow Spawn Egg",
+  "entity.mythica.krampling": "Krampling",
+  "item.mythica.krampling_spawn_egg": "Krampling Spawn Egg"
 }

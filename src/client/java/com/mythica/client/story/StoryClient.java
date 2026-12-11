@@ -66,6 +66,8 @@ public final class StoryClient {
 			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 0.7f));
 			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f, 0.6f));
 		});
+		ClientPlayNetworking.registerGlobalReceiver(com.mythica.network.MythicaPayloads.Credits.TYPE,
+				(payload, context) -> context.client().gui.setScreen(new CreditsScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(Dialogue.TYPE, (payload, context) -> {
 			if (dialogue != null) finishDialogue();
 			dialogue = new ActiveDialogue(payload.id(), payload.blocking(), payload.lines());

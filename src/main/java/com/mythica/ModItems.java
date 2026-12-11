@@ -82,6 +82,8 @@ public final class ModItems {
 			new Item.Properties().spawnEgg(ModEntities.AURORA_WISP));
 	public static final Item SHADOW_CROW_SPAWN_EGG = register("shadow_crow_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_CROW));
+	public static final Item KRAMPLING_SPAWN_EGG = register("krampling_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.KRAMPLING));
 
 	public static final Item SHADOW_IMP_SPAWN_EGG = register("shadow_imp_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_IMP));
@@ -124,6 +126,7 @@ public final class ModItems {
 			output.accept(GOBLIN_CHIEF_SPAWN_EGG);
 			output.accept(AURORA_WISP_SPAWN_EGG);
 			output.accept(SHADOW_CROW_SPAWN_EGG);
+			output.accept(KRAMPLING_SPAWN_EGG);
 			output.accept(SHADOW_IMP_SPAWN_EGG);
 		});
 	}

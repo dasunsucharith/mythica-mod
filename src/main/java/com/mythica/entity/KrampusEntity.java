@@ -91,6 +91,21 @@ public class KrampusEntity extends Monster implements GeoEntity {
 	private boolean inCombat;
 	/** A story cameo: no boss bar, no AI (the story moves him), can't be hurt, never saved. */
 	private boolean cameo;
+	/** The Finale's fight: the story filters his damage and he can't die (see {@link StoryFight}). */
+	private boolean story;
+	private boolean beaten;
+	private int stunTicks;
+
+	/** Set by the story while the Finale runs. */
+	public interface StoryFight {
+		/** How much of a hit he really takes (0 = shrugged off). */
+		float damage(KrampusEntity krampus, DamageSource source, float amount);
+
+		/** He's down to his last scrap of health. */
+		void beaten(KrampusEntity krampus);
+	}
+
+	public static @org.jspecify.annotations.Nullable StoryFight STORY_FIGHT;
 
 	public KrampusEntity(EntityType<? extends KrampusEntity> type, Level level) {
 		super(type, level);
@@ -134,6 +149,65 @@ public class KrampusEntity extends Monster implements GeoEntity {
 		this.hasRisen = true;
 	}
 
+	/** Makes this Krampus the Finale's: the story decides how much each hit hurts, and he never dies. */
+	public void setStory() {
+		this.story = true;
+	}
+
+	public boolean isStory() {
+		return this.story;
+	}
+
+	/** Reels, dazed, for a while (no moving, no attacking). */
+	public void stun(int ticks) {
+		this.stunTicks = Math.max(this.stunTicks, ticks);
+		this.action = Action.NONE;
+		this.getNavigation().stop();
+	}
+
+	public boolean isStunned() {
+		return this.stunTicks > 0;
+	}
+
+	/** The bell roar, on the story's cue. */
+	public void roar() {
+		if (this.level() instanceof ServerLevel level) {
+			startAction(Action.ROAR, BELL_ROAR);
+			sound(level, SoundEvents.BELL_BLOCK, 2.0f, 0.5f);
+		}
+	}
+
+	public void playAnim(String name) {
+		triggerAnim(ACTIONS, name);
+	}
+
+	public void blackoutNow() {
+		if (this.level() instanceof ServerLevel level) blackout(level);
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (this.story && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			if (this.beaten) return false;
+			if (STORY_FIGHT != null) amount = STORY_FIGHT.damage(this, source, amount);
+			if (amount <= 0) {
+				sound(level, SoundEvents.ANVIL_LAND, 0.5f, 1.6f);
+				return false;
+			}
+			// a hit that would finish him (before his armor softens it) beats him
+			boolean finishing = amount >= this.getHealth() - 1;
+			amount = Math.min(amount, Math.max(0, this.getHealth() - 1));
+			boolean hit = super.hurtServer(level, source, amount);
+			if (hit && (finishing || this.getHealth() <= 2.0f) && !this.beaten) {
+				this.beaten = true;
+				this.setHealth(1.0f);
+				if (STORY_FIGHT != null) STORY_FIGHT.beaten(this);
+			}
+			return hit;
+		}
+		return super.hurtServer(level, source, amount);
+	}
+
 	public boolean isCameo() {
 		return this.cameo;
 	}
@@ -148,6 +222,16 @@ public class KrampusEntity extends Monster implements GeoEntity {
 		super.customServerAiStep(level);
 		if (this.cameo) return;
 		this.bossBar.setProgress(this.getHealth() / this.getMaxHealth());
+		if (this.stunTicks > 0) {
+			this.stunTicks--;
+			this.getNavigation().stop();
+			this.setDeltaMovement(this.getDeltaMovement().multiply(0, 1, 0));
+			if (this.tickCount % 5 == 0) {
+				level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 3.6, getZ(), 4, 0.5, 0.1, 0.5, 0.05);
+			}
+			return;
+		}
+		if (this.beaten || this.isNoAi()) return;
 
 		if (!this.hasRisen) {
 			this.hasRisen = true;
@@ -279,6 +363,7 @@ public class KrampusEntity extends Monster implements GeoEntity {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		if (this.stunTicks > 0 || this.beaten) return false;
 		triggerAnim(ACTIONS, "attack");
 		boolean hit = super.doHurtTarget(level, target);
 		if (hit && this.clawCooldown == 0) {
@@ -311,6 +396,8 @@ public class KrampusEntity extends Monster implements GeoEntity {
 	}
 
 	private void launch(ServerPlayer player, double upward) {
+		// on the bell-tower roof a full toss would throw you clean off it
+		if (this.story) upward *= 0.5;
 		player.setDeltaMovement(player.getDeltaMovement().add(0, upward, 0));
 		player.needsSync = true;
 	}

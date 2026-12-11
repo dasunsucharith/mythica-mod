@@ -1003,7 +1003,7 @@ public final class Chapter1 {
 	}
 
 	/** Takes any Star Fragments off the hero (the chapter's fragment is about to be won again). */
-	private static void takeFragments(ServerPlayer hero) {
+	static void takeFragments(ServerPlayer hero) {
 		var inv = hero.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			if (inv.getItem(i).is(ModItems.STAR_FRAGMENT)) inv.setItem(i, ItemStack.EMPTY);

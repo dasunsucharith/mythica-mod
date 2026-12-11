@@ -79,7 +79,7 @@ public final class Chapter4 {
 	static final String HERD_TAG = "mythica_herd";
 	static final String TEAM_TAG = "mythica_sleigh_team_";
 	static final String FLIGHT_TAG = "mythica_flight";
-	private static final String[] NAMES = {"Flurry", "Bramble", "Nova", "Pepper", "Sleet"};
+	static final String[] NAMES = {"Flurry", "Bramble", "Nova", "Pepper", "Sleet"};
 	/** Which hiding place each reindeer is in: 0 pond, 1 deer herd, 2 polar bear, 3 barn. */
 	private static final int[] SPOT_OF = {0, 1, 2, 3, 3};
 	private static final int LOST = 0, FOLLOWING = 1, HOME = 2;
@@ -223,7 +223,7 @@ public final class Chapter4 {
 	 * Puts the team in harness in front of the sleigh: the lead reindeer out front, then two
 	 * pairs. On the ground (parked) or in the air with it (flying).
 	 */
-	private static void harness(SleighEntity s, boolean flying) {
+	static void harness(SleighEntity s, boolean flying) {
 		ServerLevel level = (ServerLevel) s.level();
 		float yaw = s.getYRot();
 		Vec3 f = forward(yaw), side = new Vec3(-f.z, 0, f.x);
@@ -244,13 +244,13 @@ public final class Chapter4 {
 		}
 	}
 
-	private static @Nullable ReindeerEntity reindeer(ServerLevel level, int i) {
+	static @Nullable ReindeerEntity reindeer(ServerLevel level, int i) {
 		List<? extends ReindeerEntity> list = level.getEntities(EntityTypeTest.forClass(ReindeerEntity.class),
 				r -> r.isAlive() && r.entityTags().contains(TEAM_TAG + i));
 		return list.isEmpty() ? null : list.getFirst();
 	}
 
-	private static ReindeerEntity spawnReindeer(ServerLevel level, int i, Vec3 at, float yaw) {
+	static ReindeerEntity spawnReindeer(ServerLevel level, int i, Vec3 at, float yaw) {
 		ReindeerEntity old = reindeer(level, i);
 		if (old != null) old.discard();
 		ReindeerEntity r = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
@@ -768,7 +768,7 @@ public final class Chapter4 {
 				"pip", "Whoa-ho-HO! Look where you want to go, big-folk, and she'll follow!");
 	}
 
-	private static void board(ServerPlayer hero, SleighEntity s) {
+	static void board(ServerPlayer hero, SleighEntity s) {
 		ServerLevel level = (ServerLevel) s.level();
 		if (hero.getVehicle() != s) {
 			hero.stopRiding();
@@ -1173,14 +1173,19 @@ public final class Chapter4 {
 			data.setFlag("ch4_outro", 2);
 			StoryDirector.titleCard(server, "TO BE CONTINUED", "Finale: Krampus's Ice Fortress");
 		}
+		if (beatTicks % 6000 == 3000 && data.flag("ch4_outro") == 2) {
+			StoryDirector.say(hero, "fin_ready", false, "pip",
+					"Whenever you're ready, big-folk: tap the Advent Calendar, or just walk up to the fortress gate.");
+		}
 		deliverPendingFragment(server, hero);
+		if (data.flag("ch4_outro") == 2 && beatTicks > 200) Finale.checkStartAtGate(server, hero);
 	}
 
 	/** The fourth fragment arrives at the calendar the next time it's loaded. */
 	static void deliverPendingFragment(MinecraftServer server, ServerPlayer hero) {
 		StoryData data = StoryData.get(server);
 		int pending = data.flag("calendar_pending");
-		if (pending <= 0 || beatTicks % 20 != 0) return;
+		if (pending <= 0 || server.getTickCount() % 20 != 0) return;
 		BlockPos cal = data.location("calendar");
 		ServerLevel level = StoryDirector.world(server);
 		if (cal == null || !level.isLoaded(cal) || !level.getBlockState(cal).is(ModBlocks.ADVENT_CALENDAR)) return;

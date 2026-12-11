@@ -228,7 +228,7 @@ public final class Chapter3 {
 
 	// ================================================================== the village
 
-	private static @Nullable TinselHollow hollow(MinecraftServer server) {
+	static @Nullable TinselHollow hollow(MinecraftServer server) {
 		BlockPos c = StoryData.get(server).location("hollow");
 		if (c == null) return null;
 		TinselHollow h = hollow;
@@ -240,7 +240,7 @@ public final class Chapter3 {
 	}
 
 	/** The village, built: a new one ~300 blocks ahead if there's none (or it's far away). */
-	private static TinselHollow ensureHollow(MinecraftServer server, ServerPlayer hero, boolean rebuild) {
+	static TinselHollow ensureHollow(MinecraftServer server, ServerPlayer hero, boolean rebuild) {
 		ServerLevel level = StoryDirector.world(server);
 		StoryData data = StoryData.get(server);
 		TinselHollow h = hollow(server);

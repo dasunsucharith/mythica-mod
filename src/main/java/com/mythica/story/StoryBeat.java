@@ -47,7 +47,20 @@ public enum StoryBeat {
 	SLEIGH_FLIGHT(Chapter.CHAPTER_4, "The flight", "Fly! Look where you want to steer, throw snowballs at the crows", null, null),
 	SLEIGH_AURORA(Chapter.CHAPTER_4, "Into the aurora", "Steer into the Star Fragment the wisps are guarding", null, null),
 	SLEIGH_CRASH(Chapter.CHAPTER_4, "Krampus's fortress", "Hold on!", null, null),
-	CHAPTER_4_DONE(Chapter.CHAPTER_4, "Chapter 4 complete", "", "CHAPTER 4 COMPLETE", "One fragment remains...");
+	CHAPTER_4_DONE(Chapter.CHAPTER_4, "Chapter 4 complete", "", "CHAPTER 4 COMPLETE", "One fragment remains..."),
+
+	// ---- Finale: Krampus's Ice Fortress
+	FORTRESS_ENTER(Chapter.FINALE, "Into the fortress", "Follow Chico: there must be a way under the wall", "FINALE", "Krampus's Ice Fortress"),
+	FORTRESS_BARRACKS(Chapter.FINALE, "The barracks", "Clear the goblin barracks and find the key to the keep", null, null),
+	FORTRESS_CAGES(Chapter.FINALE, "The Hall of Cages", "Free the six elves (pull the levers in front of the cages)", null, null),
+	FORTRESS_CLIMB(Chapter.FINALE, "The climb", "Climb the keep to the bell tower", null, null),
+	KRAMPUS_BELL(Chapter.FINALE, "Krampus: the Bells", "Smash the three great bells (hit them) to weaken Krampus", null, null),
+	KRAMPUS_SACK(Chapter.FINALE, "Krampus: the Sack", "Beat his goblins and imps (light the lamp posts!)", null, null),
+	KRAMPUS_CROWN(Chapter.FINALE, "Krampus: the Crown", "Defeat Krampus!", null, null),
+	KRAMPUS_DEFEATED(Chapter.FINALE, "Krampus defeated", "Take the last Star Fragment", null, null),
+	STAR_FLIGHT(Chapter.FINALE, "Flight home", "Fly home to Tinsel Hollow", null, null),
+	STAR_LIGHTING(Chapter.FINALE, "Lighting the Star", "Light the Star on the great tree", null, null),
+	STORY_COMPLETE(Chapter.FINALE, "The end", "", "MERRY CHRISTMAS!", "The Star shines again");
 
 	public enum Chapter {
 		NONE(""),
@@ -55,7 +68,8 @@ public enum StoryBeat {
 		CHAPTER_1("Chapter 1"),
 		CHAPTER_2("Chapter 2"),
 		CHAPTER_3("Chapter 3"),
-		CHAPTER_4("Chapter 4");
+		CHAPTER_4("Chapter 4"),
+		FINALE("Finale");
 
 		public final String label;
 

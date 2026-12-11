@@ -81,6 +81,7 @@ public final class AuroraRenderer {
 		if (lastBeat == com.mythica.story.StoryBeat.SLEIGH_AURORA && beat == com.mythica.story.StoryBeat.SLEIGH_CRASH) flare = 1.0F;
 		lastBeat = beat;
 		flare = Math.max(0.0F, flare - 0.0025F);
+		if (lastBeat == com.mythica.story.StoryBeat.STAR_FLIGHT || lastBeat == com.mythica.story.StoryBeat.STAR_LIGHTING) flare = Math.max(flare, 0.8F);
 		return dim ? 0.22F : 1.0F + flare * 1.2F;
 	}
 

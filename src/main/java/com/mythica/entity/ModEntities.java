@@ -189,6 +189,16 @@ public final class ModEntities {
 					.updateInterval(1)
 					.build(SHADOW_CROW_KEY));
 
+	private static final ResourceKey<EntityType<?>> KRAMPLING_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("krampling"));
+
+	/** The Krampling: what's left of Krampus after the Finale. */
+	public static final EntityType<KramplingEntity> KRAMPLING = Registry.register(BuiltInRegistries.ENTITY_TYPE, KRAMPLING_KEY,
+			EntityType.Builder.of(KramplingEntity::new, MobCategory.CREATURE)
+					.sized(0.55f, 0.95f)
+					.eyeHeight(0.75f)
+					.clientTrackingRange(10)
+					.build(KRAMPLING_KEY));
+
 	private ModEntities() {
 	}
 
@@ -218,6 +228,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(NUTCRACKER, NutcrackerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(GOBLIN_CHIEF, GoblinChiefEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHADOW_CROW, ShadowCrowEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(KRAMPLING, KramplingEntity.createAttributes());
 		// Aurora Wisps drift about the North Pole at night (its biomes list them).
 		FabricDefaultAttributeRegistry.register(AURORA_WISP, AuroraWispEntity.createAttributes());
 		SpawnPlacements.register(AURORA_WISP, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

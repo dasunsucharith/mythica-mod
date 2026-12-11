@@ -634,7 +634,11 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 	}
 
 	public boolean livesIn(Level level) {
-		return level.dimension() == this.home();
+		if (level.dimension() == this.home()) return true;
+		// once the Star is whole, Chico's at home in both worlds: he goes where the hero goes
+		return level.dimension() == com.mythica.northpole.NorthPole.LEVEL
+				&& this.entityTags().contains(com.mythica.story.StoryWorld.CHICO_TAG)
+				&& this.level() instanceof ServerLevel sl && com.mythica.story.StoryDirector.isComplete(sl.getServer());
 	}
 
 	/** Whether this is the story's Chico, kept at the North Pole for now. */

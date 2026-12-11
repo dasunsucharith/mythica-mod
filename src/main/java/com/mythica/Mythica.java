@@ -37,6 +37,9 @@ public class Mythica implements ModInitializer {
 		com.mythica.story.Chapter2.register();
 		com.mythica.story.Chapter3.register();
 		com.mythica.story.Chapter4.register();
+		com.mythica.story.Finale.register();
+		com.mythica.story.FinaleBoss.register();
+		com.mythica.story.FinaleEnding.register();
 		com.mythica.story.StoryWorld.init();
 		LOGGER.info("Mythica loaded");
 	}
