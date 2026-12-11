@@ -127,5 +127,11 @@
   "item.mythica.aurora_wisp_spawn_egg": "Aurora Wisp Spawn Egg",
   "item.mythica.shadow_crow_spawn_egg": "Shadow Crow Spawn Egg",
   "entity.mythica.krampling": "Krampling",
-  "item.mythica.krampling_spawn_egg": "Krampling Spawn Egg"
+  "item.mythica.krampling_spawn_egg": "Krampling Spawn Egg",
+  "entity.mythica.santa": "Santa Claus",
+  "item.mythica.starlight_helmet": "Starlight Helm",
+  "item.mythica.starlight_chestplate": "Starlight Breastplate",
+  "item.mythica.starlight_leggings": "Starlight Greaves",
+  "item.mythica.starlight_boots": "Starlight Sabatons",
+  "item.mythica.santa_spawn_egg": "Santa Spawn Egg"
 }

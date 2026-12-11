@@ -46,6 +46,9 @@ public class KramplingEntity extends PathfinderMob implements GeoEntity {
 	private static final RawAnimation SULK_ANIM = RawAnimation.begin().thenLoop("sulk");
 	private static final RawAnimation BLINK = RawAnimation.begin().thenLoop("blink");
 
+	/** The story's hook for a feeding (returns true if it handled the reply itself). */
+	public static java.util.function.BiPredicate<KramplingEntity, Player> ON_FED = (k, p) -> false;
+
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int moodTicks;
 	private int crowded;
@@ -148,7 +151,9 @@ public class KramplingEntity extends PathfinderMob implements GeoEntity {
 				stack.consume(1, player);
 				this.playSound(SoundEvents.GOAT_EAT, 1.0F, 1.5F);
 				((ServerLevel) this.level()).sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.3, this.getZ(), 1, 0.1, 0.1, 0.1, 0);
-				player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("The Krampling snatches it. \"...Hmph. Thanks.\""));
+				if (!ON_FED.test(this, player)) {
+					player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("The Krampling snatches it. \"...Hmph. Thanks.\""));
+				}
 				this.entityData.set(DATA_MOOD, CALM);
 				this.crowded = -200;
 			}

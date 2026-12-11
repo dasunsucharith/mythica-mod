@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mythica:starlight"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mythica:starlight"
+      }
+    ]
+  }
+}

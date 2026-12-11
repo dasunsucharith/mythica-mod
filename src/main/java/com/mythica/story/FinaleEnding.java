@@ -13,9 +13,11 @@ import com.mythica.entity.ModEntities;
 import com.mythica.entity.PipEntity;
 import com.mythica.entity.PugEntity;
 import com.mythica.entity.ReindeerEntity;
+import com.mythica.entity.SantaEntity;
 import com.mythica.entity.SleighEntity;
 import com.mythica.network.MythicaPayloads;
 import com.mythica.northpole.worldgen.IceFortress;
+import com.mythica.northpole.worldgen.HollowOutskirts;
 import com.mythica.northpole.worldgen.TinselHollow;
 
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -97,6 +99,22 @@ public final class FinaleEnding {
 				tickLighting(server, hero);
 			}
 		});
+		StoryDirector.handle(StoryBeat.CELEBRATION, new StoryDirector.BeatHandler() {
+			@Override
+			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
+				enterCelebration(server, hero, jumped);
+			}
+
+			@Override
+			public void tick(MinecraftServer server, ServerPlayer hero) {
+				tickCelebration(server, hero);
+			}
+
+			@Override
+			public void dialogueDone(MinecraftServer server, ServerPlayer player, String id) {
+				celebrationDialogueDone(server, player, id);
+			}
+		});
 		StoryDirector.handle(StoryBeat.STORY_COMPLETE, new StoryDirector.BeatHandler() {
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -126,7 +144,17 @@ public final class FinaleEnding {
 
 	private static TinselHollow hollow(MinecraftServer server, ServerPlayer hero) {
 		TinselHollow h = Chapter3.hollow(server);
-		return h != null ? h : Chapter3.ensureHollow(server, hero, true);
+		if (h == null) return Chapter3.ensureHollow(server, hero, true);
+		Chapter3.upgradeHollow(server, h);
+		return h;
+	}
+
+	/** The Star's lit: the curse lifts off the whole Hollow. */
+	private static void liftCurse(MinecraftServer server, TinselHollow h) {
+		StoryData data = StoryData.get(server);
+		if (data.flag("hollow_restored") == 1) return;
+		data.setFlag("hollow_restored", 1);
+		com.mythica.northpole.worldgen.HollowOutskirts.restore(StoryDirector.world(server), h);
 	}
 
 	private static void enterFlight(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -140,21 +168,20 @@ public final class FinaleEnding {
 			Finale.jumpSetup(server, hero, f, f.crashSpot());
 			Chapter1.takeFragments(hero);
 		}
+		// everyone else squeezes into the back (they're home in the square when we land)
 		Finale.removeFinaleMobs(server);
 		FinaleBoss.cleanUp(server);
+		for (KramplingEntity kl : level.getEntities(EntityTypeTest.forClass(KramplingEntity.class), e -> e.entityTags().contains(FinaleBoss.KRAMPLING_TAG))) {
+			level.sendParticles(ParticleTypes.POOF, kl.getX(), kl.getY() + 0.5, kl.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
+			kl.discard();
+		}
 		// night, so the aurora (and later the fireworks) show
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 14500");
 
-		// the patched-up sleigh, on the ice before the gate, the team in harness
-		Vec3 start = f.crashSpot();
-		start = new Vec3(start.x, Prologue.surface(level, Mth.floor(start.x), Mth.floor(start.z)).getY(), start.z);
-		SleighEntity s = Chapter4.sleigh(server);
-		if (s == null) {
-			s = ModEntities.SLEIGH.create(level, EntitySpawnReason.EVENT);
-			if (s == null) return;
-			s.addTag(Prologue.TAG);
-			level.addFreshEntity(s);
-		}
+		// the patched-up sleigh, parked on the ice where she crashed, the team in harness
+		SleighEntity s = SantaRescue.parkedSleigh(server, f);
+		if (s == null) return;
+		Vec3 start = s.position();
 		Vec3 dest = h.square().add(0, 0, -9);
 		dest = new Vec3(dest.x, Prologue.surface(level, Mth.floor(dest.x), Mth.floor(dest.z)).getY(), dest.z);
 		Vec3 dir = dest.subtract(start).multiply(1, 0, 1).normalize();
@@ -165,16 +192,29 @@ public final class FinaleEnding {
 		s.setMode(SleighEntity.MODE_RIDING);
 		flightFrom = start;
 		flightTo = dest;
-		hero.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+		if (jumped) hero.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
 		Prologue.companionPip(hero);
 		Prologue.chico(hero, true);
 		Chapter4.board(hero, s);
+		boardSanta(level, s);
 		Chapter4.harness(s, true);
-		hero.sendSystemMessage(Component.literal("✦ Bolt has patched up the sleigh. Wick, Tinker and the Nutcracker squeeze in the back... and so does a very grumpy Krampling.")
+		level.playSound(null, s.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 1.0F, 0.6F);
+		hero.sendSystemMessage(Component.literal("✦ Bolt, Wick, Tinker and the Nutcracker squeeze in the back... and so does a very grumpy Krampling.")
 				.withStyle(ChatFormatting.GOLD));
 		StoryDirector.say(hero, "fin_flight", false,
-				"pip", "Flurry! Bramble! Nova! Pepper! Sleet! Take us HOME!",
-				"pip", "Sit back, big-folk. They know the way. Just... look at that sky!");
+				"santa", "Up we go! Ho ho HO!",
+				"pip", "Sit back, big-folk. Santa's driving! Just... look at that sky!");
+	}
+
+	/** Santa takes the reins (fetched aboard wherever he is). */
+	private static void boardSanta(ServerLevel level, SleighEntity s) {
+		SantaEntity santa = SantaRescue.santa(level.getServer());
+		if (santa == null) santa = SantaRescue.spawnSanta(level, s.position(), s.getYRot(), SantaEntity.FREE);
+		if (santa.getVehicle() == s) return;
+		santa.stopRiding();
+		santa.setState(SantaEntity.FREE);
+		santa.snapTo(s.getX(), s.getY() + 0.5, s.getZ(), s.getYRot(), 0f);
+		santa.startRiding(s, true, true);
 	}
 
 	private static Vec3 flightPath(double u) {
@@ -207,6 +247,7 @@ public final class FinaleEnding {
 			return;
 		}
 		if (hero.isAlive() && hero.getVehicle() != s) Chapter4.board(hero, s);
+		if (beatTicks % 20 == 0) boardSanta(level, s);
 		s.setMode(SleighEntity.MODE_RIDING);
 		double length = flightFrom.distanceTo(flightTo) + 80;
 		double speed = Math.max(0.9, length / 900);
@@ -218,8 +259,9 @@ public final class FinaleEnding {
 		}
 		if (beatTicks == 200) {
 			StoryDirector.say(hero, "fin_flight2", false,
-					"tinker", "Fifty years I've flown with these reindeer, and I've never seen the lights so bright.",
-					"pip", "It's the Star, Grandpa. It knows it's going home.");
+					"santa", "Hundreds of years I've flown these skies, and I've never seen the lights so bright.",
+					"pip", "It's the Star, Santa. It knows it's going home.",
+					"santa", "Ho ho! I think you're right, my boy.");
 		}
 		if (beatTicks == 520) {
 			StoryDirector.say(hero, "fin_flight3", false,
@@ -239,7 +281,7 @@ public final class FinaleEnding {
 		landT++;
 		if (landT == 10) {
 			hero.stopRiding();
-			for (var p : s.getPassengers()) p.stopRiding();
+			for (var p : List.copyOf(s.getPassengers())) p.stopRiding();
 			TinselHollow h = hollow(server, hero);
 			Vec3 sq = h.square();
 			hero.teleportTo(level, sq.x, sq.y, sq.z - 2, Set.of(), 0f, -20f, true);
@@ -276,6 +318,11 @@ public final class FinaleEnding {
 			level.addFreshEntity(kl);
 			kl.sulk(400);
 		}
+		SantaEntity santa = SantaRescue.santa(server);
+		if (santa == null || santa.level() != level) santa = SantaRescue.spawnSanta(level, sq, 180f, SantaEntity.FREE);
+		santa.stopRiding();
+		santa.setState(SantaEntity.FREE);
+		santa.snapTo(sq.x + 2, sq.y, sq.z - 1, 180f, 0f);
 		Prologue.companionPip(hero);
 		Prologue.chico(hero, true);
 	}
@@ -298,8 +345,9 @@ public final class FinaleEnding {
 		dimStar(level, h);
 		for (ElfEntity e : elvesAround(level, h)) e.getNavigation().moveTo(h.square().x, h.square().y, h.square().z, 1.0);
 		StoryDirector.say(hero, "fin_lighting", false,
-				"mayor", "You're back! And you've... is that... ALL of it?",
-				"pip", "All five pieces, Mayor! Big-folk, hold it up to the tree!");
+				"mayor", "You're back! And... SANTA?! Oh my stars and stockings, it's really you!",
+				"santa", "Hello, Clementine. Sorry I'm late: I've been rather... tied up. Ho ho!",
+				"pip", "And we've got all five pieces, Mayor! Big-folk, hold the Star up to the tree!");
 	}
 
 	static List<? extends ElfEntity> elvesAround(ServerLevel level, TinselHollow h) {
@@ -387,6 +435,7 @@ public final class FinaleEnding {
 			StoryDirector.say(hero, "fin_star_rise", false, "pip", "Look! The other pieces are coming from the calendar!");
 		}
 		if (beatTicks == 140) {
+			liftCurse(server, h);
 			buildStar(level, h);
 			level.sendParticles(ParticleTypes.END_ROD, star.x, star.y, star.z, 200, 2.5, 2.5, 0.5, 0.3);
 			level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, star.x, star.y, star.z, 120, 2, 2, 2, 0.5);
@@ -398,6 +447,8 @@ public final class FinaleEnding {
 			for (ElfEntity e : elvesAround(level, h)) e.cheer();
 			PipEntity pip = Finale.pip(hero);
 			if (pip != null) pip.cheer();
+			SantaEntity santa = SantaRescue.santa(server);
+			if (santa != null) santa.cheer();
 			PugEntity chico = Prologue.chico(hero, false);
 			if (chico != null) chico.bark();
 		}
@@ -413,7 +464,8 @@ public final class FinaleEnding {
 		}
 		if (beatTicks == 240) {
 			StoryDirector.say(hero, "fin_thanks", false,
-					"mayor", "Tinsel Hollow will never forget this. Christmas is saved, and it's thanks to YOU.",
+					"santa", "Look at that. Christmas is saved, my friend, and it's all thanks to YOU.",
+					"mayor", "Tinsel Hollow will never forget this.",
 					"tinker", "And to a very brave young elf.",
 					"pip", "Grandpa! ...and to Chico! He found the tunnel!",
 					"chico", "WOOF!");
@@ -430,6 +482,211 @@ public final class FinaleEnding {
 		level.addFreshEntity(new FireworkRocketEntity(level, at.x, at.y, at.z, rocket));
 	}
 
+	// ================================================================== CELEBRATION
+
+	private static int giftStage, giftT;
+
+	/** Santa's spot in front of his workshop, facing the village. */
+	private static Vec3 santaSpot(TinselHollow h) {
+		return HollowOutskirts.workshopYard(h);
+	}
+
+	/** The portal home: beside the workshop yard, opening to the south. */
+	private static BlockPos portalBottomLeft(TinselHollow h) {
+		return h.center.offset(5, 1, -37);
+	}
+
+	private static void enterCelebration(MinecraftServer server, ServerPlayer hero, boolean jumped) {
+		beatTicks = 0;
+		giftStage = 0;
+		giftT = 0;
+		ServerLevel level = StoryDirector.world(server);
+		TinselHollow h = hollow(server, hero);
+		if (jumped) {
+			liftCurse(server, h);
+			buildStar(level, h);
+			Vec3 sq = h.square();
+			hero.teleportTo(level, sq.x, sq.y, sq.z - 2, Set.of(), 0f, -20f, true);
+			bringHome(server, hero, h);
+			StoryData.get(server).setFlag("calendar_pending", 5);
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 14500");
+		}
+		StoryDirector.say(hero, "cel_party", false,
+				"mayor", "Everyone! Everyone! Light the lamps, fetch the cocoa... tonight, Tinsel Hollow CELEBRATES!",
+				"santa", "Ho ho HO! Enjoy yourself, my friend. You've earned it.",
+				"santa", "And when you've had your fill of Holly's cookies, come and find me at my workshop, just north of the village. I've something for you.");
+	}
+
+	private static void tickCelebration(MinecraftServer server, ServerPlayer hero) {
+		ServerLevel level = StoryDirector.world(server);
+		if (hero.level() != level) return;
+		beatTicks++;
+		TinselHollow h = hollow(server, hero);
+		var r = level.getRandom();
+		// fireworks over the square, elves cheering
+		if (beatTicks % (beatTicks < 1200 ? 25 : 70) == 0) {
+			double a = r.nextDouble() * Math.PI * 2, d = 6 + r.nextDouble() * 20;
+			firework(level, Vec3.atBottomCenterOf(h.center).add(Math.cos(a) * d, 2, Math.sin(a) * d), r.nextInt(3));
+		}
+		if (beatTicks % 50 == 0) {
+			for (ElfEntity e : elvesAround(level, h)) if (r.nextInt(4) == 0) e.cheer();
+		}
+		Vec3 spot = santaSpot(h);
+		if (beatTicks % 20 == 0) santaAtWorkshop(server, h, giftStage == 0 && beatTicks < 240);
+		if (giftStage == 0) {
+			// a column of starlight marks where he's waiting
+			if (beatTicks > 200 && beatTicks % 6 == 0) {
+				level.sendParticles(ParticleTypes.END_ROD, spot.x, spot.y + 3 + r.nextDouble() * 12, spot.z, 2, 0.15, 0.6, 0.15, 0.01);
+			}
+			if (beatTicks % 300 == 250) {
+				hero.sendOverlayMessage(Component.literal("Meet Santa at his workshop (north of the village)").withStyle(ChatFormatting.GOLD));
+			}
+			if (beatTicks > 60 && hero.position().distanceTo(spot) < 6) {
+				giftStage = 1;
+				giftT = 0;
+				SantaEntity santa = SantaRescue.santa(server);
+				if (santa != null) {
+					santa.getLookControl().setLookAt(hero);
+					santa.wave();
+				}
+				StoryDirector.say(hero, "cel_arrive", false,
+						"santa", "There you are! Now then. You saved Christmas, my friend, and that deserves a proper thank-you.",
+						"santa", "A hero ought to look like one. Hold still...");
+			}
+			return;
+		}
+		giftT++;
+		// if a dialogue never reports back, carry on anyway
+		if (giftT > 1400) celebrationDialogueDone(server, hero, giftStage == 1 ? "cel_arrive" : giftStage == 2 ? "cel_armour" : giftStage == 3 ? "cel_chico" : "cel_portal");
+		SantaEntity santa = SantaRescue.santa(server);
+		if (santa != null && santa.getState() == SantaEntity.CASTING && giftT % 3 == 0) {
+			level.sendParticles(ParticleTypes.END_ROD, hero.getX(), hero.getY() + 1, hero.getZ(), 3, 0.5, 0.8, 0.5, 0.05);
+		}
+	}
+
+	private static void giveArmour(MinecraftServer server, ServerPlayer hero) {
+		ServerLevel level = StoryDirector.world(server);
+		for (ItemStack piece : com.mythica.item.StarlightGear.gift(level.registryAccess())) {
+			if (!hero.getInventory().add(piece)) level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, hero.getX(), hero.getY() + 0.5, hero.getZ(), piece));
+		}
+		SantaEntity santa = SantaRescue.santa(server);
+		if (santa != null) santa.cheer();
+		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, hero.getX(), hero.getY() + 1, hero.getZ(), 120, 0.6, 1.0, 0.6, 0.4);
+		level.sendParticles(ParticleTypes.END_ROD, hero.getX(), hero.getY() + 1, hero.getZ(), 60, 0.6, 1.0, 0.6, 0.15);
+		level.playSound(null, hero.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 1.5F, 1.2F);
+		StoryDirector.titleCard(server, "STARLIGHT ARMOUR", "A gift from Santa");
+	}
+
+	/** Santa waits in front of his workshop (whisked there in a puff of stars after the party starts). */
+	private static void santaAtWorkshop(MinecraftServer server, TinselHollow h, boolean stayForNow) {
+		ServerLevel level = StoryDirector.world(server);
+		Vec3 spot = santaSpot(h);
+		SantaEntity santa = SantaRescue.santa(server);
+		if (santa == null) {
+			if (!StoryWorld.loadedAt(level, spot)) return;
+			santa = SantaRescue.spawnSanta(level, spot, 0f, SantaEntity.FREE);
+		}
+		if (stayForNow) return;
+		santa.setHomeTo(BlockPos.containing(spot), 6);
+		if (santa.position().distanceTo(spot) > 10) {
+			level.sendParticles(ParticleTypes.END_ROD, santa.getX(), santa.getY() + 1, santa.getZ(), 30, 0.4, 0.8, 0.4, 0.1);
+			level.playSound(null, santa.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.5F, 1.0F);
+			santa.stopRiding();
+			santa.snapTo(spot.x, spot.y, spot.z, 0f, 0f);
+			level.sendParticles(ParticleTypes.END_ROD, spot.x, spot.y + 1, spot.z, 30, 0.4, 0.8, 0.4, 0.1);
+		}
+	}
+
+	private static void celebrationDialogueDone(MinecraftServer server, ServerPlayer hero, String id) {
+		ServerLevel level = StoryDirector.world(server);
+		TinselHollow h = hollow(server, hero);
+		SantaEntity santa = SantaRescue.santa(server);
+		switch (id) {
+			case "cel_arrive" -> {
+				if (giftStage != 1) return;
+				giftStage = 2;
+				giftT = 0;
+				StoryData.get(server).setFlag("starlight_given", 1);
+				giveArmour(server, hero);
+				StoryDirector.say(hero, "cel_armour", false,
+						"narrator", "Santa sets four pieces of shining armour in your arms: white as fresh snow, trimmed with gold.",
+						"santa", "Starlight armour, forged from the Star's own glow. It'll keep you safe, and mend you while you wear the lot.",
+						"santa", "Merry Christmas! Ho ho ho!");
+			}
+			case "cel_armour" -> {
+				if (giftStage != 2) return;
+				giftStage = 3;
+				giftT = 0;
+				PugEntity chico = Prologue.chico(hero, true);
+				if (chico != null) {
+					chico.setCollarColor(DyeColor.YELLOW);
+					chico.addTag("mythica_golden_collar");
+					chico.bark();
+					level.sendParticles(ParticleTypes.HEART, chico.getX(), chico.getY() + 0.8, chico.getZ(), 8, 0.4, 0.3, 0.4, 0.02);
+					level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, chico.getX(), chico.getY() + 0.6, chico.getZ(), 40, 0.4, 0.4, 0.4, 0.3);
+				}
+				StoryData.get(server).setFlag("story_complete", 1);
+				StoryDirector.say(hero, "cel_chico", false,
+						"santa", "And Chico. Come here, boy. Who's the bravest pug in the whole North Pole? You are!",
+						"narrator", "Santa fastens a shining golden collar round Chico's neck.",
+						"chico", "*proud snort*",
+						"santa", "He chose you, you know, the night my sleigh fell out of the sky. He's yours to keep: here, and back home too.");
+			}
+			case "cel_chico" -> {
+				if (giftStage != 3) return;
+				giftStage = 4;
+				giftT = 0;
+				StoryData.get(server).setFlag("cel_portal", 1);
+				openPortal(level, h, santa);
+				StoryDirector.say(hero, "cel_portal", false,
+						"santa", "And last of all... a door home. It'll stay open for always, so you can come and visit whenever you like.",
+						"pip", "And there'll always be a bed for you in Tinsel Hollow. And cookies! LOTS of cookies!",
+						"santa", "Ho ho HO! Merry Christmas, my friend. Merry Christmas, everyone!");
+			}
+			case "cel_portal" -> {
+				if (giftStage != 4) return;
+				giftStage = 5;
+				if (santa != null) {
+					santa.setState(SantaEntity.FREE);
+					santa.laugh();
+				}
+				StoryDirector.advance(server);
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Santa's portal home: a blue-ice frame trimmed with gold, opened with a wave of his hands. */
+	private static void openPortal(ServerLevel level, TinselHollow h, @Nullable SantaEntity santa) {
+		if (santa != null) santa.setState(SantaEntity.CASTING);
+		buildPortal(level, h);
+		BlockPos bl = portalBottomLeft(h);
+		Vec3 mid = Vec3.atCenterOf(bl.offset(1, 1, 0));
+		level.sendParticles(ParticleTypes.END_ROD, mid.x, mid.y, mid.z, 150, 1.5, 2.0, 0.5, 0.2);
+		level.sendParticles(ParticleTypes.SNOWFLAKE, mid.x, mid.y, mid.z, 100, 1.5, 2.0, 0.5, 0.1);
+		level.playSound(null, bl, SoundEvents.END_PORTAL_SPAWN, SoundSource.MASTER, 1.0F, 1.4F);
+	}
+
+	static void buildPortal(ServerLevel level, TinselHollow h) {
+		BlockPos bl = portalBottomLeft(h);
+		BlockState frame = Blocks.BLUE_ICE.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		for (int x = -1; x <= 3; x++) {
+			for (int y = -1; y <= 4; y++) {
+				boolean edge = x == -1 || x == 3 || y == -1 || y == 4;
+				level.setBlock(bl.offset(x, y, 0), edge ? frame : air, 3);
+			}
+		}
+		for (int x : new int[] {-1, 3}) level.setBlock(bl.offset(x, 5, 0), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+		level.setBlock(bl.offset(1, 5, 0), Blocks.GLOWSTONE.defaultBlockState(), 3);
+		for (int x : new int[] {-2, 4}) {
+			level.setBlock(bl.offset(x, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState(), 3);
+			level.setBlock(bl.offset(x, 1, 0), Blocks.LANTERN.defaultBlockState(), 3);
+		}
+		com.mythica.northpole.NorthPolePortalShape.findEmpty(level, bl, net.minecraft.core.Direction.Axis.X)
+				.ifPresent(s -> s.createPortalBlocks(level));
+	}
+
 	// ================================================================== STORY_COMPLETE
 
 	private static void enterComplete(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -438,6 +695,7 @@ public final class FinaleEnding {
 		if (jumped) {
 			ServerLevel level = StoryDirector.world(server);
 			TinselHollow h = hollow(server, hero);
+			liftCurse(server, h);
 			buildStar(level, h);
 			Vec3 sq = h.square();
 			hero.teleportTo(level, sq.x, sq.y, sq.z - 2, Set.of(), 0f, -20f, true);
@@ -446,17 +704,17 @@ public final class FinaleEnding {
 		}
 		data.setFlag("story_complete", 1);
 		PugEntity chico = Prologue.chico(hero, true);
-		if (chico != null) {
+		if (chico != null && !chico.entityTags().contains("mythica_golden_collar")) {
 			chico.setCollarColor(DyeColor.YELLOW);
 			chico.addTag("mythica_golden_collar");
 			hero.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, chico.getX(), chico.getY() + 0.6, chico.getZ(), 40, 0.4, 0.4, 0.4, 0.3);
 		}
+		if (jumped) {
+			ServerLevel level = StoryDirector.world(server);
+			buildPortal(level, hollow(server, hero));
+		}
 		StoryDirector.say(hero, "fin_collar", false,
-				"mayor", "One more thing. Chico, come here, little one. For the bravest pug in the North Pole...",
-				"narrator", "The Mayor fastens a shining golden collar round Chico's neck.",
-				"chico", "*proud snort*",
-				"pip", "Big-folk... you can go home now, you know. Chico too: the portal will take you both.",
-				"pip", "But come back and visit? Tinsel Hollow will always have a bed for you. And cookies.",
+				"pip", "Big-folk... thank you. For everything. Go home when you're ready: Chico too, Santa's portal will take you both.",
 				"pip", "Merry Christmas, big-folk.");
 	}
 
@@ -464,6 +722,24 @@ public final class FinaleEnding {
 		beatTicks++;
 		Chapter4.deliverPendingFragment(server, hero);
 		StoryData data = StoryData.get(server);
+		// Santa lives by his workshop now (and a story finished before v1.1.0 catches up: the
+		// bigger Hollow, Santa, his portal, and his gift when you go and say hello)
+		if (beatTicks % 100 == 0 && hero.level() == StoryDirector.world(server) && Chapter3.hollow(server) != null) {
+			TinselHollow h = hollow(server, hero);
+			if (data.flag("cel_portal") == 0 && StoryWorld.loadedAt(StoryDirector.world(server), Vec3.atCenterOf(portalBottomLeft(h)))) {
+				data.setFlag("cel_portal", 1);
+				buildPortal(StoryDirector.world(server), h);
+			}
+			santaAtWorkshop(server, h, false);
+			SantaEntity santa = SantaRescue.santa(server);
+			if (data.flag("starlight_given") == 0 && santa != null && santa.distanceTo(hero) < 5) {
+				data.setFlag("starlight_given", 1);
+				giveArmour(server, hero);
+				StoryDirector.say(hero, "cel_late_gift", false,
+						"santa", "Ho ho HO! There's the hero who saved Christmas! I've been waiting to give you this.",
+						"santa", "Starlight armour, forged from the Star's own glow. Merry Christmas, my friend!");
+			}
+		}
 		if (beatTicks == 500 && data.flag("fin_credits") == 0) {
 			data.setFlag("fin_credits", 1);
 			ServerPlayNetworking.send(hero, new MythicaPayloads.Credits());

@@ -757,11 +757,9 @@ public final class Finale {
 					"pip", "Phew! Look at all this... every present he ever stole. We'll take them home after.",
 					"tinker", "Have a look in those chests, big-folk. You'll want every bit of help you can get up there.");
 		}
-		if (data.flag("fin_chamber") == 0 && f.inKeep(hero.position()) && y >= f.center.getY() + 21 && y < f.center.getY() + 29) {
-			data.setFlag("fin_chamber", 1);
-			StoryDirector.say(hero, "fin_chamber", false,
-					"pip", "His throne... and up there, I can hear bells. He's right above us.",
-					"tinker", "Steady now. Whatever happens up there, we're with you.");
+		if (beatTicks % 20 == 0) SantaRescue.ensureCaptive(server, f);
+		if (f.inKeep(hero.position()) && y >= f.center.getY() + 21 && y < f.center.getY() + 29) {
+			SantaRescue.climbPast(server, hero, f);
 		}
 		if (y >= f.roofY() - 0.5 && hero.position().subtract(f.roofMiddle()).horizontalDistance() < IceFortress.ARENA_R) {
 			StoryDirector.advance(server);

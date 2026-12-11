@@ -25,6 +25,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -255,17 +256,39 @@ public final class Chapter3 {
 			BlockPos cal = data.location("calendar");
 			Vec3 from = cal != null && Prologue.horizontalDistance(hero.position(), cal) < 600 ? Vec3.atCenterOf(cal) : hero.position();
 			BlockPos site = Prologue.chooseSiteAway(level, from, HOLLOW_DISTANCE, avoid, 380,
-					java.util.Set.of("frosted_forest", "snowfields"), TinselHollow.RADIUS);
+					java.util.Set.of("frosted_forest", "snowfields"), com.mythica.northpole.worldgen.HollowOutskirts.OUTER_R);
 			data.setLocation("hollow", site.below());
 			h = hollow(server);
 			rebuild = true;
 		}
 		if (rebuild && h != null) {
-			int r = TinselHollow.RADIUS + 1;
-			StoryWorld.remember(level, "tinsel_hollow", h.center.offset(-r, -10, -r), h.center.offset(r, TinselHollow.HEIGHT, r));
-			h.build(level, level.getRandom());
+			int r = com.mythica.northpole.worldgen.HollowOutskirts.OUTER_R + 1;
+			StoryWorld.remember(level, "tinsel_hollow", h.center.offset(-r, -16, -r), h.center.offset(r, TinselHollow.HEIGHT, r));
+			RandomSource dice = RandomSource.create(h.center.asLong());
+			h.build(level, dice);
+			data.setFlag("hollow_v2", 1);
+			if (data.flag("hollow_restored") == 1) com.mythica.northpole.worldgen.HollowOutskirts.restore(level, h);
+			else com.mythica.northpole.worldgen.HollowOutskirts.curse(level, h, level.getRandom());
+		} else if (h != null) {
+			upgradeHollow(server, h);
 		}
 		return h;
+	}
+
+	/**
+	 * A Hollow built before v1.1.0: add the outskirts round it, and put the whole village under
+	 * Krampus's curse (unless the Star's already lit).
+	 */
+	static void upgradeHollow(MinecraftServer server, TinselHollow h) {
+		StoryData data = StoryData.get(server);
+		if (data.flag("hollow_v2") == 1) return;
+		ServerLevel level = StoryDirector.world(server);
+		data.setFlag("hollow_v2", 1);
+		int r = com.mythica.northpole.worldgen.HollowOutskirts.OUTER_R + 1;
+		StoryWorld.remember(level, "tinsel_hollow_outskirts", h.center.offset(-r, -16, -r), h.center.offset(r, TinselHollow.HEIGHT, r));
+		com.mythica.northpole.worldgen.HollowOutskirts.build(level, h, RandomSource.create(h.center.asLong()));
+		if (StoryDirector.isComplete(server)) com.mythica.northpole.worldgen.HollowOutskirts.restore(level, h);
+		else com.mythica.northpole.worldgen.HollowOutskirts.curse(level, h, level.getRandom());
 	}
 
 	private static void place(ServerPlayer hero, Vec3 at, Vec3 lookAt) {
@@ -317,7 +340,7 @@ public final class Chapter3 {
 			if (chico != null && !chico.hasArrived()) chico.leadTo(BlockPos.containing(h.arrival()), hero);
 		}
 		if (beatTicks % 1200 == 600) {
-			StoryDirector.say(hero, "hollow_hint", false, "pip", "Follow Chico, and look for the big tree's star! That's home.");
+			StoryDirector.say(hero, "hollow_hint", false, "pip", "Follow Chico, and look for the great big tree! That's home.");
 		}
 		if (Prologue.horizontalDistance(hero.position(), h.center) < TinselHollow.WALL_R + 8) {
 			PugEntity chico = Prologue.chico(hero, false);
@@ -342,10 +365,11 @@ public final class Chapter3 {
 		give(hero, new ItemStack(Items.FLINT_AND_STEEL), "Wick hands you a flint and steel.");
 		give(hero, new ItemStack(Items.SPRUCE_PLANKS, 24), "Bolt gives you a stack of spruce planks.");
 		StoryDirector.say(hero, "hollow_arrive", false,
-				"pip", "Tinsel Hollow... the lights are all out. Where is everybo-",
+				"pip", "Tinsel Hollow... it's gone all grey. The lights are out, the presents are gone... where is everybo-",
 				"holly", "PIP?! Pip, my little sugarplum! You're safe!",
 				"pip", "MUM! *hug* Mum, this is my big-folk friend. And Chico!",
 				"mayor", "Welcome, friend. I'm Mayor Clementine. I wish you'd come on a happier night.",
+				"mayor", "Ever since Krampus stole the Star, a curse has crept over the Hollow. Every light, every colour... fading.",
 				"mayor", "The Goblin Chief raided us at dawn. He took OUR Star Fragment, the one we kept safe for the Lighting.",
 				"mayor", "And he swore he'd be back tonight with his whole horde for the rest of our treasures.",
 				"tinker", "Hmph! Let him come. We'll be ready... if we hurry.",

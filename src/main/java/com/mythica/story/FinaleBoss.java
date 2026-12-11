@@ -217,7 +217,7 @@ public final class FinaleBoss {
 	}
 
 	/** Puts everyone where they belong for a fight phase (and builds it all, after a jump). */
-	private static IceFortress setUp(MinecraftServer server, ServerPlayer hero, boolean jumped) {
+	static IceFortress setUp(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 		ServerLevel level = StoryDirector.world(server);
 		IceFortress f = Finale.fortress(server, hero);
 		if (jumped) {
@@ -261,7 +261,7 @@ public final class FinaleBoss {
 		return f.roofMiddle().add(f.roofMiddle().subtract(f.krampusSpot()).multiply(1, 0, 1).normalize().scale(4.5));
 	}
 
-	private static void shatterAll(MinecraftServer server, IceFortress f) {
+	static void shatterAll(MinecraftServer server, IceFortress f) {
 		ServerLevel level = StoryDirector.world(server);
 		for (int i = 0; i < 3; i++) {
 			StoryData.get(server).setFlag("fin_bell" + i, BELL_HITS);
@@ -673,9 +673,6 @@ public final class FinaleBoss {
 			return;
 		}
 		if (Chapter1.hasFragment(hero)) {
-			StoryDirector.say(hero, "fin_got_star", false,
-					"pip", "All five pieces of the Star! We DID it!",
-					"tinker", "Then let's go home. Bolt, how's that sleigh of ours?");
 			StoryDirector.advance(server);
 			return;
 		}

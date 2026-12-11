@@ -199,6 +199,16 @@ public final class ModEntities {
 					.clientTrackingRange(10)
 					.build(KRAMPLING_KEY));
 
+	private static final ResourceKey<EntityType<?>> SANTA_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Mythica.id("santa"));
+
+	/** Santa Claus (v1.1.0 ending): rescued from Krampus's fortress, lives in Tinsel Hollow after. */
+	public static final EntityType<SantaEntity> SANTA = Registry.register(BuiltInRegistries.ENTITY_TYPE, SANTA_KEY,
+			EntityType.Builder.of(SantaEntity::new, MobCategory.CREATURE)
+					.sized(0.9f, 2.25f)
+					.eyeHeight(1.7f)
+					.clientTrackingRange(10)
+					.build(SANTA_KEY));
+
 	private ModEntities() {
 	}
 
@@ -229,6 +239,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(GOBLIN_CHIEF, GoblinChiefEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHADOW_CROW, ShadowCrowEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(KRAMPLING, KramplingEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(SANTA, SantaEntity.createAttributes());
 		// Aurora Wisps drift about the North Pole at night (its biomes list them).
 		FabricDefaultAttributeRegistry.register(AURORA_WISP, AuroraWispEntity.createAttributes());
 		SpawnPlacements.register(AURORA_WISP, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

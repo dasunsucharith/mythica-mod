@@ -185,6 +185,7 @@ public final class IceFortress {
 	private static final double PERCH = 180;
 	public static final int ARENA_R = 13;
 	public static final int TUNNEL_ANGLE = 32;
+	public static final int CHAMBER_Y = 21;
 
 	private BlockPos rel(double deg, double r, int y) {
 		double a = Math.toRadians(this.gateAngle + deg);
@@ -316,6 +317,53 @@ public final class IceFortress {
 		return Vec3.atBottomCenterOf(this.rel(PERCH, ARENA_R - 1, KEEP_H + 7));
 	}
 
+	/** Santa's cell, in Krampus's chamber across from the throne (where Santa sits). */
+	public Vec3 santaCell() {
+		return Vec3.atBottomCenterOf(this.rel(PERCH + 180, 5.5, CHAMBER_Y));
+	}
+
+	/** Its bars (3 high round a 3x3 floor, the side facing the stair is the door). */
+	public List<BlockPos> santaBars() {
+		BlockPos c = BlockPos.containing(this.santaCell());
+		List<BlockPos> list = new ArrayList<>();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if (dx == 0 && dz == 0) continue;
+				for (int y = 0; y < 3; y++) list.add(c.offset(dx, y, dz));
+			}
+		}
+		return list;
+	}
+
+	public List<BlockPos> santaDoor() {
+		Vec3 cell = this.santaCell(), toMid = Vec3.atBottomCenterOf(this.center).subtract(cell).multiply(1, 0, 1).normalize();
+		List<BlockPos> list = new ArrayList<>();
+		for (BlockPos b : this.santaBars()) {
+			Vec3 d = Vec3.atBottomCenterOf(b).subtract(cell).multiply(1, 0, 1);
+			if (d.normalize().dot(toMid) > 0.35) list.add(b);
+		}
+		return list;
+	}
+
+	/** The gate's iron bars (Santa melts them on the way out). */
+	public List<BlockPos> gateBars() {
+		Vec3 out = this.polar(this.gateAngle, 1, 0).subtract(Vec3.atBottomCenterOf(this.center));
+		List<BlockPos> list = new ArrayList<>();
+		for (double w = -3.5; w <= 3.5; w += 0.5) {
+			Vec3 p = Vec3.atBottomCenterOf(this.center).add(out.scale(WALL_R)).add(this.side().scale(w));
+			for (int y = 1; y <= 10; y++) {
+				BlockPos b = new BlockPos(Mth.floor(p.x), this.center.getY() + y, Mth.floor(p.z));
+				if (!list.contains(b)) list.add(b);
+			}
+		}
+		return list;
+	}
+
+	/** Just inside the gate. */
+	public Vec3 gateInside() {
+		return this.polar(this.gateAngle, WALL_R - 5, 1);
+	}
+
 	/** Where Krampus waits on the roof. */
 	public Vec3 krampusSpot() {
 		return Vec3.atBottomCenterOf(this.rel(PERCH, 7, KEEP_H + 1));
@@ -345,6 +393,31 @@ public final class IceFortress {
 	 * hoard floor; Krampus's chamber; and, where the spire was, the bell-tower roof arena.
 	 * Safe to run again (it rebuilds the same things in the same places).
 	 */
+	/** Santa's cell across from the throne: iron bars in a frame of blue ice, frost on the floor. */
+	public void buildSantaCell(ServerLevel level) {
+		BlockState blue = Blocks.BLUE_ICE.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		BlockPos sc = BlockPos.containing(this.santaCell());
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				level.setBlock(sc.offset(dx, -1, dz), blue, 2);
+				level.setBlock(sc.offset(dx, 3, dz), blue, 2);
+			}
+		}
+		for (BlockPos b : this.santaBars()) {
+			boolean corner = b.getX() != sc.getX() && b.getZ() != sc.getZ();
+			level.setBlock(b, corner ? blue : Blocks.IRON_BARS.defaultBlockState(), 3);
+		}
+		level.setBlock(sc, air, 2);
+		level.setBlock(sc.above(), air, 2);
+		level.setBlock(sc.above(2), air, 2);
+		// lit, so you can see him from across the chamber: a sea lantern in the ceiling and
+		// soul lanterns on the corners
+		level.setBlock(sc.above(3), Blocks.SEA_LANTERN.defaultBlockState(), 2);
+		for (int dx : new int[] {-1, 1}) {
+			for (int dz : new int[] {-1, 1}) level.setBlock(sc.offset(dx, 4, dz), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+		}
+	}
+
 	public void buildInterior(ServerLevel level, RandomSource random) {
 		Site s = new Site(level, this.center, random, Rotation.NONE);
 		BlockState air = Blocks.AIR.defaultBlockState(), snow = Blocks.SNOW_BLOCK.defaultBlockState();
@@ -458,6 +531,7 @@ public final class IceFortress {
 		for (double a : new double[] {PERCH - 30, PERCH + 30}) {
 			level.setBlock(this.rel(a, 6, cy), Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3), 2);
 		}
+		this.buildSantaCell(level);
 
 		// the roof: the spire is gone; a tiled arena sticking out past the walls, a parapet,
 		// three great bells on ice pillars, three lamp posts, and Krampus's perch

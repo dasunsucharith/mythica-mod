@@ -145,15 +145,19 @@ public class SleighEntity extends Entity implements GeoEntity {
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
 		int mode = this.getMode();
-		return (mode == MODE_READY || mode == MODE_RIDING) && this.getPassengers().size() < 3;
+		return (mode == MODE_READY || mode == MODE_RIDING) && this.getPassengers().size() < 4;
 	}
 
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
-		int i = Math.max(0, this.getPassengers().indexOf(passenger));
 		// in the world +Z is forward at yaw 0: the hero's seat at the back, Pip up front at the
-		// reins, Chico on the sack
-		Vec3 seat = i == 0 ? new Vec3(0, 0.5, -0.7) : i == 1 ? new Vec3(0, 0.55, 0.9) : new Vec3(0.3, 0.8, 0.15);
+		// reins (or, with Santa driving, squeezed in by the hero), Chico on the sack
+		boolean santa = this.getPassengers().stream().anyMatch(p -> p instanceof SantaEntity);
+		Vec3 seat;
+		if (passenger instanceof SantaEntity) seat = new Vec3(0, 0.45, 0.85);
+		else if (passenger instanceof net.minecraft.world.entity.player.Player) seat = santa ? new Vec3(-0.35, 0.5, -0.7) : new Vec3(0, 0.5, -0.7);
+		else if (passenger instanceof PipEntity) seat = santa ? new Vec3(0.4, 0.5, -0.7) : new Vec3(0, 0.55, 0.9);
+		else seat = new Vec3(0.3, 0.8, 0.15);
 		return seat.yRot(-this.getYRot() * Mth.DEG_TO_RAD);
 	}
 

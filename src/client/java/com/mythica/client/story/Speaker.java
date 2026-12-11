@@ -34,6 +34,8 @@ public enum Speaker {
 	MECHANIC("mechanic", "Cog the Mechanic", 0xFF9FD3FF, null, SoundEvents.NOTE_BLOCK_BELL, 1.7f, 1.1f),
 	CHIEF("chief", "Goblin Chief", 0xFFFFD24A, "chief", SoundEvents.NOTE_BLOCK_DIDGERIDOO, 1.4f, 1.0f),
 	FAIRY("fairy", "Snow Fairy", 0xFFBFEFFF, "fairy", SoundEvents.NOTE_BLOCK_CHIME, 1.9f, 1.0f),
+	SANTA("santa", "Santa Claus", 0xFFFF5A5A, "santa", SoundEvents.NOTE_BLOCK_GUITAR, 0.85f, 0.9f),
+	KRAMPLING("krampling", "The Krampling", 0xFFE07A6A, null, SoundEvents.NOTE_BLOCK_XYLOPHONE, 1.6f, 1.1f),
 	PLAYER("player", "", 0xFFFFFFFF, null, null, 1f, 1.0f),
 	NARRATOR("narrator", "", 0xFFB0B0B0, null, null, 1f, 1.0f);
 

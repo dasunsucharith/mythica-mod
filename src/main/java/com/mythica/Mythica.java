@@ -26,6 +26,7 @@ public class Mythica implements ModInitializer {
 		com.mythica.northpole.NorthPole.register();
 		com.mythica.northpole.NorthPoleLoot.register();
 		com.mythica.item.ElfGear.register();
+		com.mythica.item.StarlightGear.register();
 		com.mythica.northpole.worldgen.NorthPoleFeatures.register();
 		ModBlocks.register();
 		ModItems.register();
@@ -40,6 +41,7 @@ public class Mythica implements ModInitializer {
 		com.mythica.story.Finale.register();
 		com.mythica.story.FinaleBoss.register();
 		com.mythica.story.FinaleEnding.register();
+		com.mythica.story.SantaRescue.register();
 		com.mythica.story.StoryWorld.init();
 		LOGGER.info("Mythica loaded");
 	}

@@ -31,6 +31,31 @@ public final class ModItems {
 			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
 	public static final Item ELF_BOOTS = register("elf_boots", Item::new,
 			new Item.Properties().humanoidArmor(ELF_ARMOR, net.minecraft.world.item.equipment.ArmorType.BOOTS));
+	/** Santa's gift at the end of the story: gold-and-white plate, tougher than netherite, always enchanted
+	 * when he hands it over. The full set lets starlight mend you (see {@link com.mythica.item.StarlightGear}). */
+	public static final net.minecraft.world.item.equipment.ArmorMaterial STARLIGHT_ARMOR = new net.minecraft.world.item.equipment.ArmorMaterial(
+			45, starlightDefense(), 25, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, 3.5F, 0.15F,
+			net.minecraft.tags.ItemTags.REPAIRS_GOLD_ARMOR,
+			ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Mythica.id("starlight")));
+	public static final Item STARLIGHT_HELMET = register("starlight_helmet", Item::new,
+			new Item.Properties().humanoidArmor(STARLIGHT_ARMOR, net.minecraft.world.item.equipment.ArmorType.HELMET).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
+	public static final Item STARLIGHT_CHESTPLATE = register("starlight_chestplate", Item::new,
+			new Item.Properties().humanoidArmor(STARLIGHT_ARMOR, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
+	public static final Item STARLIGHT_LEGGINGS = register("starlight_leggings", Item::new,
+			new Item.Properties().humanoidArmor(STARLIGHT_ARMOR, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
+	public static final Item STARLIGHT_BOOTS = register("starlight_boots", Item::new,
+			new Item.Properties().humanoidArmor(STARLIGHT_ARMOR, net.minecraft.world.item.equipment.ArmorType.BOOTS).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
+
+	private static java.util.Map<net.minecraft.world.item.equipment.ArmorType, Integer> starlightDefense() {
+		var map = new java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 4);
+		map.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 7);
+		map.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 9);
+		map.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 4);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BODY, 11);
+		return map;
+	}
+
 	/** Pip's sword: diamond-sword damage at iron-sword speed, sturdy, extra hurt for Krampus's minions. */
 	public static final Item CANDY_CANE_SWORD = register("candy_cane_sword", com.mythica.item.CandyCaneSwordItem::new,
 			new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL,
@@ -84,6 +109,8 @@ public final class ModItems {
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_CROW));
 	public static final Item KRAMPLING_SPAWN_EGG = register("krampling_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.KRAMPLING));
+	public static final Item SANTA_SPAWN_EGG = register("santa_spawn_egg", SpawnEggItem::new,
+			new Item.Properties().spawnEgg(ModEntities.SANTA));
 
 	public static final Item SHADOW_IMP_SPAWN_EGG = register("shadow_imp_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(ModEntities.SHADOW_IMP));
@@ -110,6 +137,10 @@ public final class ModItems {
 			output.accept(ELF_HAT);
 			output.accept(ELF_TUNIC);
 			output.accept(ELF_LEGGINGS);
+			output.accept(STARLIGHT_HELMET);
+			output.accept(STARLIGHT_CHESTPLATE);
+			output.accept(STARLIGHT_LEGGINGS);
+			output.accept(STARLIGHT_BOOTS);
 			output.accept(ELF_BOOTS);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
@@ -127,6 +158,7 @@ public final class ModItems {
 			output.accept(AURORA_WISP_SPAWN_EGG);
 			output.accept(SHADOW_CROW_SPAWN_EGG);
 			output.accept(KRAMPLING_SPAWN_EGG);
+			output.accept(SANTA_SPAWN_EGG);
 			output.accept(SHADOW_IMP_SPAWN_EGG);
 		});
 	}

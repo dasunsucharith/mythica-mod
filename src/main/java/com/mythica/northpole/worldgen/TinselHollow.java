@@ -167,10 +167,18 @@ public final class TinselHollow {
 
 	// ================================================================== building
 
+	/** The whole Hollow, ground and all: the old walled village and its outskirts (v1.1.0). */
 	public void build(ServerLevel level, RandomSource random) {
 		Site s = new Site(level, this.center, random, Rotation.NONE);
 		BlockState snow = Blocks.SNOW_BLOCK.defaultBlockState();
 		s.prepareDisc(RADIUS, HEIGHT, snow, snow);
+		this.structures(level, random);
+		HollowOutskirts.build(level, this, random);
+	}
+
+	/** The old walled village above the ground (also rebuilt, bright and new, when the curse lifts). */
+	void structures(ServerLevel level, RandomSource random) {
+		Site s = new Site(level, this.center, random, Rotation.NONE);
 		ElfVillage.square(s, random);
 
 		for (int h = 0; h < 4; h++) {

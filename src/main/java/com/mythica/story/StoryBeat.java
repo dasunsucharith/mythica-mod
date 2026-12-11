@@ -58,8 +58,11 @@ public enum StoryBeat {
 	KRAMPUS_SACK(Chapter.FINALE, "Krampus: the Sack", "Beat his goblins and imps (light the lamp posts!)", null, null),
 	KRAMPUS_CROWN(Chapter.FINALE, "Krampus: the Crown", "Defeat Krampus!", null, null),
 	KRAMPUS_DEFEATED(Chapter.FINALE, "Krampus defeated", "Take the last Star Fragment", null, null),
+	SANTA_RESCUE(Chapter.FINALE, "Free Santa", "Free Santa! The Krampling has the key (he can't resist a cookie)", null, null),
+	SANTA_ESCAPE(Chapter.FINALE, "Back to the sleigh", "Lead Santa out of the fortress to the sleigh", null, null),
 	STAR_FLIGHT(Chapter.FINALE, "Flight home", "Fly home to Tinsel Hollow", null, null),
 	STAR_LIGHTING(Chapter.FINALE, "Lighting the Star", "Light the Star on the great tree", null, null),
+	CELEBRATION(Chapter.FINALE, "The celebration", "Join the celebration in the square", null, null),
 	STORY_COMPLETE(Chapter.FINALE, "The end", "", "MERRY CHRISTMAS!", "The Star shines again");
 
 	public enum Chapter {
