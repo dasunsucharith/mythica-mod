@@ -156,6 +156,18 @@ public class ElfEntity extends PathfinderMob implements GeoEntity, Merchant, Npc
 		return this.entityData.get(DATA_LOOK);
 	}
 
+	/** Works at their job (hammer, wrench...) for {@code ticks}, even with no AI (story scenes). */
+	public void startWork(int ticks) {
+		this.workTicks = ticks;
+		this.entityData.set(DATA_WORKING, true);
+	}
+
+	/** Stops working (story scenes). */
+	public void stopWork() {
+		this.workTicks = 0;
+		this.entityData.set(DATA_WORKING, false);
+	}
+
 	public boolean isWorking() {
 		return this.entityData.get(DATA_WORKING);
 	}

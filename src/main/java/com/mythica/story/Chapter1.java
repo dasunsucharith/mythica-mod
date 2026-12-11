@@ -946,6 +946,7 @@ public final class Chapter1 {
 	 */
 	private static void diedInHall(MinecraftServer server) {
 		if (wave >= 3) return;
+		StoryWorld.purge(server, CAVE_TAG);
 		discardImps(server);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (FrostGoblinEntity g : level.getEntities(EntityTypeTest.forClass(FrostGoblinEntity.class), g -> g.entityTags().contains(CAVE_TAG))) {
@@ -1069,6 +1070,7 @@ public final class Chapter1 {
 	}
 
 	private static void removeGoblins(MinecraftServer server, @Nullable ServerPlayer hero) {
+		StoryWorld.purge(server, CAVE_TAG);
 		discardImps(server);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (FrostGoblinEntity g : level.getEntities(EntityTypeTest.forClass(FrostGoblinEntity.class), g -> g.entityTags().contains(CAVE_TAG))) {

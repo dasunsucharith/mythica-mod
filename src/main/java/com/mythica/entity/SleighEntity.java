@@ -123,6 +123,12 @@ public class SleighEntity extends Entity implements GeoEntity {
 		return this.entityData.get(DATA_SHAKE);
 	}
 
+	/** Smooth movement on screen: glide between the server's updates (like a boat) instead of snapping. */
+	@Override
+	protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+		return net.minecraft.world.entity.LinearInterpolationHandler.create(this, 3);
+	}
+
 	/** Riding: moves to {@code to} this tick, facing the way it's going, banking into turns. */
 	public void steer(Vec3 to) {
 		Vec3 step = to.subtract(this.position());

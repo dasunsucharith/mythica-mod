@@ -109,6 +109,11 @@ final class Site {
 					if (!s.isAir() && !s.canBeReplaced() && !s.liquid()) break;
 					this.set(x, y, z, under);
 				}
+				// seal any caves underneath, so nothing (and nobody) falls through or hides down there
+				for (int y = -2; y >= -16; y--) {
+					BlockState s = this.get(x, y, z);
+					if (s.isAir() || (s.canBeReplaced() && !s.liquid())) this.set(x, y, z, y > -4 ? under : Blocks.STONE.defaultBlockState());
+				}
 			}
 		}
 	}

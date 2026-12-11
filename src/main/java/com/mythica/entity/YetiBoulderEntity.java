@@ -42,7 +42,7 @@ public class YetiBoulderEntity extends ThrowableItemProjectile {
 		Entity target = hit.getEntity();
 		if (target instanceof YetiEntity) return;
 		if (this.level() instanceof ServerLevel level) {
-			target.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), 8.0F);
+			target.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), 6.0F);
 			target.push(this.getDeltaMovement().x * 0.6, 0.35, this.getDeltaMovement().z * 0.6);
 		}
 	}

@@ -5,9 +5,11 @@ A Fabric mod for Minecraft **26.3** that adds custom creatures, items and bosses
 ## Install
 
 You need Minecraft **26.3** with:
-- [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
-- [Fabric API](https://modrinth.com/mod/fabric-api)
-- [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.7 or newer
+- [Fabric Loader](https://fabricmc.net/use/) **0.20.1 or newer**. Run the Fabric installer again to update an older loader.
+- [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=26.3) **0.168.0+26.3 or newer**: pick a file whose name ends in `+26.3`.
+- [GeckoLib](https://modrinth.com/mod/geckolib/versions?g=26.3) **5.5.7 or newer**, for 26.3.
+
+> **"Incompatible mods found"?** Check the versions above. A common mix-up is downloading Fabric API `0.20.1+build...-1.16`: that's a Minecraft 1.16 file, not Fabric Loader 0.20.1. Delete it (and any `fabric-tag-extensions` jar that came with it) and get the `+26.3` Fabric API instead.
 
 Download `mythica-<version>.jar` from the [Releases](https://github.com/dasunsucharith/mythica-mod/releases) page (not the `-sources` jar).
 

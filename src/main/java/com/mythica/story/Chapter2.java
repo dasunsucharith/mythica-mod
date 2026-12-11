@@ -400,7 +400,7 @@ public final class Chapter2 {
 		if (p == null || hero.level() != level) return;
 		beatTicks++;
 		YetiEntity y = storyYeti(server);
-		if (y == null && !cured && beatTicks > 40) {
+		if (y == null && !cured && beatTicks > 40 && StoryWorld.loadedAt(level, p.denFront())) {
 			enterYeti(server, hero, false);   // lost her somehow: she comes out again
 			return;
 		}
@@ -657,6 +657,7 @@ public final class Chapter2 {
 	/** Goblins, the story Yetis and the runner go (anything the goblins stole goes back to the hero). */
 	private static void removeStoryMobs(MinecraftServer server, @Nullable ServerPlayer hero) {
 		Chapter1.removeStoryGoblins(server, hero);
+		StoryWorld.purge(server, PEAK_TAG);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (var e : level.getEntities(EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class), m -> m.entityTags().contains(PEAK_TAG))) {
 				e.discard();

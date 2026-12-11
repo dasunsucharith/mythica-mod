@@ -322,8 +322,8 @@ public class YetiEntity extends PathfinderMob implements GeoEntity {
 				sp.sendOverlayMessage(Component.literal("A crystal shatters! " + left + " to go!").withStyle(ChatFormatting.AQUA));
 			}
 		}
-		// shaken loose: she breaks free in a rage
-		this.actionTick = Math.max(this.actionTick, 60);
+		// shaken loose: she breaks free in a rage (a moment to step back)
+		this.actionTick = Math.min(this.actionTick, 20);
 	}
 
 	// ------------------------------------------------------------------ AI
@@ -374,6 +374,7 @@ public class YetiEntity extends PathfinderMob implements GeoEntity {
 			if (target != null) this.getLookControl().setLookAt(target, 30, 30);
 			switch (this.action) {
 				case SLAM -> {
+					if (this.actionTick > 15 && this.actionTick % 3 == 0) this.slamWarning(level);
 					if (this.actionTick == 15) this.slamImpact(level);
 					if (this.actionTick <= 0) {
 						this.action = Action.STUCK;
@@ -465,11 +466,21 @@ public class YetiEntity extends PathfinderMob implements GeoEntity {
 			if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
 			double dist = e.position().distanceTo(front);
 			if (dist > 5.5) continue;
-			e.hurtServer(level, this.damageSources().mobAttack(this), (float) (11 - dist));
+			e.hurtServer(level, this.damageSources().mobAttack(this), (float) Math.max(2.0, 8.0 - dist));
 			Vec3 push = e.position().subtract(front).normalize().scale(0.9);
 			e.push(push.x, 0.55, push.z);
 			e.needsSync = true;
 		}
+	}
+
+	/** The ground where her fists will land glitters first, so you can see where to stand clear. */
+	private void slamWarning(ServerLevel level) {
+		Vec3 front = this.position().add(Vec3.directionFromRotation(0, this.getYRot()).scale(1.8));
+		for (int k = 0; k < 24; k++) {
+			double a = k * Math.PI * 2 / 24;
+			level.sendParticles(ParticleTypes.SNOWFLAKE, front.x + Math.cos(a) * 5, this.getY() + 0.15, front.z + Math.sin(a) * 5, 1, 0, 0.05, 0, 0);
+		}
+		level.sendParticles(ParticleTypes.CRIT, front.x, this.getY() + 0.2, front.z, 6, 1.5, 0, 1.5, 0.05);
 	}
 
 	private void throwBoulder(ServerLevel level, LivingEntity target) {

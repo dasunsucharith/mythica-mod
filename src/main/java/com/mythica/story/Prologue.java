@@ -605,6 +605,70 @@ public final class Prologue {
 		return fallback;
 	}
 
+	/**
+	 * A site for a big story place: about {@code distance} blocks from {@code from}, at least
+	 * {@code minApart} from every place in {@code avoid} (and leaning away from them), in one of
+	 * the {@code liked} biomes if possible, and flat across {@code radius} blocks.
+	 */
+	static BlockPos chooseSiteAway(ServerLevel level, Vec3 from, int distance, List<BlockPos> avoid, int minApart,
+			java.util.Set<String> liked, int radius) {
+		record Candidate(int x, int z, double score) {
+		}
+		List<Candidate> list = new java.util.ArrayList<>();
+		Vec3 away = Vec3.ZERO;
+		for (BlockPos a : avoid) away = away.add(new Vec3(from.x - a.getX(), 0, from.z - a.getZ()).normalize());
+		for (int ring = 0; ring < 3; ring++) {
+			int dist = distance + ring * 90;
+			for (int k = 0; k < 24; k++) {
+				double ang = k * Math.PI * 2 / 24 + ring * 0.13;
+				int x = Mth.floor(from.x + Math.cos(ang) * dist), z = Mth.floor(from.z + Math.sin(ang) * dist);
+				boolean tooClose = false;
+				for (BlockPos a : avoid) {
+					if (Math.hypot(a.getX() - x, a.getZ() - z) < minApart) tooClose = true;
+				}
+				if (tooClose) continue;
+				// biomes are cheap to look up without generating anything
+				String biome = level.getBiome(new BlockPos(x, 64, z)).unwrapKey().map(b -> b.identifier().getPath()).orElse("");
+				if (biome.contains("sea") || biome.contains("ocean") || biome.contains("river")) continue;
+				double score = liked.contains(biome) ? 0 : biome.contains("peak") ? 40 : 15;
+				score += ring * 4;
+				if (away.lengthSqr() > 1.0E-4) {
+					Vec3 dir = new Vec3(Math.cos(ang), 0, Math.sin(ang));
+					score -= dir.dot(away.normalize()) * 12;
+				}
+				list.add(new Candidate(x, z, score));
+			}
+		}
+		list.sort(java.util.Comparator.comparingDouble(Candidate::score));
+		BlockPos best = null;
+		double bestScore = Double.MAX_VALUE;
+		int tried = 0;
+		for (Candidate c : list) {
+			if (tried++ >= 8) break;
+			BlockPos pos = surface(level, c.x, c.z);
+			BlockState ground = level.getBlockState(pos.below());
+			if (!ground.getFluidState().isEmpty() || ground.is(BlockTags.ICE)) continue;
+			int min = pos.getY(), max = pos.getY();
+			boolean wet = false;
+			for (int k = 0; k < 12; k++) {
+				double a = k * Math.PI / 6;
+				for (int r : new int[] {radius / 2, radius}) {
+					BlockPos p = surface(level, c.x + (int) (Math.cos(a) * r), c.z + (int) (Math.sin(a) * r));
+					if (!level.getBlockState(p.below()).getFluidState().isEmpty()) wet = true;
+					min = Math.min(min, p.getY());
+					max = Math.max(max, p.getY());
+				}
+			}
+			double score = c.score + (max - min) * 3 + (wet ? 30 : 0);
+			if (score < bestScore) {
+				bestScore = score;
+				best = pos;
+			}
+			if (max - min <= 5 && !wet && c.score <= 0) break;   // flat, dry and lovely: done
+		}
+		return best != null ? best : surface(level, Mth.floor(from.x + distance), Mth.floor(from.z));
+	}
+
 	private static boolean goodSite(ServerLevel level, BlockPos pos) {
 		BlockState ground = level.getBlockState(pos.below());
 		if (!ground.getFluidState().isEmpty() || ground.is(BlockTags.ICE) || ground.is(BlockTags.LEAVES)) return false;

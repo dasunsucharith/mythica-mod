@@ -253,6 +253,7 @@ public final class Chapter4 {
 	static ReindeerEntity spawnReindeer(ServerLevel level, int i, Vec3 at, float yaw) {
 		ReindeerEntity old = reindeer(level, i);
 		if (old != null) old.discard();
+		StoryWorld.purge(level.getServer(), TEAM_TAG + i);
 		ReindeerEntity r = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
 		if (r == null) throw new IllegalStateException("no reindeer");
 		r.snapTo(at.x, at.y, at.z, yaw, 0f);
@@ -319,7 +320,7 @@ public final class Chapter4 {
 				"pip", "But a sleigh's no good without reindeer, and the team scattered when we crashed. FIVE of them!",
 				"pip", "Flurry, Bramble, Nova, Pepper and Sleet. They'll be scared and cold out there...",
 				"chico", "*sniff sniff sniff* ...WOOF!",
-				"pip", "Chico's got their scent! Follow him, big-folk. When you find one, it'll follow you back here.");
+				"pip", "Chico's got their scent! Follow him, big-folk. When you find one, it'll fly back here by itself.");
 	}
 
 	/** Where each lost reindeer stands in its hiding place. */
@@ -442,6 +443,8 @@ public final class Chapter4 {
 			int state = data.flag("ch4_r" + i);
 			ReindeerEntity r = reindeer(level, i);
 			if (r == null) {
+				BlockPos where = data.location("herd" + SPOT_OF[i]);
+				if (!StoryWorld.loadedAt(level, state == HOME || where == null ? s.position() : Vec3.atCenterOf(where))) continue;
 				// lost somehow: back where it was hiding (or by the sleigh, if it was home)
 				BlockPos spot = data.location("herd" + SPOT_OF[i]);
 				if (state == HOME || spot == null) {
@@ -527,7 +530,7 @@ public final class Chapter4 {
 			switch (k) {
 				case 0 -> StoryDirector.say(hero, "herd_pond", false,
 						"pip", "There! On the ice in the middle of the pond! It's Flurry!",
-						"pip", "She's too scared to jump the water. Get over to her and she'll follow you!");
+						"pip", "She's too scared to jump the water. Get over to her and calm her down!");
 				case 1 -> StoryDirector.say(hero, "herd_deer", false,
 						"pip", "A herd of deer... and one of them is NOT a deer. Look for the one with the glowing antlers!");
 				case 2 -> StoryDirector.say(hero, "herd_bear", false,
@@ -569,29 +572,52 @@ public final class Chapter4 {
 		PugEntity chico = Prologue.chico(hero, false);
 		if (chico != null) chico.bark();
 		StoryDirector.say(hero, "herd_found_" + k, false, "pip", switch (k) {
-			case 0 -> "Good girl, Flurry! Come on, back to the sleigh!";
-			case 1 -> "Bramble! I'd know those antlers anywhere. Come on, you!";
-			case 2 -> "The bear's gone! It's okay, Nova, you're safe now.";
-			default -> "Pepper! Sleet! Both of you, snuggled in the hay! Come on, we've got a sleigh to fly!";
+			case 0 -> "Good girl, Flurry! Fly on home to the sleigh, we'll meet you there!";
+			case 1 -> "Bramble! I'd know those antlers anywhere. Off you go, back to the sleigh!";
+			case 2 -> "The bear's gone! It's okay, Nova, you're safe now. Fly home!";
+			default -> "Pepper! Sleet! Both of you, snuggled in the hay! Home to the sleigh, you two!";
 		});
 	}
 
+	/** Ticks each freed reindeer has been flying home. */
+	private static final int[] flyingFor = new int[5];
+
+	/**
+	 * A freed reindeer doesn't trail after you: it springs into the air and flies back to the
+	 * sleigh by itself, leaving a sparkle trail, and waits there in harness.
+	 */
 	private static void tickFollowing(MinecraftServer server, ServerPlayer hero, ServerLevel level, int i, ReindeerEntity r, SleighEntity s) {
-		if (r.distanceToSqr(s) < 10 * 10) {
+		int t = ++flyingFor[i];
+		if (r.distanceToSqr(s) > 12 * 12 && t < 60) {
+			r.setNoGravity(true);
+			r.getNavigation().stop();
+			Vec3 to = s.position().subtract(r.position());
+			Vec3 dir = to.multiply(1, 0, 1).normalize();
+			double climb = t < 25 ? 0.35 : 0.12;
+			Vec3 next = r.position().add(dir.scale(Math.min(0.2 + t * 0.03, 1.4))).add(0, climb, 0);
+			float yaw = (float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG);
+			r.snapTo(next.x, next.y, next.z, yaw, 0f);
+			r.setYHeadRot(yaw);
+			level.sendParticles(ParticleTypes.END_ROD, r.getX(), r.getY() + 0.6, r.getZ(), 2, 0.3, 0.2, 0.3, 0.01);
+			level.sendParticles(ParticleTypes.FIREWORK, r.getX(), r.getY() + 0.3, r.getZ(), 1, 0.2, 0.1, 0.2, 0.01);
+			if (t == 1) r.playSound(ModSounds.REINDEER_JINGLE, 1.5F, 1.2F);
+			return;
+		}
+		if (r.distanceToSqr(s) > 12 * 12) {
+			// out of sight over the snow: it's waiting at the sleigh when you get back
+			flyingFor[i] = 0;
+			StoryData.get(server).setFlag("ch4_r" + i, HOME);
+			r.discard();
+			return;
+		}
+		r.setNoGravity(false);
+		flyingFor[i] = 0;
+		if (r.distanceToSqr(s) < 12 * 12) {
 			StoryData.get(server).setFlag("ch4_r" + i, HOME);
 			r.getNavigation().stop();
 			harness(s, false);
 			r.playSound(ModSounds.REINDEER_JINGLE, 1.0F, 1.0F);
 			level.sendParticles(ParticleTypes.END_ROD, r.getX(), r.getY() + 1.5, r.getZ(), 15, 0.5, 0.6, 0.5, 0.03);
-			return;
-		}
-		double d = r.distanceTo(hero);
-		if (d > 30) {
-			Vec3 back = hero.position().subtract(hero.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
-			r.snapTo(back.x, Prologue.surface(level, Mth.floor(back.x), Mth.floor(back.z)).getY(), back.z, hero.getYRot(), 0f);
-			r.getNavigation().stop();
-		} else if (d > 4 && level.getGameTime() % 10 == i) {
-			r.getNavigation().moveTo(hero, 1.4);
 		}
 	}
 
@@ -621,6 +647,21 @@ public final class Chapter4 {
 					"mechanic", "Did somebody say SLEIGH REPAIR? Cog and Rivet, North Pole Mechanics, at your service!",
 					"pip", "Cog! Rivet! Grab the runners, I'll do the reins. Big-folk, stand back!");
 		}
+		if (t == 60) {
+			for (ElfEntity e : level.getEntities(EntityTypeTest.forClass(ElfEntity.class), e -> e.entityTags().contains(HERD_TAG))) e.startWork(220);
+		}
+		if (t == 170) {
+			// the runners are mended: everyone heaves, and the sleigh rocks back up onto them
+			s.setMode(SleighEntity.MODE_READY);
+			s.shake(16);
+			level.playSound(null, s.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 2.0F, 0.6F);
+			level.playSound(null, s.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.6F, 1.4F);
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState()),
+					s.getX(), s.getY() + 0.2, s.getZ(), 60, 1.6, 0.2, 1.6, 0.15);
+			StoryDirector.say(hero, "repair_heave", false,
+					"mechanic", "Runners are straight! On three... one, two, HEAVE!",
+					"pip", "She's back on her feet! Now the reins and the lantern...");
+		}
 		if (t >= 60 && t <= 260 && t % 8 == 0) {
 			level.playSound(null, s.blockPosition(), t % 16 == 0 ? SoundEvents.ANVIL_USE : SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.7F,
 					0.9F + level.getRandom().nextFloat() * 0.3F);
@@ -632,6 +673,7 @@ public final class Chapter4 {
 		}
 		if (t == 280) {
 			s.setMode(SleighEntity.MODE_READY);
+			for (ElfEntity e : level.getEntities(EntityTypeTest.forClass(ElfEntity.class), e -> e.entityTags().contains(HERD_TAG))) e.stopWork();
 			Vec3 c = s.position();
 			level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 80, 1.5, 1.0, 1.5, 0.15);
 			level.sendParticles(ParticleTypes.FIREWORK, c.x, c.y + 1, c.z, 40, 1.0, 1.0, 1.0, 0.1);
@@ -1122,7 +1164,7 @@ public final class Chapter4 {
 				Vec3 at = land.add(Math.cos(a) * 6, 0, Math.sin(a) * 6);
 				r.snapTo(at.x, Prologue.surface(level, Mth.floor(at.x), Mth.floor(at.z)).getY(), at.z, level.getRandom().nextFloat() * 360f, 0f);
 				r.setNoGravity(false);
-				r.setNoAi(false);
+				r.setNoAi(true);     // they rest by the sleigh: no trailing (and jingling) after the hero
 			}
 			removeShadow();
 			for (AuroraWispEntity w : level.getEntities(EntityTypeTest.forClass(AuroraWispEntity.class), w -> w.entityTags().contains(FLIGHT_TAG))) {
@@ -1242,6 +1284,7 @@ public final class Chapter4 {
 		boulder = null;
 		if (fragment != null) fragment.discard();
 		fragment = null;
+		StoryWorld.purge(server, HERD_TAG, FLIGHT_TAG);
 		for (ServerLevel level : server.getAllLevels()) {
 			List<Entity> gone = new ArrayList<>();
 			for (Entity e : level.getAllEntities()) {

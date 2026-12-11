@@ -276,6 +276,7 @@ public final class FinaleBoss {
 		beatTicks = 0;
 		ServerLevel level = StoryDirector.world(server);
 		StoryData data = StoryData.get(server);
+		StoryWorld.purge(server, KRAMPUS_TAG);
 		for (Mob m : Finale.finaleMobs(level, KRAMPUS_TAG)) m.discard();
 		IceFortress f = setUp(server, hero, jumped);
 		for (int i = 0; i < 3; i++) {
@@ -358,6 +359,7 @@ public final class FinaleBoss {
 			if (k != null) k.setHealth(k.getMaxHealth() / 2f);
 		}
 		data.setFlag("fin_wave", 0);
+		StoryWorld.purge(server, WAVE_TAG);
 		for (Mob m : Finale.finaleMobs(level, WAVE_TAG)) m.discard();
 		if (k != null) {
 			leap(level, k, f.perch());
@@ -475,6 +477,7 @@ public final class FinaleBoss {
 			data.setFlag("fin_wave", WAVES + 1);
 			if (k != null) k.setHealth(k.getMaxHealth() / 3f - 1);
 		}
+		StoryWorld.purge(server, WAVE_TAG);
 		for (Mob m : Finale.finaleMobs(level, WAVE_TAG)) m.discard();
 		data.setFlag("fin_shields", SHIELDS);
 		if (k != null) {
@@ -556,7 +559,9 @@ public final class FinaleBoss {
 		backOnRoof(server, hero, false);
 		KrampusEntity k = krampus(server);
 		if (k == null) {
-			// gone missing somehow (unloaded, a command): put him back
+			// gone missing somehow (a command): put him back. Unloaded isn't missing.
+			if (!StoryWorld.loadedAt(level, f.roofMiddle())) return;
+			StoryWorld.purge(server, KRAMPUS_TAG);
 			setUp(server, hero, false);
 			return;
 		}
@@ -622,6 +627,7 @@ public final class FinaleBoss {
 			IceFortress f = setUp(server, hero, true);
 			shatterAll(server, f);
 		}
+		StoryWorld.purge(server, WAVE_TAG);
 		for (Mob m : Finale.finaleMobs(level, WAVE_TAG)) m.discard();
 		KrampusEntity k = krampus(server);
 		if (k != null) {
@@ -719,6 +725,7 @@ public final class FinaleBoss {
 	// ================================================================== clean-up
 
 	static void cleanUp(MinecraftServer server) {
+		StoryWorld.purge(server, KRAMPUS_TAG, WAVE_TAG);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (KrampusEntity k : level.getEntities(EntityTypeTest.forClass(KrampusEntity.class), k -> k.entityTags().contains(KRAMPUS_TAG))) k.discard();
 		}

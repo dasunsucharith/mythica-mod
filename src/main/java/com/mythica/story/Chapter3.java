@@ -246,7 +246,16 @@ public final class Chapter3 {
 		TinselHollow h = hollow(server);
 		boolean far = h != null && hero.level() == level && Prologue.horizontalDistance(hero.position(), h.center) > 800;
 		if (h == null || far) {
-			BlockPos site = Prologue.chooseSite(level, hero, HOLLOW_DISTANCE);
+			// somewhere lovely, well away from the Yeti's peak and the goblins' cave
+			List<BlockPos> avoid = new java.util.ArrayList<>();
+			for (String k : new String[] {"peak", "cave"}) {
+				BlockPos b = data.location(k);
+				if (b != null) avoid.add(b);
+			}
+			BlockPos cal = data.location("calendar");
+			Vec3 from = cal != null && Prologue.horizontalDistance(hero.position(), cal) < 600 ? Vec3.atCenterOf(cal) : hero.position();
+			BlockPos site = Prologue.chooseSiteAway(level, from, HOLLOW_DISTANCE, avoid, 380,
+					java.util.Set.of("frosted_forest", "snowfields"), TinselHollow.RADIUS);
 			data.setLocation("hollow", site.below());
 			h = hollow(server);
 			rebuild = true;
@@ -421,7 +430,8 @@ public final class Chapter3 {
 		}
 		if (wave == 0) return;
 		List<? extends Mob> raiders = raiders(level);
-		// stragglers stuck outside: nudge them toward the hero
+		// stragglers stuck outside: nudge them toward the hero (and out of any hole they fell in)
+		if (beatTicks % 40 == 0) StoryWorld.rescueStragglers(level, raiders, h.gateOutside(), 3);
 		if (beatTicks % 60 == 0) {
 			for (Mob m : raiders) {
 				if (m.getTarget() == null) m.setTarget(hero);
@@ -531,7 +541,7 @@ public final class Chapter3 {
 		beatTicks++;
 		GoblinChiefEntity chief = storyChief(level);
 		if (chiefBeatenAt < 0) {
-			if (chief == null && beatTicks > 40) {
+			if (chief == null && beatTicks > 40 && StoryWorld.loadedAt(level, h.square())) {
 				enterChief(server, hero, false);          // lost him somehow: he comes again
 				return;
 			}
@@ -843,6 +853,7 @@ public final class Chapter3 {
 	private static void removeStoryMobs(MinecraftServer server, @Nullable ServerPlayer hero) {
 		removeShadow();
 		Chapter1.removeStoryGoblins(server, hero);
+		StoryWorld.purge(server, HOLLOW_TAG);
 		for (ServerLevel level : server.getAllLevels()) {
 			for (Entity e : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.entityTags().contains(HOLLOW_TAG))) {
 				e.discard();

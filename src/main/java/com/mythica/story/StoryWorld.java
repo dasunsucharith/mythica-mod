@@ -259,11 +259,82 @@ public final class StoryWorld extends SavedData {
 	}
 
 	private static final List<Entity> STALE = new ArrayList<>();
+	private static final String BORN = "mythica_born_";
+
+	/**
+	 * Clears out the story mobs with any of these tags: the ones loaded now go at once, and any
+	 * left behind in unloaded chunks (the hero died and respawned far away, say) go the moment
+	 * their chunk loads again, so a fight that starts over never ends up with two of everything.
+	 */
+	public static void purge(MinecraftServer server, String... tags) {
+		int now = seconds(server);
+		StoryData data = StoryData.get(server);
+		for (String tag : tags) data.setFlag("purge:" + tag, now);
+	}
+
+	/**
+	 * Keeps a fight finishable: any of these mobs that fell into a hole or cave (well under the
+	 * ground) climbs back out at the nearest of {@code exits}, and once only a few are left they
+	 * glow so the hero can find them.
+	 */
+	public static void rescueStragglers(ServerLevel level, List<? extends net.minecraft.world.entity.Mob> mobs,
+			List<net.minecraft.world.phys.Vec3> exits, int glowWhenLeft) {
+		for (net.minecraft.world.entity.Mob m : mobs) {
+			if (mobs.size() <= glowWhenLeft && !m.hasGlowingTag()) m.setGlowingTag(true);
+			int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getBlockX(), m.getBlockZ());
+			if (m.getY() > ground - 4 || exits.isEmpty()) continue;
+			net.minecraft.world.phys.Vec3 best = exits.getFirst();
+			for (net.minecraft.world.phys.Vec3 e : exits) if (e.distanceToSqr(m.position()) < best.distanceToSqr(m.position())) best = e;
+			int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(best.x), net.minecraft.util.Mth.floor(best.z));
+			m.snapTo(best.x, y, best.z, m.getYRot(), 0f);
+			m.getNavigation().stop();
+			m.fallDistance = 0;
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, best.x, y + 0.5, best.z, 10, 0.3, 0.4, 0.3, 0.02);
+		}
+	}
+
+	/** Whether mobs around here are loaded (so "not found" really means gone, not just unloaded). */
+	public static boolean loadedAt(ServerLevel level, net.minecraft.world.phys.Vec3 at) {
+		return level.isPositionEntityTicking(BlockPos.containing(at));
+	}
+
+	private static int seconds(MinecraftServer server) {
+		return (int) (server.overworld().getGameTime() / 20L);
+	}
+
+	/** Story mobs get a birth stamp; one born before its tag was last purged is a leftover. */
+	private static boolean leftoverFromPurge(Entity e, MinecraftServer server) {
+		if (!(e instanceof net.minecraft.world.entity.Mob)) return false;
+		Set<String> tags = e.entityTags();
+		int born = -1;
+		boolean story = false;
+		for (String t : tags) {
+			if (t.startsWith(BORN)) {
+				try {
+					born = Integer.parseInt(t.substring(BORN.length()));
+				} catch (NumberFormatException ignored) {
+				}
+			} else if (t.startsWith("mythica")) {
+				story = true;
+			}
+		}
+		if (!story) return false;
+		if (born < 0) {
+			e.addTag(BORN + seconds(server));
+			return false;
+		}
+		StoryData data = StoryData.get(server);
+		for (String t : tags) {
+			if (data.flag("purge:" + t) > born) return true;
+		}
+		return false;
+	}
 
 	public static void init() {
 		// A story character that was in an unloaded chunk during the reset leaves when it loads.
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (StoryData.get(level.getServer()).beat() == StoryBeat.NOT_STARTED && storyEntity(entity)) STALE.add(entity);
+			else if (leftoverFromPurge(entity, level.getServer())) STALE.add(entity);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (STALE.isEmpty()) return;

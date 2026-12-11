@@ -328,6 +328,7 @@ public final class Finale {
 		ServerLevel level = StoryDirector.world(server);
 		IceFortress f = fortress(server, hero);
 		if (jumped) jumpSetup(server, hero, f, f.tunnelInside());
+		StoryWorld.purge(server, GOBLIN_TAG);
 		for (Mob m : finaleMobs(level, GOBLIN_TAG)) m.discard();
 		for (BlockPos b : f.barracks()) {
 			for (int k = 0; k < 4; k++) {
@@ -353,6 +354,7 @@ public final class Finale {
 		beatTicks++;
 		IceFortress f = fortress(server, hero);
 		List<Mob> goblins = finaleMobs(level, GOBLIN_TAG);
+		if (beatTicks % 40 == 0) StoryWorld.rescueStragglers(level, goblins, List.of(f.doorFront(), f.tunnelInside()), 2);
 		for (Mob g : goblins) {
 			if (g.distanceTo(hero) < 20 && g.getTarget() == null) g.setTarget(hero);
 			lastGoblin = g.position();
@@ -421,6 +423,7 @@ public final class Finale {
 			jumpSetup(server, hero, f, f.doorFront());
 			for (BlockPos b : f.keepDoor()) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
 		}
+		StoryWorld.purge(server, GOBLIN_TAG);
 		for (Mob m : finaleMobs(level, GOBLIN_TAG)) m.discard();
 		spawnCaptives(server, f);
 		StoryData.get(server).setFlag("fin_guards", 0);
@@ -586,6 +589,7 @@ public final class Finale {
 
 	private static void windUpNutcracker(MinecraftServer server, ServerPlayer hero, IceFortress f) {
 		ServerLevel level = StoryDirector.world(server);
+		StoryWorld.purge(server, TAG + "_nutcracker");
 		for (Mob m : finaleMobs(level, TAG + "_nutcracker")) m.discard();
 		NutcrackerEntity n = ModEntities.NUTCRACKER.create(level, EntitySpawnReason.EVENT);
 		if (n == null) return;
@@ -635,7 +639,9 @@ public final class Finale {
 		StoryData data = StoryData.get(server);
 		if (level.getGameTime() % 10 != 0) return;
 		List<Mob> friends = new ArrayList<>();
-		for (int i : new int[] {WICK, TINKER}) {
+		// only who's needed tags along: Wick (for his lamps) and the Nutcracker (for the fighting);
+		// Grandpa Tinker waits by his cell until the roof
+		for (int i : new int[] {WICK}) {
 			if (data.flag("fin_cage" + i) == 0) continue;
 			if (i == WICK && lightT >= 0) continue;
 			ElfEntity e = elf(level, i);
@@ -817,6 +823,7 @@ public final class Finale {
 	}
 
 	static void removeFinaleMobs(MinecraftServer server) {
+		StoryWorld.purge(server, TAG);
 		for (ServerLevel level : server.getAllLevels()) {
 			List<Entity> gone = new ArrayList<>();
 			for (Entity e : level.getAllEntities()) {
