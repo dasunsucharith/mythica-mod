@@ -42,6 +42,9 @@ public final class StoryClient {
 	public static boolean hideTracker;
 	public static boolean hideDialogue;
 
+	/** Items under the objective; a leading '+' means done. */
+	public static String[] checklist = new String[0];
+
 	private StoryClient() {
 	}
 
@@ -57,6 +60,7 @@ public final class StoryClient {
 				}
 			}
 			beat = newBeat;
+			checklist = payload.checklist().isEmpty() ? new String[0] : payload.checklist().split(";");
 		});
 		ClientPlayNetworking.registerGlobalReceiver(TitleCard.TYPE, (payload, context) -> {
 			cardTitle = payload.title();

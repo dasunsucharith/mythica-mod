@@ -53,8 +53,10 @@ public final class StoryHud {
 		float age = StoryClient.ticks - StoryClient.objectiveChangedAt + partial;
 		Component header = Component.literal("✦ " + beat.chapter.label.toUpperCase()).withStyle(ChatFormatting.BOLD);
 		Component objective = Component.literal("▸ " + beat.objective);
+		String[] list = StoryClient.checklist;
 		int w = Math.max(font.width(header), font.width(objective)) + 14;
-		int h = 28;
+		for (String item : list) w = Math.max(w, font.width("   ✔ " + item.substring(1)) + 14);
+		int h = 28 + (list.length == 0 ? 0 : list.length * 10 + 2);
 		// Slides in from the left when the objective changes.
 		float slide = Mth.clamp(age / 10f, 0f, 1f);
 		slide = 1f - (1f - slide) * (1f - slide);
@@ -71,6 +73,11 @@ public final class StoryHud {
 		}
 		g.text(font, header, x + 7, y + 5, headerColor);
 		g.text(font, objective, x + 7, y + 16, 0xFFF2F2F2);
+		for (int i = 0; i < list.length; i++) {
+			boolean done = list[i].startsWith("+");
+			Component line = Component.literal((done ? "   ✔ " : "   ☐ ") + list[i].substring(1));
+			g.text(font, line, x + 7, y + 28 + i * 10, done ? 0xFF7CD67C : 0xFFBBBBBB);
+		}
 	}
 
 	// ------------------------------------------------------------------ title card

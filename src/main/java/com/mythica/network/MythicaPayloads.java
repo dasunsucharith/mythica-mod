@@ -105,12 +105,15 @@ public final class MythicaPayloads {
 
 	/**
 	 * Where the story is, for the tracker. {@code beat} is a StoryBeat index; the client
-	 * looks up the objective text itself.
+	 * looks up the objective text itself. {@code checklist} is an optional list under the
+	 * objective ("+Flurry;-Bramble;..."; + is done), empty for none.
 	 */
-	public record StorySync(int beat) implements CustomPacketPayload {
+	public record StorySync(int beat, String checklist) implements CustomPacketPayload {
 		public static final Type<StorySync> TYPE = new Type<>(Mythica.id("story_sync"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, StorySync> CODEC =
-				StreamCodec.composite(ByteBufCodecs.VAR_INT, StorySync::beat, StorySync::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, StorySync> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, StorySync::beat,
+				ByteBufCodecs.STRING_UTF8, StorySync::checklist,
+				StorySync::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

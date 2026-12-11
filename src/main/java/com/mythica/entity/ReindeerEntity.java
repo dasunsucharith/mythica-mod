@@ -276,7 +276,7 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 		if (this.isInjured()) {
 			if (!isTreat(stack)) {
 				if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp) {
-					sp.sendOverlayMessage(Component.literal(NAME + " is hurt... maybe a carrot or a cookie would help her.")
+					sp.sendOverlayMessage(Component.literal(this.getName().getString() + " is hurt... maybe a carrot or a cookie would help her.")
 							.withStyle(ChatFormatting.GOLD));
 				}
 				return hand == InteractionHand.MAIN_HAND ? InteractionResult.SUCCESS : InteractionResult.PASS;
@@ -305,7 +305,7 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 				this.entityData.set(DATA_STAYING, stay);
 				this.act(Act.NUZZLE);
 				this.playSound(ModSounds.REINDEER_AMBIENT, 1.0F, 1.1F);
-				sp.sendOverlayMessage(Component.literal(stay ? NAME + " will wait here." : NAME + " will follow you.")
+				sp.sendOverlayMessage(Component.literal(stay ? this.getName().getString() + " will wait here." : this.getName().getString() + " will follow you.")
 						.withStyle(ChatFormatting.GOLD));
 			}
 			return InteractionResult.SUCCESS;
@@ -339,7 +339,7 @@ public class ReindeerEntity extends PathfinderMob implements GeoEntity, PlayerRi
 		}
 		this.happyLater = Act.GET_UP.ticks;
 		if (player instanceof ServerPlayer sp) {
-			sp.sendSystemMessage(Component.literal("✦ " + NAME + " is back on her hooves! She'll follow you now. ")
+			sp.sendSystemMessage(Component.literal("✦ " + this.getName().getString() + " is back on her hooves! She'll follow you now. ")
 					.withStyle(ChatFormatting.GOLD)
 					.append(Component.literal("(Use: ride  ·  Sneak + use: stay/follow  ·  hold Space while riding: magic leap)")
 							.withStyle(ChatFormatting.GRAY)));

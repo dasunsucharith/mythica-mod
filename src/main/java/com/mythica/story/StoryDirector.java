@@ -117,7 +117,7 @@ public final class StoryDirector {
 			if (!alive && newPlayer.getUUID().equals(StoryData.get(newPlayer.level().getServer()).hero())) pendingRespawn = true;
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-				sender.sendPacket(new StorySync(StoryData.get(server).beat().ordinal())));
+				sender.sendPacket(syncPacket(server)));
 		ServerPlayNetworking.registerGlobalReceiver(DialogueDone.TYPE, (payload, context) -> {
 			MinecraftServer server = context.server();
 			BeatHandler handler = HANDLERS.get(StoryData.get(server).beat());
@@ -351,7 +351,20 @@ public final class StoryDirector {
 	// ------------------------------------------------------------------ talking to clients
 
 	public static void syncAll(MinecraftServer server) {
-		broadcast(server, new StorySync(beat(server).ordinal()));
+		broadcast(server, syncPacket(server));
+	}
+
+	/** Beats with a checklist under the objective (e.g. the five reindeer); call {@link #syncAll} when it changes. */
+	private static final Map<StoryBeat, java.util.function.Function<MinecraftServer, String>> CHECKLISTS = new EnumMap<>(StoryBeat.class);
+
+	public static void checklist(StoryBeat beat, java.util.function.Function<MinecraftServer, String> list) {
+		CHECKLISTS.put(beat, list);
+	}
+
+	private static StorySync syncPacket(MinecraftServer server) {
+		StoryBeat beat = beat(server);
+		var list = CHECKLISTS.get(beat);
+		return new StorySync(beat.ordinal(), list == null ? "" : list.apply(server));
 	}
 
 	public static void broadcast(MinecraftServer server, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {

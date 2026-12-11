@@ -109,6 +109,16 @@ public final class Chapter4 {
 	}
 
 	public static void register() {
+		// the tracker lists the five reindeer and ticks each one off as you find it
+		StoryDirector.checklist(StoryBeat.SLEIGH_HERD, server -> {
+			StoryData data = StoryData.get(server);
+			StringBuilder b = new StringBuilder();
+			for (int i = 0; i < NAMES.length; i++) {
+				if (i > 0) b.append(';');
+				b.append(data.flag("ch4_r" + i) == LOST ? '-' : '+').append(NAMES[i]);
+			}
+			return b.toString();
+		});
 		StoryDirector.handle(StoryBeat.SLEIGH_HERD, new StoryDirector.BeatHandler() {
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -307,6 +317,7 @@ public final class Chapter4 {
 		}
 		for (int i = 0; i < NAMES.length; i++) {
 			data.setFlag("ch4_r" + i, LOST);
+			StoryDirector.syncAll(server);
 			BlockPos spot = data.location("herd" + SPOT_OF[i]);
 			Vec3 at = lostSpot(level, i, spot);
 			spawnReindeer(level, i, at, level.getRandom().nextFloat() * 360f);
@@ -556,6 +567,7 @@ public final class Chapter4 {
 		for (int j = 0; j < NAMES.length; j++) {
 			if (SPOT_OF[j] == k && data.flag("ch4_r" + j) == LOST) {
 				data.setFlag("ch4_r" + j, FOLLOWING);
+				StoryDirector.syncAll(server);
 				ReindeerEntity rj = j == i ? r : reindeer(level, j);
 				if (rj != null) {
 					rj.setNoAi(false);
