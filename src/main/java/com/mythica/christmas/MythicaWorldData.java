@@ -15,7 +15,8 @@ public class MythicaWorldData extends SavedData {
 			Codec.LONG.optionalFieldOf("snow_cleanup_until", 0L).forGetter(d -> d.snowCleanupUntil),
 			net.minecraft.core.BlockPos.CODEC.optionalFieldOf("waystation").forGetter(d -> java.util.Optional.ofNullable(d.waystation)),
 			Codec.BOOL.optionalFieldOf("waystation_built", false).forGetter(d -> d.waystationBuilt),
-			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("pip_maps", java.util.Map.of()).forGetter(d -> d.pipMaps)
+			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("pip_maps", java.util.Map.of()).forGetter(d -> d.pipMaps),
+			Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("discovered", java.util.Map.of()).forGetter(d -> d.discovered)
 	).apply(i, MythicaWorldData::new));
 
 	private static final SavedDataType<MythicaWorldData> TYPE =
@@ -33,11 +34,27 @@ public class MythicaWorldData extends SavedData {
 	private final java.util.Map<String, Integer> pipMaps;
 
 	public MythicaWorldData() {
-		this(false, 0L, java.util.Optional.empty(), false, java.util.Map.of());
+		this(false, 0L, java.util.Optional.empty(), false, java.util.Map.of(), java.util.Map.of());
+	}
+
+	/** Structures found with Pip's Map, per dimension ("x,z,structure id"). */
+	private final java.util.Map<String, java.util.List<String>> discovered;
+
+	public java.util.List<String> discovered(String dimension) {
+		return this.discovered.getOrDefault(dimension, java.util.List.of());
+	}
+
+	public void addDiscovered(String dimension, String entry) {
+		java.util.List<String> list = this.discovered.computeIfAbsent(dimension, k -> new java.util.ArrayList<>());
+		list.add(entry);
+		if (list.size() > 64) list.removeFirst();
+		this.setDirty();
 	}
 
 	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil, java.util.Optional<net.minecraft.core.BlockPos> waystation, boolean built,
-			java.util.Map<String, Integer> pipMaps) {
+			java.util.Map<String, Integer> pipMaps, java.util.Map<String, java.util.List<String>> discovered) {
+		this.discovered = new java.util.HashMap<>();
+		discovered.forEach((k, v) -> this.discovered.put(k, new java.util.ArrayList<>(v)));
 		this.pipMaps = new java.util.HashMap<>(pipMaps);
 		this.christmasMode = christmasMode;
 		this.snowCleanupUntil = snowCleanupUntil;

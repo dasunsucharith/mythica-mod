@@ -57,8 +57,16 @@ public final class PipsMap {
 	/** What's on each map right now (map id -> signature), so markers are only redrawn when they change. */
 	private static final Map<Integer, String> drawn = new HashMap<>();
 
-	private record Marker(String id, BlockPos pos, Holder<MapDecorationType> type, String name) {
+	/** A marker. {@code type} null: not drawn (a player, only there so the map zooms out to include them). {@code fit}: the map makes room for it. */
+	private record Marker(String id, BlockPos pos, @Nullable Holder<MapDecorationType> type, String name, boolean fit) {
+		Marker(String id, BlockPos pos, Holder<MapDecorationType> type, String name) {
+			this(id, pos, type, name, true);
+		}
 	}
+
+	/** Seconds each player has been without their map (it flies back after a while). */
+	private static final Map<java.util.UUID, Integer> missing = new HashMap<>();
+	private static final int RETURN_AFTER = 15;
 
 	private PipsMap() {
 	}
@@ -92,11 +100,21 @@ public final class PipsMap {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			// it draws the land around you as you go, even tucked away in your pack
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) fillIn(server, player);
 			if (server.getTickCount() % 20 != 7) return;
-			for (ServerLevel level : new ServerLevel[] {server.overworld(), server.getLevel(NorthPole.LEVEL)}) {
-				if (level != null) refresh(server, level);
+			for (ServerLevel level : server.getAllLevels()) refresh(server, level);
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				tickPlayer(server, player);
+				discover(server, player);
 			}
-			for (ServerPlayer player : server.getPlayerList().getPlayers()) tickPlayer(server, player);
+		});
+		// it can't be burned, blown up or left to despawn
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.item.ItemEntity item && is(item.getItem())) {
+				item.setPermanentlyInvulnerable(true);
+				item.setUnlimitedLifetime();
+			}
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			boolean had = oldPlayer.entityTags().contains(HAS_TAG) || newPlayer.entityTags().contains(HAS_TAG);
@@ -143,10 +161,29 @@ public final class PipsMap {
 		}
 		if (found) {
 			player.addTag(HAS_TAG);
+			missing.remove(player.getUUID());
+			return;
+		}
+		if (player.entityTags().contains(HAS_TAG)) {
+			// lost (fell into the void, left behind...): it finds its way back. Not while it's lying close by.
+			if (player.isSpectator() || !player.isAlive()) return;
+			boolean nearby = !player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+					player.getBoundingBox().inflate(32), e -> is(e.getItem())).isEmpty();
+			int n = nearby ? 0 : missing.getOrDefault(player.getUUID(), 0) + 1;
+			missing.put(player.getUUID(), n);
+			if (n >= RETURN_AFTER) {
+				missing.remove(player.getUUID());
+				player.getInventory().add(create(server, player.level().dimension()));
+				((ServerLevel) player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+						player.getX(), player.getY() + 1, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+				player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+						net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.2F);
+				player.sendSystemMessage(Component.literal("✦ Pip's Map flutters back into your pack. It always finds its way home!")
+						.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+			}
 			return;
 		}
 		// the story's hero gets one from Pip when they meet (if the welcome gift didn't bring one)
-		if (player.entityTags().contains(HAS_TAG)) return;
 		StoryBeat beat = StoryDirector.beat(server);
 		if (beat.ordinal() <= StoryBeat.MEET_PIP.ordinal() || StoryDirector.isComplete(server)) return;
 		if (!player.getUUID().equals(StoryData.get(server).hero())) return;
@@ -168,7 +205,11 @@ public final class PipsMap {
 			list.add(new Marker("portal" + i, portals.get(i), MapDecorationTypes.PURPLE_BANNER,
 					NorthPole.is(level) ? "Portal Home" : "North Pole Portal"));
 		}
-		if (!NorthPole.is(level)) {
+		// everyone carrying the map: it zooms out to keep them on it
+		for (ServerPlayer p : level.players()) {
+			if (holds(p)) list.add(new Marker("you_" + p.getUUID(), p.blockPosition(), null, "", true));
+		}
+		if (level.dimension() == Level.OVERWORLD) {
 			BlockPos way = MythicaWorldData.get(server).waystation();
 			if (way != null) {
 				// the place to head for until you've built a portal
@@ -177,7 +218,7 @@ public final class PipsMap {
 			}
 			return list;
 		}
-		if (StoryDirector.world(server) != level) return list;
+		if (!NorthPole.is(level) || StoryDirector.world(server) != level) return list;
 		String goal = story ? goal(beat) : null;
 		place(list, data, "calendar", MapDecorationTypes.GREEN_BANNER, "Advent Calendar", goal);
 		place(list, data, "crash", MapDecorationTypes.RED_BANNER, "Santa's Sleigh", goal);
@@ -214,6 +255,87 @@ public final class PipsMap {
 		};
 	}
 
+	// ------------------------------------------------------------------ magic
+
+	/** Draws the land around a player carrying the map (vanilla only does that while it's in your hand). */
+	private static void fillIn(MinecraftServer server, ServerPlayer player) {
+		if (player.isSpectator() || is(player.getMainHandItem()) || is(player.getOffhandItem()) || !holds(player)) return;
+		MapId id = mapFor(server, player.level().dimension());
+		MapItemSavedData data = id == null ? null : server.overworld().getMapData(id);
+		if (data != null) ((MapItem) Items.FILLED_MAP).update(player.level(), player, data);
+	}
+
+	/** Walk into a village, temple, mansion...: it goes on the map. */
+	private static void discover(MinecraftServer server, ServerPlayer player) {
+		if (player.isSpectator() || !holds(player)) return;
+		ServerLevel level = (ServerLevel) player.level();
+		var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), h -> true);
+		if (start == null || !start.isValid()) return;
+		var key = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(start.getStructure());
+		if (key == null) return;
+		BlockPos c = start.getBoundingBox().getCenter();
+		String dim = level.dimension().identifier().toString();
+		MythicaWorldData world = MythicaWorldData.get(server);
+		for (String e : world.discovered(dim)) {
+			String[] p = e.split(",", 3);
+			if (p[2].equals(key.toString()) && Math.abs(Integer.parseInt(p[0]) - c.getX()) < 48 && Math.abs(Integer.parseInt(p[1]) - c.getZ()) < 48) return;
+		}
+		world.addDiscovered(dim, c.getX() + "," + c.getZ() + "," + key);
+		player.sendSystemMessage(Component.literal("✦ Pip's Map: " + label(key.getPath()) + " marked.").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+		level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.4F);
+	}
+
+	private static List<Marker> discovered(MinecraftServer server, ServerLevel level) {
+		List<Marker> list = new ArrayList<>();
+		int i = 0;
+		for (String e : MythicaWorldData.get(server).discovered(level.dimension().identifier().toString())) {
+			String[] p = e.split(",", 3);
+			String path = net.minecraft.resources.Identifier.parse(p[2]).getPath();
+			list.add(new Marker("found" + i++, new BlockPos(Integer.parseInt(p[0]), 64, Integer.parseInt(p[1])), icon(path), label(path), false));
+		}
+		return list;
+	}
+
+	private static Holder<MapDecorationType> icon(String path) {
+		if (path.startsWith("village_desert")) return MapDecorationTypes.DESERT_VILLAGE;
+		if (path.startsWith("village_plains")) return MapDecorationTypes.PLAINS_VILLAGE;
+		if (path.startsWith("village_savanna")) return MapDecorationTypes.SAVANNA_VILLAGE;
+		if (path.startsWith("village_snowy")) return MapDecorationTypes.SNOWY_VILLAGE;
+		if (path.startsWith("village_taiga")) return MapDecorationTypes.TAIGA_VILLAGE;
+		return switch (path) {
+			case "desert_pyramid" -> MapDecorationTypes.DESERT_PYRAMID;
+			case "jungle_pyramid" -> MapDecorationTypes.JUNGLE_TEMPLE;
+			case "swamp_hut" -> MapDecorationTypes.SWAMP_HUT;
+			case "mansion" -> MapDecorationTypes.WOODLAND_MANSION;
+			case "monument" -> MapDecorationTypes.OCEAN_MONUMENT;
+			case "trial_chambers" -> MapDecorationTypes.TRIAL_CHAMBERS;
+			case "ancient_city" -> MapDecorationTypes.ANCIENT_CITY;
+			case "mineshaft", "mineshaft_mesa" -> MapDecorationTypes.MINESHAFT;
+			default -> MapDecorationTypes.TARGET_POINT;
+		};
+	}
+
+	/** "village_plains" -> "Village", "desert_pyramid" -> "Desert Pyramid", "jungle_pyramid" -> "Jungle Temple"... */
+	private static String label(String path) {
+		if (path.startsWith("village_")) return "Village";
+		if (path.startsWith("ruined_portal")) return "Ruined Portal";
+		if (path.startsWith("shipwreck")) return "Shipwreck";
+		if (path.startsWith("ocean_ruin")) return "Ocean Ruin";
+		if (path.startsWith("mineshaft")) return "Mineshaft";
+		if (path.equals("jungle_pyramid")) return "Jungle Temple";
+		if (path.equals("mansion")) return "Woodland Mansion";
+		if (path.equals("monument")) return "Ocean Monument";
+		if (path.equals("fortress")) return "Nether Fortress";
+		if (path.equals("end_city")) return "End City";
+		StringBuilder b = new StringBuilder();
+		for (String w : path.split("_")) {
+			if (w.isEmpty()) continue;
+			if (!b.isEmpty()) b.append(' ');
+			b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+		}
+		return b.toString();
+	}
+
 	// ------------------------------------------------------------------ the map itself
 
 	private static @Nullable MapId mapFor(MinecraftServer server, ResourceKey<Level> dimension) {
@@ -237,8 +359,9 @@ public final class PipsMap {
 			drawn.remove(id.id());
 			if (data == null) return;
 		}
+		markers.addAll(discovered(server, level));
 		StringBuilder sig = new StringBuilder();
-		for (Marker m : markers) sig.append(m.id).append(m.pos.getX()).append(',').append(m.pos.getZ()).append(m.type.getRegisteredName()).append(';');
+		for (Marker m : markers) if (m.type != null) sig.append(m.id).append(m.pos.getX()).append(',').append(m.pos.getZ()).append(m.type.getRegisteredName()).append(';');
 		String s = sig.toString();
 		if (s.equals(drawn.get(id.id()))) return;
 		drawn.put(id.id(), s);
@@ -247,6 +370,7 @@ public final class PipsMap {
 			if (key.startsWith(PREFIX)) access.mythica$removeDecoration(key);
 		}
 		for (Marker m : markers) {
+			if (m.type == null) continue;
 			access.mythica$addDecoration(m.type, level, PREFIX + m.id, m.pos.getX() + 0.5, m.pos.getZ() + 0.5, 180.0, Component.literal(m.name));
 		}
 	}
@@ -259,6 +383,7 @@ public final class PipsMap {
 	private static boolean fits(int cx, int cz, int scale, List<Marker> markers) {
 		int half = 64 << scale, margin = 6 << scale;
 		for (Marker m : markers) {
+			if (!m.fit) continue;
 			if (Math.abs(m.pos.getX() - cx) > half - margin || Math.abs(m.pos.getZ() - cz) > half - margin) return false;
 		}
 		return true;
@@ -271,12 +396,13 @@ public final class PipsMap {
 	private static int[] choose(ServerLevel level, List<Marker> markers) {
 		int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
 		for (Marker m : markers) {
+			if (!m.fit) continue;
 			minX = Math.min(minX, m.pos.getX());
 			maxX = Math.max(maxX, m.pos.getX());
 			minZ = Math.min(minZ, m.pos.getZ());
 			maxZ = Math.max(maxZ, m.pos.getZ());
 		}
-		if (markers.isEmpty()) {
+		if (minX == Integer.MAX_VALUE) {
 			BlockPos at = level.players().isEmpty() ? BlockPos.ZERO : level.players().getFirst().blockPosition();
 			minX = maxX = at.getX();
 			minZ = maxZ = at.getZ();
@@ -289,6 +415,7 @@ public final class PipsMap {
 		// too spread out: centre on what matters most (where to go next, then a portal, then the waystation)
 		for (String first : new String[] {"!x", "portal", "waystation"}) {
 			for (Marker m : markers) {
+				if (m.type == null) continue;
 				if (first.equals("!x") ? m.type == MapDecorationTypes.RED_X : m.id.startsWith(first)) return grid(m.pos.getX(), m.pos.getZ(), 4);
 			}
 		}
