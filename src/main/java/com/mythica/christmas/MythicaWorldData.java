@@ -12,7 +12,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class MythicaWorldData extends SavedData {
 	private static final Codec<MythicaWorldData> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("christmas_mode", false).forGetter(d -> d.christmasMode),
-			Codec.LONG.optionalFieldOf("snow_cleanup_until", 0L).forGetter(d -> d.snowCleanupUntil)
+			Codec.LONG.optionalFieldOf("snow_cleanup_until", 0L).forGetter(d -> d.snowCleanupUntil),
+			net.minecraft.core.BlockPos.CODEC.optionalFieldOf("waystation").forGetter(d -> java.util.Optional.ofNullable(d.waystation)),
+			Codec.BOOL.optionalFieldOf("waystation_built", false).forGetter(d -> d.waystationBuilt)
 	).apply(i, MythicaWorldData::new));
 
 	private static final SavedDataType<MythicaWorldData> TYPE =
@@ -22,13 +24,33 @@ public class MythicaWorldData extends SavedData {
 	/** Overworld game time until which leftover Christmas snow keeps melting (0 = not started yet). */
 	private long snowCleanupUntil;
 
+	/** Where Pip's Waystation is (the hut the welcome gift's map points to); null until chosen. */
+	private net.minecraft.core.BlockPos waystation;
+	private boolean waystationBuilt;
+
 	public MythicaWorldData() {
-		this(false, 0L);
+		this(false, 0L, java.util.Optional.empty(), false);
 	}
 
-	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil) {
+	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil, java.util.Optional<net.minecraft.core.BlockPos> waystation, boolean built) {
 		this.christmasMode = christmasMode;
 		this.snowCleanupUntil = snowCleanupUntil;
+		this.waystation = waystation.orElse(null);
+		this.waystationBuilt = built;
+	}
+
+	public net.minecraft.core.BlockPos waystation() {
+		return this.waystation;
+	}
+
+	public boolean waystationBuilt() {
+		return this.waystationBuilt;
+	}
+
+	public void setWaystation(net.minecraft.core.BlockPos pos, boolean built) {
+		this.waystation = pos;
+		this.waystationBuilt = built;
+		this.setDirty();
 	}
 
 	public long snowCleanupUntil() {

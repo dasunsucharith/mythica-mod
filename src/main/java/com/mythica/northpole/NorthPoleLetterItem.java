@@ -40,7 +40,8 @@ public class NorthPoleLetterItem extends Item {
 					"pip", "To whoever finds this: HELP! My name is Pip, and I'm an elf from the North Pole.",
 					"pip", "Something is very wrong up here. Shadows in the snow, goblins giggling in the dark... and it's nearly Christmas!",
 					"pip", "If you're brave, build a frame of snow blocks, four wide and five tall, and ring a Sleigh Bell inside it.",
-					"pip", "To make the bell: four gold ingots, four snowballs, and this very letter in the middle. Please hurry!");
+					"pip", "To make the bell: four gold ingots, four snowballs, and this very letter in the middle.",
+					"pip", "If my map found you too: follow it to my waystation. It's a long walk, but I left everything you need in the chest there. Please hurry!");
 			sp.awardRecipesByKey(List.of(BELL_RECIPE));
 			sp.sendSystemMessage(Component.literal("✦ You learned how to make a Sleigh Bell. Check your recipe book!").withStyle(ChatFormatting.AQUA));
 		}
