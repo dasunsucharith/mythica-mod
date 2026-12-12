@@ -14,7 +14,8 @@
 		"BellBlockMixin",
 		"PlayerGravestoneMixin",
 		"ServerLevelNorthPoleWeatherMixin",
-		"WeatherCommandNorthPoleMixin"
+		"WeatherCommandNorthPoleMixin",
+		"MapItemSavedDataAccess"
 	],
 	"injectors": {
 		"defaultRequire": 1

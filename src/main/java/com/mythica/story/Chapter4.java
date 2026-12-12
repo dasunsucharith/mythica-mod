@@ -108,6 +108,13 @@ public final class Chapter4 {
 	private Chapter4() {
 	}
 
+	/** For Pip's Map: is a reindeer still lost at hiding place k? */
+	public static boolean herdSpotOpen(MinecraftServer server, int k) {
+		StoryData data = StoryData.get(server);
+		for (int i = 0; i < NAMES.length; i++) if (SPOT_OF[i] == k && data.flag("ch4_r" + i) == LOST) return true;
+		return false;
+	}
+
 	public static void register() {
 		// the tracker lists the five reindeer and ticks each one off as you find it
 		StoryDirector.checklist(StoryBeat.SLEIGH_HERD, server -> {

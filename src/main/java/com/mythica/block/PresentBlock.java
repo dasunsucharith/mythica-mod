@@ -75,7 +75,9 @@ public class PresentBlock extends Block {
 		if (!state.getValue(LETTER)) return;
 		drop(level, pos, new ItemStack(com.mythica.ModItems.NORTH_POLE_LETTER));
 		// and Pip's map to the waystation, a couple of days' journey away, where the supplies are
-		drop(level, pos, com.mythica.northpole.Waystation.map(level, pos));
+		com.mythica.northpole.Waystation.site(level, pos);
+		drop(level, pos, com.mythica.northpole.PipsMap.create(level.getServer(), level.dimension()));
+		player.addTag(com.mythica.northpole.PipsMap.HAS_TAG);
 		player.addTag(com.mythica.northpole.NorthPoleLoot.GOT_LETTER_TAG);
 	}
 

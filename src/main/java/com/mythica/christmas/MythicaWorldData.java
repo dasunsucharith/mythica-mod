@@ -14,7 +14,8 @@ public class MythicaWorldData extends SavedData {
 			Codec.BOOL.optionalFieldOf("christmas_mode", false).forGetter(d -> d.christmasMode),
 			Codec.LONG.optionalFieldOf("snow_cleanup_until", 0L).forGetter(d -> d.snowCleanupUntil),
 			net.minecraft.core.BlockPos.CODEC.optionalFieldOf("waystation").forGetter(d -> java.util.Optional.ofNullable(d.waystation)),
-			Codec.BOOL.optionalFieldOf("waystation_built", false).forGetter(d -> d.waystationBuilt)
+			Codec.BOOL.optionalFieldOf("waystation_built", false).forGetter(d -> d.waystationBuilt),
+			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("pip_maps", java.util.Map.of()).forGetter(d -> d.pipMaps)
 	).apply(i, MythicaWorldData::new));
 
 	private static final SavedDataType<MythicaWorldData> TYPE =
@@ -28,15 +29,29 @@ public class MythicaWorldData extends SavedData {
 	private net.minecraft.core.BlockPos waystation;
 	private boolean waystationBuilt;
 
+	/** Pip's Map: the shared map id for each dimension (by dimension id). */
+	private final java.util.Map<String, Integer> pipMaps;
+
 	public MythicaWorldData() {
-		this(false, 0L, java.util.Optional.empty(), false);
+		this(false, 0L, java.util.Optional.empty(), false, java.util.Map.of());
 	}
 
-	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil, java.util.Optional<net.minecraft.core.BlockPos> waystation, boolean built) {
+	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil, java.util.Optional<net.minecraft.core.BlockPos> waystation, boolean built,
+			java.util.Map<String, Integer> pipMaps) {
+		this.pipMaps = new java.util.HashMap<>(pipMaps);
 		this.christmasMode = christmasMode;
 		this.snowCleanupUntil = snowCleanupUntil;
 		this.waystation = waystation.orElse(null);
 		this.waystationBuilt = built;
+	}
+
+	public Integer pipMap(String dimension) {
+		return this.pipMaps.get(dimension);
+	}
+
+	public void setPipMap(String dimension, int id) {
+		this.pipMaps.put(dimension, id);
+		this.setDirty();
 	}
 
 	public net.minecraft.core.BlockPos waystation() {

@@ -27,6 +27,7 @@ public abstract class PlayerGravestoneMixin {
 		if (!((Object) this instanceof ServerPlayer player) || player.isSpectator()) return;
 		if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
 		this.destroyVanishingCursedItems();
+		com.mythica.northpole.PipsMap.takeOnDeath(player);
 		GravestoneBlock.bury(player, level);
 	}
 }

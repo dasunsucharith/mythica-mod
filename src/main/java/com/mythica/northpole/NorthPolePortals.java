@@ -66,6 +66,18 @@ public final class NorthPolePortals extends SavedData {
 		return server.getDataStorage().computeIfAbsent(TYPE);
 	}
 
+	/** Every linked portal on this side (bottom-left corners), for Pip's Map. */
+	public static java.util.List<BlockPos> portals(MinecraftServer server, ResourceKey<Level> dim) {
+		java.util.List<BlockPos> list = new java.util.ArrayList<>();
+		String prefix = dim.identifier() + " ";
+		for (String k : get(server).links.keySet()) {
+			if (!k.startsWith(prefix)) continue;
+			String[] p = k.substring(prefix.length()).split(" ");
+			list.add(new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])));
+		}
+		return list;
+	}
+
 	private static String key(ResourceKey<Level> dim, BlockPos pos) {
 		return dim.identifier() + " " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
 	}

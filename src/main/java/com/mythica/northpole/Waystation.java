@@ -87,19 +87,6 @@ public final class Waystation {
 		return !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_DEEP_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH);
 	}
 
-	/** An explorer-style map with a red X on the waystation (and its coordinates scribbled on). */
-	public static ItemStack map(ServerLevel level, BlockPos from) {
-		BlockPos at = site(level, from);
-		ItemStack map = MapItem.create(level, at.getX(), at.getZ(), (byte) 1, true, true);
-		MapItem.renderBiomePreviewMap(level, map);
-		net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(map, at, "mythica_waystation", MapDecorationTypes.RED_X);
-		map.set(DataComponents.CUSTOM_NAME, Component.literal(MAP_NAME).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GOLD)));
-		map.set(DataComponents.LORE, new ItemLore(List.of(
-				Component.literal("\"My waystation! Everything you need is in the chest.\"").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
-				Component.literal("Scribbled in the corner: X " + at.getX() + ", Z " + at.getZ()).withStyle(ChatFormatting.AQUA))));
-		return map;
-	}
-
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 40 == 0) tick(server);
