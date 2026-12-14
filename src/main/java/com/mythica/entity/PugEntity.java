@@ -151,6 +151,7 @@ public class PugEntity extends TamableAnimal implements GeoEntity {
 
 	@Override
 	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new com.mythica.story.DialogueStage.HoldGoal(this));
 		this.goalSelector.addGoal(1, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new TamableAnimal.TamableAnimalPanicGoal(1.5, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
 		this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));

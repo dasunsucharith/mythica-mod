@@ -246,6 +246,7 @@ public class ElfEntity extends PathfinderMob implements GeoEntity, Merchant, Npc
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(0, new com.mythica.story.DialogueStage.HoldGoal(this));
 		this.goalSelector.addGoal(1, new PanicGoal(this, 1.4));
 		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.0, 1.35));
 		this.goalSelector.addGoal(2, new TradeGoal());

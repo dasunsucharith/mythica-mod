@@ -75,6 +75,7 @@ public class SantaEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(0, new com.mythica.story.DialogueStage.HoldGoal(this));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6) {
 			@Override
 			public boolean canUse() {

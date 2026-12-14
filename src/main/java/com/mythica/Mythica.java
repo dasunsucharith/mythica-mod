@@ -35,6 +35,7 @@ public class Mythica implements ModInitializer {
 		MythicaPayloads.register();
 		AdminPanelServer.register();
 		StoryDirector.register();
+		com.mythica.story.DialogueStage.register();
 		Prologue.register();
 		com.mythica.story.Chapter1.register();
 		com.mythica.story.Chapter2.register();

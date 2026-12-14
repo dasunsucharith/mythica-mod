@@ -121,6 +121,7 @@ public final class StoryDirector {
 		ServerPlayNetworking.registerGlobalReceiver(DialogueDone.TYPE, (payload, context) -> {
 			MinecraftServer server = context.server();
 			BeatHandler handler = HANDLERS.get(StoryData.get(server).beat());
+			DialogueStage.done(context.player(), payload.id());
 			if (handler != null) handler.dialogueDone(server, context.player(), payload.id());
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
@@ -389,6 +390,7 @@ public final class StoryDirector {
 			lines.add(new DialogueLine(speakerAndText[i], speakerAndText[i + 1]));
 		}
 		ServerPlayNetworking.send(player, new Dialogue(id, blocking, lines));
+		DialogueStage.start(player, id, blocking, lines.stream().map(DialogueLine::speaker).toList());
 	}
 
 	// ------------------------------------------------------------------ test buttons
