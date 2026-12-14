@@ -1,5 +1,5 @@
 """Turns Suno downloads into the mod's music:  python tools/add_music.py
-Put the files in art/music/suno named after the track (frost.mp3, hollow.wav, krampus.mp3...).
+Put the files in art/music/suno named after the track: frost.mp3, or with Suno's title "frost - Cozy Winter Wonder.mp3".
 Each one is loudness-matched to Minecraft's own music, faded in and out, and saved as
 src/main/resources/assets/mythica/sounds/music/<name>.ogg (stereo, Vorbis)."""
 import os, shutil, subprocess, sys
@@ -11,7 +11,7 @@ TRACKS = ['frost', 'hollow', 'peril', 'krampus', 'flight', 'celebration']
 ffmpeg = shutil.which('ffmpeg') or sys.exit('ffmpeg not found')
 os.makedirs(OUT, exist_ok=True)
 for f in sorted(os.listdir(SRC)):
-    name, ext = os.path.splitext(f)
+    name = os.path.splitext(f)[0].split(' - ')[0].strip().lower()
     if name not in TRACKS:
         print('skipped (not a track name):', f)
         continue
