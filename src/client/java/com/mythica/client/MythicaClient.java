@@ -28,6 +28,7 @@ public class MythicaClient implements ClientModInitializer {
 		EntityRenderers.register(ModEntities.SHADOW_CROW, ShadowCrowRenderer::new);
 		EntityRenderers.register(ModEntities.KRAMPLING, KramplingRenderer::new);
 		EntityRenderers.register(ModEntities.SANTA, SantaRenderer::new);
+		com.mythica.client.music.MythicaMusic.register();
 		EntityRenderers.register(ModEntities.SNOW_BOMB, ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6F, false));
 		EntityRenderers.register(ModEntities.YETI_BOULDER, ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 3.0F, false));
 		AdminPanelClient.register();

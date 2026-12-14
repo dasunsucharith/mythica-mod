@@ -91,6 +91,14 @@ public final class ModSounds {
 	private ModSounds() {
 	}
 
+	// Music (client/java/com/mythica/client/music/MythicaMusic.java picks the track; files in sounds/music)
+	public static final SoundEvent MUSIC_FROST = register("music.frost");
+	public static final SoundEvent MUSIC_HOLLOW = register("music.hollow");
+	public static final SoundEvent MUSIC_PERIL = register("music.peril");
+	public static final SoundEvent MUSIC_KRAMPUS = register("music.krampus");
+	public static final SoundEvent MUSIC_FLIGHT = register("music.flight");
+	public static final SoundEvent MUSIC_CELEBRATION = register("music.celebration");
+
 	private static SoundEvent register(String name) {
 		Identifier id = Mythica.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));

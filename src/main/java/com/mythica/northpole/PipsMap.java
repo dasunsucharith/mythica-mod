@@ -82,9 +82,18 @@ public final class PipsMap {
 
 	/** A new Pip's Map, showing the given world. */
 	public static ItemStack create(MinecraftServer server, ResourceKey<Level> dimension) {
+		return create(server, dimension, null);
+	}
+
+	/** {@code owner}: the copy is theirs (and the live one); null for an unclaimed map (claimed by whoever first carries it). */
+	public static ItemStack create(MinecraftServer server, ResourceKey<Level> dimension, @Nullable ServerPlayer owner) {
 		ItemStack map = new ItemStack(Items.FILLED_MAP);
 		CompoundTag tag = new CompoundTag();
 		tag.putBoolean(MARK, true);
+		if (owner != null) {
+			tag.putString("owner", owner.getUUID().toString());
+			tag.putInt("copy", MythicaWorldData.get(server).mapCopy(owner.getUUID()));
+		}
 		map.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		map.set(DataComponents.CUSTOM_NAME, Component.literal(NAME).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GOLD)));
 		List<Component> lore = new ArrayList<>();
@@ -112,6 +121,10 @@ public final class PipsMap {
 		// it can't be burned, blown up or left to despawn
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof net.minecraft.world.entity.item.ItemEntity item && is(item.getItem())) {
+				if (stale(level.getServer(), item.getItem())) {
+					item.discard();
+					return;
+				}
 				item.setPermanentlyInvulnerable(true);
 				item.setUnlimitedLifetime();
 			}
@@ -120,7 +133,7 @@ public final class PipsMap {
 			boolean had = oldPlayer.entityTags().contains(HAS_TAG) || newPlayer.entityTags().contains(HAS_TAG);
 			if (!had) return;
 			newPlayer.addTag(HAS_TAG);
-			if (!holds(newPlayer)) newPlayer.getInventory().add(create(newPlayer.level().getServer(), newPlayer.level().dimension()));
+			if (!holds(newPlayer)) newPlayer.getInventory().add(create(newPlayer.level().getServer(), newPlayer.level().dimension(), newPlayer));
 		});
 	}
 
@@ -141,21 +154,60 @@ public final class PipsMap {
 		return false;
 	}
 
+	/** An old copy: its owner has had a newer one since (it flew back to them), so this one crumbles away. */
+	private static boolean stale(MinecraftServer server, ItemStack stack) {
+		if (!is(stack)) return false;
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null) return false;
+		CompoundTag tag = data.copyTag();
+		String owner = tag.getStringOr("owner", "");
+		if (owner.isEmpty()) return false;
+		try {
+			return tag.getIntOr("copy", 0) < MythicaWorldData.get(server).mapCopy(java.util.UUID.fromString(owner));
+		} catch (IllegalArgumentException e) {
+			return false;
+		}
+	}
+
+	private static void crumble(ServerPlayer player) {
+		((ServerLevel) player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+				player.getX(), player.getY() + 1, player.getZ(), 15, 0.4, 0.5, 0.4, 0.02);
+		player.sendSystemMessage(Component.literal("✦ An old copy of Pip's Map crumbles into snowflakes: the real one is with its owner.")
+				.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+	}
+
 	private static void tickPlayer(MinecraftServer server, ServerPlayer player) {
 		MapId id = mapFor(server, player.level().dimension());
 		boolean found = false;
 		Inventory inv = player.getInventory();
+		// old copies in a chest (or anything else) you open crumble away
+		if (player.containerMenu != player.inventoryMenu) {
+			for (var slot : player.containerMenu.slots) {
+				if (stale(server, slot.getItem())) {
+					slot.set(ItemStack.EMPTY);
+					crumble(player);
+				}
+			}
+		}
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack stack = inv.getItem(i);
 			if (!is(stack)) continue;
+			if (stale(server, stack)) {
+				inv.setItem(i, ItemStack.EMPTY);
+				crumble(player);
+				continue;
+			}
 			found = true;
 			// it always shows the world you're in
 			if (id != null && !id.equals(stack.get(DataComponents.MAP_ID))) stack.set(DataComponents.MAP_ID, id);
 			if (stack.has(DataComponents.MAP_DECORATIONS)) stack.remove(DataComponents.MAP_DECORATIONS);
 			CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-			if (data == null || !data.copyTag().getBooleanOr(MARK, false)) {
-				CompoundTag tag = new CompoundTag();
+			CompoundTag tag = data == null ? new CompoundTag() : data.copyTag();
+			if (!tag.getBooleanOr(MARK, false) || tag.getStringOr("owner", "").isEmpty()) {
+				// an unclaimed map is yours once you carry it
 				tag.putBoolean(MARK, true);
+				tag.putString("owner", player.getUUID().toString());
+				tag.putInt("copy", MythicaWorldData.get(server).mapCopy(player.getUUID()));
 				stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 			}
 		}
@@ -173,7 +225,9 @@ public final class PipsMap {
 			missing.put(player.getUUID(), n);
 			if (n >= RETURN_AFTER) {
 				missing.remove(player.getUUID());
-				player.getInventory().add(create(server, player.level().dimension()));
+				// a new live copy: wherever the old one is (a chest, someone else's pack), it crumbles away
+				MythicaWorldData.get(server).nextMapCopy(player.getUUID());
+				player.getInventory().add(create(server, player.level().dimension(), player));
 				((ServerLevel) player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
 						player.getX(), player.getY() + 1, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
 				player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,

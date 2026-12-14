@@ -3,7 +3,8 @@
 	"package": "com.mythica.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"MinecraftMusicMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

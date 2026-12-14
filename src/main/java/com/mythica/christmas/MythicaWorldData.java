@@ -16,7 +16,8 @@ public class MythicaWorldData extends SavedData {
 			net.minecraft.core.BlockPos.CODEC.optionalFieldOf("waystation").forGetter(d -> java.util.Optional.ofNullable(d.waystation)),
 			Codec.BOOL.optionalFieldOf("waystation_built", false).forGetter(d -> d.waystationBuilt),
 			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("pip_maps", java.util.Map.of()).forGetter(d -> d.pipMaps),
-			Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("discovered", java.util.Map.of()).forGetter(d -> d.discovered)
+			Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("discovered", java.util.Map.of()).forGetter(d -> d.discovered),
+			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("map_copies", java.util.Map.of()).forGetter(d -> d.mapCopies)
 	).apply(i, MythicaWorldData::new));
 
 	private static final SavedDataType<MythicaWorldData> TYPE =
@@ -34,7 +35,21 @@ public class MythicaWorldData extends SavedData {
 	private final java.util.Map<String, Integer> pipMaps;
 
 	public MythicaWorldData() {
-		this(false, 0L, java.util.Optional.empty(), false, java.util.Map.of(), java.util.Map.of());
+		this(false, 0L, java.util.Optional.empty(), false, java.util.Map.of(), java.util.Map.of(), java.util.Map.of());
+	}
+
+	/** Pip's Map: which copy is the live one for each player (older copies crumble away). */
+	private final java.util.Map<String, Integer> mapCopies;
+
+	public int mapCopy(java.util.UUID player) {
+		return this.mapCopies.getOrDefault(player.toString(), 0);
+	}
+
+	public int nextMapCopy(java.util.UUID player) {
+		int n = this.mapCopy(player) + 1;
+		this.mapCopies.put(player.toString(), n);
+		this.setDirty();
+		return n;
 	}
 
 	/** Structures found with Pip's Map, per dimension ("x,z,structure id"). */
@@ -52,7 +67,8 @@ public class MythicaWorldData extends SavedData {
 	}
 
 	private MythicaWorldData(boolean christmasMode, long snowCleanupUntil, java.util.Optional<net.minecraft.core.BlockPos> waystation, boolean built,
-			java.util.Map<String, Integer> pipMaps, java.util.Map<String, java.util.List<String>> discovered) {
+			java.util.Map<String, Integer> pipMaps, java.util.Map<String, java.util.List<String>> discovered, java.util.Map<String, Integer> mapCopies) {
+		this.mapCopies = new java.util.HashMap<>(mapCopies);
 		this.discovered = new java.util.HashMap<>();
 		discovered.forEach((k, v) -> this.discovered.put(k, new java.util.ArrayList<>(v)));
 		this.pipMaps = new java.util.HashMap<>(pipMaps);

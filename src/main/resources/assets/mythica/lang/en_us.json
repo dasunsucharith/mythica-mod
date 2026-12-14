@@ -133,5 +133,11 @@
   "item.mythica.starlight_chestplate": "Starlight Breastplate",
   "item.mythica.starlight_leggings": "Starlight Greaves",
   "item.mythica.starlight_boots": "Starlight Sabatons",
-  "item.mythica.santa_spawn_egg": "Santa Spawn Egg"
+  "item.mythica.santa_spawn_egg": "Santa Spawn Egg",
+  "mythica.music.frost": "Mythica - Snow Over the North Pole",
+  "mythica.music.hollow": "Mythica - Tinsel Hollow",
+  "mythica.music.peril": "Mythica - Goblins in the Snow",
+  "mythica.music.krampus": "Mythica - The Krampus Bells",
+  "mythica.music.flight": "Mythica - Flight of the Sleigh",
+  "mythica.music.celebration": "Mythica - The Star Shines Again"
 }

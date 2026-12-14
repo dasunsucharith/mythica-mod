@@ -1111,5 +1111,59 @@
         "volume": 1.0
       }
     ]
+  },
+  "music.frost": {
+    "sounds": [
+      {
+        "name": "mythica:music/frost",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.hollow": {
+    "sounds": [
+      {
+        "name": "mythica:music/hollow",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.peril": {
+    "sounds": [
+      {
+        "name": "mythica:music/peril",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.krampus": {
+    "sounds": [
+      {
+        "name": "mythica:music/krampus",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.flight": {
+    "sounds": [
+      {
+        "name": "mythica:music/flight",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.celebration": {
+    "sounds": [
+      {
+        "name": "mythica:music/celebration",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
   }
 }
