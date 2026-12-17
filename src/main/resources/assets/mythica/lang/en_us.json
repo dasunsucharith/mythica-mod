@@ -139,5 +139,7 @@
   "mythica.music.peril": "Mythica - Goblins in the Snow",
   "mythica.music.krampus": "Mythica - The Krampus Bells",
   "mythica.music.flight": "Mythica - Flight of the Sleigh",
-  "mythica.music.celebration": "Mythica - The Star Shines Again"
+  "mythica.music.celebration": "Mythica - The Star Shines Again",
+  "death.attack.mythica.krampus_blow": "%1$s was walloped by %2$s",
+  "death.attack.mythica.krampus_blow.player": "%1$s was walloped by %2$s while fighting %3$s"
 }

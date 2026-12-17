@@ -20,6 +20,6 @@ for f in sorted(os.listdir(SRC)):
                                capture_output=True, text=True).stdout)
     fade = f'afade=t=in:d=1.5,afade=t=out:st={max(dur - 4, 0):.2f}:d=4'
     subprocess.run([ffmpeg, '-loglevel', 'error', '-y', '-i', src, '-ac', '2', '-ar', '44100',
-                    '-af', f'loudnorm=I=-20:TP=-2:LRA=11,{fade}', '-c:a', 'libvorbis', '-q:a', '4',
+                    '-af', f'loudnorm=I=-15:TP=-1.5:LRA=11,{fade}', '-c:a', 'libvorbis', '-q:a', '4',
                     os.path.join(OUT, name + '.ogg')], check=True)
     print(f'{name}.ogg  ({dur:.0f}s)')

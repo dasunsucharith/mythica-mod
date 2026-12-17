@@ -60,6 +60,19 @@ public final class SantaRescue {
 	}
 
 	public static void register() {
+		StoryDirector.checklist(StoryBeat.SANTA_RESCUE, server -> {
+			ServerPlayer hero = StoryDirector.hero(server);
+			boolean fed = StoryData.get(server).flag("san_key") != 0;
+			return StoryDirector.items(
+					fed, "Feed the Krampling a cookie",
+					hero != null && hasKey(hero), "Pick up Santa's key",
+					false, "Unlock Santa's cell (right-click it with the key)");
+		});
+		// the cell opens when you use the key on it (right-click the door, or anywhere close by)
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) ->
+				useKey(player, hand) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, world, hand) ->
+				useKey(player, hand) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
 		StoryDirector.handle(StoryBeat.SANTA_RESCUE, new StoryDirector.BeatHandler() {
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {
@@ -292,7 +305,24 @@ public final class SantaRescue {
 			String hint = data.flag("san_key") == 0 ? "Feed the Krampling a cookie (use it on him)" : key ? "Take the key down to Santa's cell" : "Pick up Santa's key!";
 			hero.sendOverlayMessage(Component.literal(hint).withStyle(ChatFormatting.GOLD));
 		}
-		if (key && hero.position().distanceTo(f.santaCell()) < 3.6) openCell(server, hero, f);
+		if (key && hero.position().distanceTo(f.santaCell()) < 6 && beatTicks % 20 == 10) {
+			hero.sendOverlayMessage(Component.literal("Hold Santa's key and right-click the cell door").withStyle(ChatFormatting.GOLD));
+		}
+	}
+
+	/** Right-click with Santa's key in hand by the cell: it opens. */
+	private static boolean useKey(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+		if (!isKey(player.getItemInHand(hand))) return false;
+		if (!(player instanceof ServerPlayer hero)) return false;   // the client: the server decides
+		MinecraftServer server = hero.level().getServer();
+		if (StoryDirector.beat(server) != StoryBeat.SANTA_RESCUE || hero.level() != StoryDirector.world(server)) return false;
+		IceFortress f = Finale.fortress(server, hero);
+		if (hero.position().distanceTo(f.santaCell()) > 5.5) {
+			hero.sendOverlayMessage(Component.literal("Take the key to Santa's cell").withStyle(ChatFormatting.GOLD));
+			return true;
+		}
+		openCell(server, hero, f);
+		return true;
 	}
 
 	private static void openCell(MinecraftServer server, ServerPlayer hero, IceFortress f) {

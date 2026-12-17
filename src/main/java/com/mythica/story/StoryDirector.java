@@ -219,6 +219,15 @@ public final class StoryDirector {
 		}
 		if (handler != null) handler.tick(server, hero);
 		Companions.tick(hero);
+		// a checklist ticks itself off as you go
+		if (server.getTickCount() % 10 == 5) {
+			var list = CHECKLISTS.get(beat);
+			String now = list == null ? "" : list.apply(server);
+			if (!now.equals(lastChecklist)) {
+				lastChecklist = now;
+				syncAll(server);
+			}
+		}
 	}
 
 	/**
@@ -372,6 +381,18 @@ public final class StoryDirector {
 
 	public static void checklist(StoryBeat beat, java.util.function.Function<MinecraftServer, String> list) {
 		CHECKLISTS.put(beat, list);
+	}
+
+	private static String lastChecklist = "";
+
+	/** "+done;-to do;..." for a checklist. */
+	public static String items(Object... doneAndLabel) {
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < doneAndLabel.length; i += 2) {
+			if (i > 0) b.append(';');
+			b.append((boolean) doneAndLabel[i] ? '+' : '-').append(((String) doneAndLabel[i + 1]).replace(";", ","));
+		}
+		return b.toString();
 	}
 
 	private static StorySync syncPacket(MinecraftServer server) {

@@ -98,7 +98,7 @@ public final class PipsMap {
 		map.set(DataComponents.CUSTOM_NAME, Component.literal(NAME).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GOLD)));
 		List<Component> lore = new ArrayList<>();
 		lore.add(Component.literal("\"I'll mark everything on it for you!\" - Pip").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-		lore.add(Component.literal("Shows the world you're in. Red X: where to go next.").withStyle(ChatFormatting.AQUA));
+		lore.add(Component.literal("Shows the world you're in. Red X: where to go next. Hold it to see the way.").withStyle(ChatFormatting.AQUA));
 		lore.add(Component.literal("Hold right-click and scroll to zoom in and out.").withStyle(ChatFormatting.YELLOW));
 		BlockPos way = MythicaWorldData.get(server).waystation();
 		if (way != null) lore.add(Component.literal("Pip's Waystation: X " + way.getX() + ", Z " + way.getZ()).withStyle(ChatFormatting.DARK_AQUA));
@@ -117,10 +117,24 @@ public final class PipsMap {
 				});
 	}
 
+	/** Pip's own map marks (small, so a crowded map stays readable). */
+	static final class Icons {
+		static final Holder<MapDecorationType> GOAL = net.minecraft.core.Registry.registerForHolder(
+				net.minecraft.core.registries.BuiltInRegistries.MAP_DECORATION_TYPE,
+				ResourceKey.create(net.minecraft.core.registries.Registries.MAP_DECORATION_TYPE, com.mythica.Mythica.id("goal")),
+				new MapDecorationType(com.mythica.Mythica.id("goal"), true, false));
+
+		static void init() {
+		}
+	}
+
 	public static void register() {
+		Icons.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			// it draws the land around you as you go, even tucked away in your pack
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) fillIn(server, player);
+			// in your hand, it points the way
+			if (server.getTickCount() % 10 == 3) for (ServerPlayer player : server.getPlayerList().getPlayers()) guide(server, player);
 			if (server.getTickCount() % 20 != 7) return;
 			for (ServerLevel level : server.getAllLevels()) refresh(server, level);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -278,7 +292,7 @@ public final class PipsMap {
 			if (way != null) {
 				// the place to head for until you've built a portal
 				boolean next = portals.isEmpty();
-				list.add(new Marker("waystation", way, next ? MapDecorationTypes.RED_X : MapDecorationTypes.ABANDONED_CAMP, "Pip's Waystation"));
+				list.add(new Marker("waystation", way, next ? Icons.GOAL : MapDecorationTypes.ABANDONED_CAMP, "Pip's Waystation"));
 			}
 			return list;
 		}
@@ -293,7 +307,7 @@ public final class PipsMap {
 		if (beat == StoryBeat.SLEIGH_HERD) {
 			for (int k = 0; k < 4; k++) {
 				BlockPos spot = data.location("herd" + k);
-				if (spot != null && Chapter4.herdSpotOpen(server, k)) list.add(new Marker("herd" + k, spot, MapDecorationTypes.RED_X, "Lost reindeer"));
+				if (spot != null && Chapter4.herdSpotOpen(server, k)) list.add(new Marker("herd" + k, spot, Icons.GOAL, "Lost reindeer"));
 			}
 		}
 		return list;
@@ -302,7 +316,7 @@ public final class PipsMap {
 	private static void place(List<Marker> list, StoryData data, String key, Holder<MapDecorationType> type, String name, @Nullable String goal) {
 		BlockPos pos = data.location(key);
 		if (pos == null) return;
-		list.add(new Marker(key, pos, key.equals(goal) ? MapDecorationTypes.RED_X : type, name));
+		list.add(new Marker(key, pos, key.equals(goal) ? Icons.GOAL : type, name));
 	}
 
 	/** Which of the story's places the current objective is at. */
@@ -317,6 +331,52 @@ public final class PipsMap {
 					KRAMPUS_BELL, KRAMPUS_SACK, KRAMPUS_CROWN, KRAMPUS_DEFEATED, SANTA_RESCUE, SANTA_ESCAPE -> "fortress";
 			default -> null;
 		};
+	}
+
+	// ------------------------------------------------------------------ the way there
+
+	private static final String[] ARROWS = {"\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196"};
+
+	/** Holding the map: which way (and how far) to where you're meant to go next, the nearest red X. */
+	private static void guide(MinecraftServer server, ServerPlayer player) {
+		if (player.isSpectator() || !(is(player.getMainHandItem()) || is(player.getOffhandItem()))) return;
+		ServerLevel level = (ServerLevel) player.level();
+		Marker best = null;
+		double bestD = Double.MAX_VALUE;
+		List<Marker> all = markers(server, level);
+		for (Marker m : all) {
+			if (m.type != Icons.GOAL) continue;
+			double d = m.pos.distSqr(player.blockPosition());
+			if (d < bestD) {
+				bestD = d;
+				best = m;
+			}
+		}
+		if (best == null && !NorthPole.is(level) && StoryDirector.beat(server) != StoryBeat.NOT_STARTED && !StoryDirector.isComplete(server)) {
+			// the story's at the North Pole: point at the nearest portal
+			for (Marker m : all) {
+				if (!m.id.startsWith("portal")) continue;
+				double d = m.pos.distSqr(player.blockPosition());
+				if (d < bestD) {
+					bestD = d;
+					best = m;
+				}
+			}
+		}
+		if (best == null) return;
+		double dx = best.pos.getX() + 0.5 - player.getX(), dz = best.pos.getZ() + 0.5 - player.getZ();
+		int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+		Component line;
+		if (dist < 6) {
+			line = Component.literal("\u2726 " + best.name + ": you're here!").withStyle(ChatFormatting.GOLD);
+		} else {
+			float bearing = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+			float rel = Mth.wrapDegrees(bearing - player.getYRot());
+			String arrow = ARROWS[Math.floorMod(Math.round(rel / 45f), 8)];
+			line = Component.literal(best.name + "  ").withStyle(ChatFormatting.GOLD)
+					.append(Component.literal(arrow + " " + dist + " blocks").withStyle(ChatFormatting.YELLOW));
+		}
+		player.sendOverlayMessage(line);
 	}
 
 	// ------------------------------------------------------------------ magic
@@ -547,7 +607,7 @@ public final class PipsMap {
 		for (String first : new String[] {"!x", "portal", "waystation"}) {
 			for (Marker m : markers) {
 				if (m.type == null) continue;
-				if (first.equals("!x") ? m.type == MapDecorationTypes.RED_X : m.id.startsWith(first)) return grid(m.pos.getX(), m.pos.getZ(), 4);
+				if (first.equals("!x") ? m.type == Icons.GOAL : m.id.startsWith(first)) return grid(m.pos.getX(), m.pos.getZ(), 4);
 			}
 		}
 		return grid(x, z, 4);

@@ -107,6 +107,14 @@ public final class Chapter3 {
 				tickJourney(server, hero);
 			}
 		});
+		StoryDirector.checklist(StoryBeat.HOLLOW_PREP, server -> {
+			int l = Math.max(0, lastLamps), g = Math.max(0, lastGaps), n = Math.max(0, lastGuards);
+			return StoryDirector.items(
+					l >= 8, "Light the lamp posts (" + l + "/8)",
+					g >= 3, "Patch the wall (" + g + "/3)",
+					n >= 4, "Wind up the Nutcrackers (" + n + "/4)",
+					false, "Ring the bell by the Mayor's hall");
+		});
 		StoryDirector.handle(StoryBeat.HOLLOW_PREP, new StoryDirector.BeatHandler() {
 			@Override
 			public void enter(MinecraftServer server, ServerPlayer hero, boolean jumped) {

@@ -124,7 +124,9 @@ public final class Chapter4 {
 			StringBuilder b = new StringBuilder();
 			for (int i = 0; i < NAMES.length; i++) {
 				if (i > 0) b.append(';');
-				b.append(data.flag("ch4_r" + i) == LOST ? '-' : '+').append(NAMES[i]);
+				boolean lost = data.flag("ch4_r" + i) == LOST;
+				b.append(lost ? '-' : '+').append(NAMES[i]);
+				if (lost && data.flag("ch4_heal" + SPOT_OF[i]) != 0) b.append(" (hurt: feed her a carrot or cookie)");
 			}
 			return b.toString();
 		});
@@ -256,6 +258,7 @@ public final class Chapter4 {
 			if (!flying) p = new Vec3(p.x, Prologue.surface(level, Mth.floor(p.x), Mth.floor(p.z)).getY(), p.z);
 			else p = p.add(0, 0.3 + 0.15 * Math.sin((s.tickCount + i * 7) * 0.3), 0);
 			r.setNoAi(true);
+			r.setInjured(false);
 			r.setNoGravity(flying);
 			r.snapTo(p.x, p.y, p.z, yaw, 0f);
 			r.setYHeadRot(yaw);
@@ -281,6 +284,7 @@ public final class Chapter4 {
 		r.addTag(TEAM_TAG + i);
 		r.setPersistenceRequired();
 		r.setNoAi(true);
+		r.setInjured(false);   // only the lost ones are hurt (see enterHerd)
 		level.addFreshEntity(r);
 		return r;
 	}
@@ -344,6 +348,7 @@ public final class Chapter4 {
 			BlockPos spot = Prologue.surface(level, Mth.floor(site.getX() + Math.cos(a) * r), Mth.floor(site.getZ() + Math.sin(a) * r));
 			data.setLocation("herd" + k, spot);
 			data.setFlag("ch4_seen" + k, 0);
+			data.setFlag("ch4_heal" + k, 0);
 			buildSpot(level, k, spot, site);
 		}
 		for (int i = 0; i < NAMES.length; i++) {
@@ -351,7 +356,7 @@ public final class Chapter4 {
 			StoryDirector.syncAll(server);
 			BlockPos spot = data.location("herd" + SPOT_OF[i]);
 			Vec3 at = lostSpot(level, i, spot);
-			spawnReindeer(level, i, at, level.getRandom().nextFloat() * 360f);
+			spawnReindeer(level, i, at, level.getRandom().nextFloat() * 360f).setInjured(true);
 		}
 		if (jumped && hero.level() == level) {
 			Vec3 at = Vec3.atBottomCenterOf(site).add(3, 0, 3);
@@ -493,7 +498,7 @@ public final class Chapter4 {
 					spawnReindeer(level, i, s.position(), s.getYRot());
 					harness(s, false);
 				} else {
-					spawnReindeer(level, i, lostSpot(level, i, spot), 0f);
+					spawnReindeer(level, i, lostSpot(level, i, spot), 0f).setInjured(true);
 				}
 				continue;
 			}
@@ -511,6 +516,7 @@ public final class Chapter4 {
 				}
 				tickLost(server, hero, level, i, r);
 			}
+			else if (r.isInjured()) r.setInjured(false);
 			else if (state == FOLLOWING) tickFollowing(server, hero, level, i, r, s);
 			else home++;
 		}
@@ -627,6 +633,29 @@ public final class Chapter4 {
 			default -> d < 6;
 		};
 		if (!found) return;
+		// hurt and frightened: they need a treat (and a kind word) before they can fly
+		List<String> hurt = new ArrayList<>();
+		for (int j = 0; j < NAMES.length; j++) {
+			if (SPOT_OF[j] != k || data.flag("ch4_r" + j) != LOST) continue;
+			ReindeerEntity rj = j == i ? r : reindeer(level, j);
+			if (rj != null && rj.isInjured()) hurt.add(NAMES[j]);
+		}
+		if (!hurt.isEmpty()) {
+			if (data.flag("ch4_heal" + k) == 0) {
+				data.setFlag("ch4_heal" + k, 1);
+				String who = String.join(" and ", hurt);
+				StoryDirector.say(hero, "herd_hurt_" + k, false,
+						"pip", who + (hurt.size() > 1 ? " are" : " is") + " hurt, poor thing" + (hurt.size() > 1 ? "s" : "") + "! "
+								+ "Give " + (hurt.size() > 1 ? "them" : "her") + " a carrot or a cookie: right-click with it.");
+				if (!hero.getInventory().contains(s -> s.is(Items.CARROT) || s.is(Items.COOKIE) || s.is(Items.GOLDEN_CARROT)
+						|| s.is(Items.APPLE) || s.is(Items.WHEAT) || s.is(Items.SWEET_BERRIES))) {
+					ItemStack cookies = new ItemStack(Items.COOKIE, 6);
+					if (!hero.getInventory().add(cookies)) level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, hero.getX(), hero.getY() + 0.5, hero.getZ(), cookies));
+					hero.sendSystemMessage(Component.literal("\u2726 Pip gives you his emergency cookies.").withStyle(ChatFormatting.GOLD));
+				}
+			}
+			return;
+		}
 		for (int j = 0; j < NAMES.length; j++) {
 			if (SPOT_OF[j] == k && data.flag("ch4_r" + j) == LOST) {
 				data.setFlag("ch4_r" + j, FOLLOWING);
@@ -647,9 +676,9 @@ public final class Chapter4 {
 		PugEntity chico = Prologue.chico(hero, false);
 		if (chico != null) chico.bark();
 		StoryDirector.say(hero, "herd_found_" + k, false, "pip", switch (k) {
-			case 0 -> "Good girl, Flurry! Fly on home to the sleigh, we'll meet you there!";
+			case 0 -> "That's better! Good girl, Flurry! Fly on home to the sleigh, we'll meet you there!";
 			case 1 -> "Bramble! I'd know those antlers anywhere. Off you go, back to the sleigh!";
-			case 2 -> "The bear's gone! It's okay, Nova, you're safe now. Fly home!";
+			case 2 -> "All better! It's okay, Nova, you're safe now. Fly home!";
 			default -> "Pepper! Sleet! Both of you, snuggled in the hay! Home to the sleigh, you two!";
 		});
 	}

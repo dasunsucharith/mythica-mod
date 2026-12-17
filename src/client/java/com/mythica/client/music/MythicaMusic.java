@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundEvent;
  * A track whose .ogg isn't there (yet) is simply skipped, so vanilla music plays instead.
  */
 public final class MythicaMusic {
-	private static final int MIN = 20 * 30, MAX = 20 * 120;
+	private static final int MIN = 20 * 10, MAX = 20 * 60;
 	private static final Map<String, Boolean> present = new HashMap<>();
 	private static final Map<SoundEvent, Music> calm = new HashMap<>(), urgent = new HashMap<>();
 	private static @Nullable Music lastUrgent;

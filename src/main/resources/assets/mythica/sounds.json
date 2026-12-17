@@ -1117,7 +1117,7 @@
       {
         "name": "mythica:music/frost",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   },
@@ -1126,7 +1126,7 @@
       {
         "name": "mythica:music/hollow",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   },
@@ -1135,7 +1135,7 @@
       {
         "name": "mythica:music/peril",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   },
@@ -1144,7 +1144,7 @@
       {
         "name": "mythica:music/krampus",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   },
@@ -1153,7 +1153,7 @@
       {
         "name": "mythica:music/flight",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   },
@@ -1162,7 +1162,7 @@
       {
         "name": "mythica:music/celebration",
         "stream": true,
-        "volume": 0.8
+        "volume": 1.0
       }
     ]
   }

@@ -326,7 +326,7 @@ public class KrampusEntity extends Monster implements GeoEntity {
 					effectPlayers(level, 16, new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
 					float damage = (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8);
 					for (ServerPlayer player : playersWithin(level, 8)) {
-						player.hurtServer(level, this.damageSources().mobAttack(this), damage);
+						player.hurtServer(level, this.blow(level), damage);
 						launch(player, 0.9);
 					}
 					level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 2, getZ(), 1, 0, 0, 0, 0);
@@ -348,7 +348,7 @@ public class KrampusEntity extends Monster implements GeoEntity {
 					float damage = (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.2);
 					for (ServerPlayer player : playersWithin(level, 4)) {
 						launch(player, 1.4);
-						player.hurtServer(level, this.damageSources().mobAttack(this), damage);
+						player.hurtServer(level, this.blow(level), damage);
 						player.sendSystemMessage(Component.literal("Krampus hurls you into his basket!")
 								.withStyle(ChatFormatting.RED));
 					}
@@ -365,13 +365,39 @@ public class KrampusEntity extends Monster implements GeoEntity {
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		if (this.stunTicks > 0 || this.beaten) return false;
 		triggerAnim(ACTIONS, "attack");
-		boolean hit = super.doHurtTarget(level, target);
+		boolean hit;
+		if (target instanceof Player player) {
+			// his blows go straight through armour (enchantments still soften them)
+			hit = player.hurtServer(level, this.blow(level), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+			if (hit) {
+				// the same shove as before
+				var away = player.position().subtract(this.position()).multiply(1, 0, 1);
+				if (away.lengthSqr() > 1.0E-4) {
+					away = away.normalize().scale(this.getAttributeValue(Attributes.ATTACK_KNOCKBACK) * 0.5);
+					player.setDeltaMovement(player.getDeltaMovement().add(away.x, 0.1, away.z));
+					player.needsSync = true;
+				}
+				this.setLastHurtMob(player);
+				this.playAttackSound();
+			}
+		} else {
+			hit = super.doHurtTarget(level, target);
+		}
 		if (hit && this.clawCooldown == 0) {
 			this.clawCooldown = 20;
 			sound(level, SoundEvents.BELL_BLOCK, 1.2f, 0.6f);
 			blackout(level);
 		}
 		return hit;
+	}
+
+	private static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> BLOW =
+			net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, com.mythica.Mythica.id("krampus_blow"));
+
+	/** Krampus's hits ignore armour. */
+	private net.minecraft.world.damagesource.DamageSource blow(ServerLevel level) {
+		return new net.minecraft.world.damagesource.DamageSource(
+				level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(BLOW), this);
 	}
 
 	private void blackout(ServerLevel level) {

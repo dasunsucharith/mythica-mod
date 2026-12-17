@@ -85,6 +85,8 @@ public final class Finale {
 	private static int beatTicks;
 	private static int digT = -1;
 	private static @Nullable Vec3 lastGoblin;
+	/** For the checklist. */
+	private static int goblinsLeft = -1;
 	private static int lightT = -1, hoardLightT = -1, pickT = -1;
 	private static final java.util.Map<java.util.UUID, Integer> FREED_AT = new java.util.HashMap<>();
 
@@ -107,6 +109,23 @@ public final class Finale {
 			public void respawned(MinecraftServer server, ServerPlayer hero) {
 				checkpoint(server, hero);
 			}
+		});
+		StoryDirector.checklist(StoryBeat.FORTRESS_BARRACKS, server -> {
+			ServerPlayer hero = StoryDirector.hero(server);
+			boolean key = hero != null && hasKey(hero);
+			return StoryDirector.items(
+					goblinsLeft == 0, goblinsLeft == 0 ? "Beat the barracks goblins" : "Beat the barracks goblins (" + goblinsLeft + " left)",
+					key, "Pick up the Frost Key",
+					false, "Open the keep door with it");
+		});
+		StoryDirector.checklist(StoryBeat.FORTRESS_CAGES, server -> {
+			StoryData data = StoryData.get(server);
+			Object[] items = new Object[CAPTIVES.length * 2];
+			for (int i = 0; i < CAPTIVES.length; i++) {
+				items[i * 2] = data.flag("fin_cage" + i) != 0;
+				items[i * 2 + 1] = "Free " + CAPTIVES[i][1];
+			}
+			return StoryDirector.items(items);
 		});
 		StoryDirector.handle(StoryBeat.FORTRESS_BARRACKS, new StoryDirector.BeatHandler() {
 			@Override
@@ -354,6 +373,7 @@ public final class Finale {
 		beatTicks++;
 		IceFortress f = fortress(server, hero);
 		List<Mob> goblins = finaleMobs(level, GOBLIN_TAG);
+		goblinsLeft = goblins.size();
 		if (beatTicks % 40 == 0) {
 			StoryWorld.rescueStragglers(level, goblins, List.of(f.doorFront(), f.tunnelInside()), 2);
 			// any stranded up on the walls or the keep roof come back down to the courtyard
