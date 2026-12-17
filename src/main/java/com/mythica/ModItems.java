@@ -17,10 +17,10 @@ import com.mythica.entity.ModEntities;
 /** All Mythica items. Add new ones here, plus a texture, model and name in resources. */
 public final class ModItems {
 	public static final Item EMBER_SHARD = register("ember_shard", Item::new, new Item.Properties());
-	/** Pip's armor: between iron and diamond, a little tough, nicer to enchant. Never freezes in powder snow,
+	/** Pip's armor: stronger than netherite, always fully enchanted and unbreakable (see {@link com.mythica.item.ForgedGear}). Never freezes in powder snow,
 	 * and the full set quickens your step on snow and ice (see {@link com.mythica.item.ElfGear}). */
 	public static final net.minecraft.world.item.equipment.ArmorMaterial ELF_ARMOR = new net.minecraft.world.item.equipment.ArmorMaterial(
-			25, elfDefense(), 18, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, 1.0F, 0.0F,
+			40, elfDefense(), 18, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, 4.0F, 0.15F,
 			net.minecraft.tags.ItemTags.REPAIRS_IRON_ARMOR,
 			ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Mythica.id("elf")));
 	public static final Item ELF_HAT = register("elf_hat", Item::new,
@@ -34,7 +34,7 @@ public final class ModItems {
 	/** Santa's gift at the end of the story: gold-and-white plate, tougher than netherite, always enchanted
 	 * when he hands it over. The full set lets starlight mend you (see {@link com.mythica.item.StarlightGear}). */
 	public static final net.minecraft.world.item.equipment.ArmorMaterial STARLIGHT_ARMOR = new net.minecraft.world.item.equipment.ArmorMaterial(
-			45, starlightDefense(), 25, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, 3.5F, 0.15F,
+			50, starlightDefense(), 25, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, 5.0F, 0.2F,
 			net.minecraft.tags.ItemTags.REPAIRS_GOLD_ARMOR,
 			ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Mythica.id("starlight")));
 	public static final Item STARLIGHT_HELMET = register("starlight_helmet", Item::new,
@@ -48,27 +48,27 @@ public final class ModItems {
 
 	private static java.util.Map<net.minecraft.world.item.equipment.ArmorType, Integer> starlightDefense() {
 		var map = new java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 5);
+		map.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 8);
+		map.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 10);
+		map.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 5);
+		map.put(net.minecraft.world.item.equipment.ArmorType.BODY, 12);
+		return map;
+	}
+
+	/** Pip's sword: more damage than a netherite sword, fully enchanted, unbreakable, extra hurt for Krampus's minions. */
+	public static final Item CANDY_CANE_SWORD = register("candy_cane_sword", com.mythica.item.CandyCaneSwordItem::new,
+			new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
+					2500, 9.0F, 5.0F, 18, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS), 3.0F, -2.4F)
+					.rarity(net.minecraft.world.item.Rarity.RARE));
+
+	private static java.util.Map<net.minecraft.world.item.equipment.ArmorType, Integer> elfDefense() {
+		var map = new java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
 		map.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 4);
 		map.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 7);
 		map.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 9);
 		map.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 4);
 		map.put(net.minecraft.world.item.equipment.ArmorType.BODY, 11);
-		return map;
-	}
-
-	/** Pip's sword: diamond-sword damage at iron-sword speed, sturdy, extra hurt for Krampus's minions. */
-	public static final Item CANDY_CANE_SWORD = register("candy_cane_sword", com.mythica.item.CandyCaneSwordItem::new,
-			new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL,
-					900, 6.0F, 3.0F, 18, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS), 3.0F, -2.4F)
-					.rarity(net.minecraft.world.item.Rarity.RARE));
-
-	private static java.util.Map<net.minecraft.world.item.equipment.ArmorType, Integer> elfDefense() {
-		var map = new java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
-		map.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 2);
-		map.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 6);
-		map.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 7);
-		map.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 3);
-		map.put(net.minecraft.world.item.equipment.ArmorType.BODY, 5);
 		return map;
 	}
 

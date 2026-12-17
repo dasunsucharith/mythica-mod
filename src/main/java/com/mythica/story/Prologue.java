@@ -553,14 +553,14 @@ public final class Prologue {
 		var items = new net.minecraft.world.item.Item[] {com.mythica.ModItems.ELF_HAT, com.mythica.ModItems.ELF_TUNIC,
 				com.mythica.ModItems.ELF_LEGGINGS, com.mythica.ModItems.ELF_BOOTS};
 		for (int i = 0; i < 4; i++) {
-			ItemStack stack = new ItemStack(items[i]);
+			ItemStack stack = com.mythica.item.ForgedGear.forge(new ItemStack(items[i]), player.registryAccess());
 			if (player.getItemBySlot(slots[i]).isEmpty()) {
 				player.setItemSlot(slots[i], stack);
 			} else if (!player.getInventory().add(stack)) {
 				player.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), stack));
 			}
 		}
-		ItemStack sword = new ItemStack(com.mythica.ModItems.CANDY_CANE_SWORD);
+		ItemStack sword = com.mythica.item.ForgedGear.forge(new ItemStack(com.mythica.ModItems.CANDY_CANE_SWORD), player.registryAccess());
 		if (!player.getInventory().add(sword)) {
 			player.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), sword));
 		}

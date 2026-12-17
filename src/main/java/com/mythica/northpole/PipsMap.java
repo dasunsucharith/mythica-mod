@@ -99,12 +99,22 @@ public final class PipsMap {
 		List<Component> lore = new ArrayList<>();
 		lore.add(Component.literal("\"I'll mark everything on it for you!\" - Pip").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		lore.add(Component.literal("Shows the world you're in. Red X: where to go next.").withStyle(ChatFormatting.AQUA));
+		lore.add(Component.literal("Hold right-click and scroll to zoom in and out.").withStyle(ChatFormatting.YELLOW));
 		BlockPos way = MythicaWorldData.get(server).waystation();
 		if (way != null) lore.add(Component.literal("Pip's Waystation: X " + way.getX() + ", Z " + way.getZ()).withStyle(ChatFormatting.DARK_AQUA));
 		map.set(DataComponents.LORE, new ItemLore(lore));
 		MapId id = mapFor(server, dimension);
 		if (id != null) map.set(DataComponents.MAP_ID, id);
 		return map;
+	}
+
+	/** Zoom: hold right-click and scroll (the client sends which way). After the payload types are registered. */
+	public static void registerNetworking() {
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(com.mythica.network.MythicaPayloads.MapZoom.TYPE,
+				(payload, context) -> {
+					ServerPlayer p = context.player();
+					if (is(p.getMainHandItem()) || is(p.getOffhandItem())) zoom(p, payload.in());
+				});
 	}
 
 	public static void register() {
@@ -177,7 +187,7 @@ public final class PipsMap {
 	}
 
 	private static void tickPlayer(MinecraftServer server, ServerPlayer player) {
-		MapId id = mapFor(server, player.level().dimension());
+		MapId id = mapFor(server, player);
 		boolean found = false;
 		Inventory inv = player.getInventory();
 		// old copies in a chest (or anything else) you open crumble away
@@ -314,7 +324,7 @@ public final class PipsMap {
 	/** Draws the land around a player carrying the map (vanilla only does that while it's in your hand). */
 	private static void fillIn(MinecraftServer server, ServerPlayer player) {
 		if (player.isSpectator() || is(player.getMainHandItem()) || is(player.getOffhandItem()) || !holds(player)) return;
-		MapId id = mapFor(server, player.level().dimension());
+		MapId id = mapFor(server, player);
 		MapItemSavedData data = id == null ? null : server.overworld().getMapData(id);
 		if (data != null) ((MapItem) Items.FILLED_MAP).update(player.level(), player, data);
 	}
@@ -392,6 +402,67 @@ public final class PipsMap {
 
 	// ------------------------------------------------------------------ the map itself
 
+	// ------------------------------------------------------------------ zoom
+
+	private static final String ZOOM_TAG = "mythica_map_zoom_";
+	private static final String[] ZOOM_NAMES = {"closest", "close", "medium", "far", "farthest"};
+
+	/** The zoom the player picked (0 closest .. 4 farthest), or -1: automatic (fits every marker). */
+	private static int zoomOf(ServerPlayer player) {
+		for (int z = 0; z <= 4; z++) if (player.entityTags().contains(ZOOM_TAG + z)) return z;
+		return -1;
+	}
+
+	public static void zoom(ServerPlayer player, boolean in) {
+		MinecraftServer server = player.level().getServer();
+		int now = zoomOf(player), next;
+		if (now < 0) {
+			// from "show everything": one step closer than it is now
+			MapId auto = mapFor(server, player.level().dimension());
+			MapItemSavedData d = auto == null ? null : server.overworld().getMapData(auto);
+			int autoScale = d == null ? 3 : d.scale;
+			next = in ? Math.max(0, autoScale - 1) : -1;
+		} else {
+			next = in ? Math.max(0, now - 1) : now + 1;
+			if (next > 4) next = -1;
+		}
+		for (int z = 0; z <= 4; z++) player.removeTag(ZOOM_TAG + z);
+		if (next >= 0) player.addTag(ZOOM_TAG + next);
+		String what = next < 0 ? "showing everything" : "zoom: " + ZOOM_NAMES[next];
+		String hint = next == 0 ? " (scroll down to zoom out)" : next < 0 ? " (hold right-click and scroll up to zoom in)" : "";
+		player.sendOverlayMessage(Component.literal("Pip's Map: " + what + hint).withStyle(ChatFormatting.GOLD));
+		player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, in ? 1.3F : 0.9F);
+		tickPlayer(server, player);
+	}
+
+	/**
+	 * The map this player sees: the automatic one, or (zoomed in) the one covering where they're
+	 * standing at their zoom, with the markers drawn on.
+	 */
+	private static @Nullable MapId mapFor(MinecraftServer server, ServerPlayer player) {
+		ServerLevel level = (ServerLevel) player.level();
+		int z = zoomOf(player);
+		if (z < 0) return mapFor(server, level.dimension());
+		int[] cell = grid(player.getX(), player.getZ(), z);
+		String key = level.dimension().identifier() + "#z" + z + "@" + cell[1] + "," + cell[2];
+		MythicaWorldData world = MythicaWorldData.get(server);
+		Integer have = world.pipMap(key);
+		MapId id = have == null ? null : new MapId(have);
+		MapItemSavedData data = id == null ? null : server.overworld().getMapData(id);
+		if (data == null) {
+			id = fresh(server, level, cell);
+			world.setPipMap(key, id.id());
+			drawn.remove(id.id());
+			data = server.overworld().getMapData(id);
+			if (data == null) return id;
+		}
+		List<Marker> markers = new ArrayList<>(markers(server, level));
+		markers.removeIf(m -> m.type == null);
+		draw(server, level, id, data, markers);
+		return id;
+	}
+
 	private static @Nullable MapId mapFor(MinecraftServer server, ResourceKey<Level> dimension) {
 		Integer id = MythicaWorldData.get(server).pipMap(dimension.identifier().toString());
 		return id == null ? null : new MapId(id);
@@ -413,6 +484,12 @@ public final class PipsMap {
 			drawn.remove(id.id());
 			if (data == null) return;
 		}
+		draw(server, level, id, data, markers);
+	}
+
+	/** Puts the markers (and the places found) on a map, unless they're already there. */
+	private static void draw(MinecraftServer server, ServerLevel level, MapId id, MapItemSavedData data, List<Marker> markers) {
+		markers = new ArrayList<>(markers);
 		markers.addAll(discovered(server, level));
 		StringBuilder sig = new StringBuilder();
 		for (Marker m : markers) if (m.type != null) sig.append(m.id).append(m.pos.getX()).append(',').append(m.pos.getZ()).append(m.type.getRegisteredName()).append(';');

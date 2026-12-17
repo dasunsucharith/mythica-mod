@@ -211,7 +211,9 @@ public class FrostGoblinEntity extends Monster implements GeoEntity {
 		Inventory inv = player.getInventory();
 		List<Integer> slots = new ArrayList<>();
 		for (int i = 0; i < Inventory.SELECTION_SIZE; i++) {
-			if (!inv.getItem(i).isEmpty()) slots.add(i);
+			ItemStack s = inv.getItem(i);
+			// not Pip's gear or Pip's Map: those are too precious (and too well-tied-on) to snatch
+			if (!s.isEmpty() && !com.mythica.item.ForgedGear.is(s) && !com.mythica.northpole.PipsMap.is(s)) slots.add(i);
 		}
 		if (slots.isEmpty()) return false;
 		int slot = slots.get(this.random.nextInt(slots.size()));

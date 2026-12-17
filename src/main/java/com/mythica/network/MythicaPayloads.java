@@ -17,6 +17,18 @@ public final class MythicaPayloads {
 	}
 
 	/** Client asks for the panel. {@code refresh} = the panel is already open and wants fresh numbers. */
+	/** Pip's Map: hold right-click and scroll to zoom ({@code in} = scrolled up). */
+	public record MapZoom(boolean in) implements CustomPacketPayload {
+		public static final Type<MapZoom> TYPE = new Type<>(Mythica.id("map_zoom"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, MapZoom> CODEC =
+				StreamCodec.composite(ByteBufCodecs.BOOL, MapZoom::in, MapZoom::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public record PanelRequest(boolean refresh) implements CustomPacketPayload {
 		public static final Type<PanelRequest> TYPE = new Type<>(Mythica.id("panel_request"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PanelRequest> CODEC =
@@ -187,6 +199,7 @@ public final class MythicaPayloads {
 
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(PanelRequest.TYPE, PanelRequest.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(MapZoom.TYPE, MapZoom.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(AdminAction.TYPE, AdminAction.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PanelState.TYPE, PanelState.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ChristmasSync.TYPE, ChristmasSync.CODEC);

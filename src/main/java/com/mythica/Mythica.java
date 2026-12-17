@@ -29,10 +29,12 @@ public class Mythica implements ModInitializer {
 		com.mythica.item.StarlightGear.register();
 		com.mythica.northpole.Waystation.register();
 		com.mythica.northpole.PipsMap.register();
+		com.mythica.item.ForgedGear.register();
 		com.mythica.northpole.worldgen.NorthPoleFeatures.register();
 		ModBlocks.register();
 		ModItems.register();
 		MythicaPayloads.register();
+		com.mythica.northpole.PipsMap.registerNetworking();
 		AdminPanelServer.register();
 		StoryDirector.register();
 		com.mythica.story.DialogueStage.register();

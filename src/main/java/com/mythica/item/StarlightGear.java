@@ -56,11 +56,12 @@ public final class StarlightGear {
 	/** The four pieces as Santa gives them: name, lore and enchantments already on. */
 	public static List<ItemStack> gift(HolderLookup.Provider registries) {
 		HolderLookup.RegistryLookup<Enchantment> e = registries.lookupOrThrow(Registries.ENCHANTMENT);
-		return List.of(
+		return java.util.stream.Stream.of(
 				piece(e, ModItems.STARLIGHT_HELMET, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1),
 				piece(e, ModItems.STARLIGHT_CHESTPLATE, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.THORNS, 2),
 				piece(e, ModItems.STARLIGHT_LEGGINGS, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.SWIFT_SNEAK, 3),
-				piece(e, ModItems.STARLIGHT_BOOTS, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.FEATHER_FALLING, 4, Enchantments.DEPTH_STRIDER, 3));
+				piece(e, ModItems.STARLIGHT_BOOTS, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.FEATHER_FALLING, 4, Enchantments.DEPTH_STRIDER, 3))
+				.map(s -> ForgedGear.forge(s, registries)).toList();
 	}
 
 	private static ItemStack piece(HolderLookup.RegistryLookup<Enchantment> lookup, Item item, Object... ench) {
