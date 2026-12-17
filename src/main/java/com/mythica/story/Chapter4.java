@@ -78,6 +78,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Chapter4 {
 	static final String HERD_TAG = "mythica_herd";
 	static final String TEAM_TAG = "mythica_sleigh_team_";
+	/** The polar bear has been chased off. */
+	private static final String FLED_TAG = "mythica_bear_fled";
 	static final String FLIGHT_TAG = "mythica_flight";
 	static final String[] NAMES = {"Flurry", "Bramble", "Nova", "Pepper", "Sleet"};
 	/** Which hiding place each reindeer is in: 0 pond, 1 deer herd, 2 polar bear, 3 barn. */
@@ -295,11 +297,33 @@ public final class Chapter4 {
 
 	// ================================================================== SLEIGH_HERD
 
+	/**
+	 * The world was reloaded in the middle of the round-up: carry on where it was (same hiding
+	 * places, the reindeer already home stay home) instead of starting the hunt over.
+	 * False if there's nothing to carry on from.
+	 */
+	private static boolean resumeHerd(MinecraftServer server, ServerPlayer hero, StoryData data) {
+		for (int k = 0; k < 4; k++) if (data.location("herd" + k) == null) return false;
+		// (the sleigh may not be loaded yet: the round-up waits for it, see tickHerd)
+		SleighEntity s = sleigh(server);
+		if (s != null) s.setMode(SleighEntity.MODE_CRASHED);
+		Prologue.companionPip(hero);
+		Prologue.chico(hero, true);
+		// one that was flying home when the game closed got there
+		for (int i = 0; i < NAMES.length; i++) {
+			if (data.flag("ch4_r" + i) == FOLLOWING) data.setFlag("ch4_r" + i, HOME);
+			flyingFor[i] = 0;
+		}
+		StoryDirector.syncAll(server);
+		return true;
+	}
+
 	private static void enterHerd(MinecraftServer server, ServerPlayer hero, boolean jumped) {
 		beatTicks = 0;
 		repairAt = -1;
 		lastHome = -1;
 		StoryData data = StoryData.get(server);
+		if (StoryDirector.resuming() && resumeHerd(server, hero, data)) return;
 		data.setFlag("ch4_outro", 0);
 		data.setFlag("calendar_pending", 0);
 		removeStoryMobs(server, hero);
@@ -473,13 +497,44 @@ public final class Chapter4 {
 				}
 				continue;
 			}
-			if (state == LOST) tickLost(server, hero, level, i, r);
+			if (state == LOST) {
+				// a lost reindeer always waits in its hiding place: if it's ended up anywhere else
+				// (by the sleigh, say, after a hiccup), it goes back so it can be found
+				BlockPos spot = data.location("herd" + SPOT_OF[i]);
+				if (spot != null && StoryWorld.loadedAt(level, Vec3.atCenterOf(spot))) {
+					Vec3 home0 = lostSpot(level, i, spot);
+					if (r.position().distanceToSqr(home0) > 12 * 12) {
+						r.setNoAi(true);
+						r.setNoGravity(false);
+						r.snapTo(home0.x, home0.y, home0.z, r.getYRot(), 0f);
+					}
+				}
+				tickLost(server, hero, level, i, r);
+			}
 			else if (state == FOLLOWING) tickFollowing(server, hero, level, i, r, s);
 			else home++;
 		}
 		// the polar bear growls at anyone who comes close
 		BlockPos bearSpot = data.location("herd2");
 		for (PolarBear bear : level.getEntities(EntityTypeTest.forClass(PolarBear.class), b -> b.isAlive() && b.entityTags().contains(HERD_TAG))) {
+			// hurt it enough and it gives up: it lumbers off into the snow and doesn't come back
+			if (bear.entityTags().contains(FLED_TAG) || bear.getHealth() <= bear.getMaxHealth() * 0.5F) {
+				if (bear.addTag(FLED_TAG)) {
+					StoryDirector.say(hero, "herd_bear_fled", false, "pip", "Look at it go! That's right, and STAY away!");
+					bear.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 1.5F, 0.8F);
+				}
+				bear.setTarget(null);
+				bear.setLastHurtByMob(null);
+				Vec3 away = bear.position().subtract(hero.position()).multiply(1, 0, 1);
+				away = away.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : away.normalize();
+				Vec3 to = bear.position().add(away.scale(12));
+				bear.getNavigation().moveTo(to.x, bear.getY(), to.z, 1.6);
+				if (bearSpot != null && bear.position().distanceToSqr(Vec3.atCenterOf(bearSpot)) > 32 * 32) {
+					level.sendParticles(ParticleTypes.SNOWFLAKE, bear.getX(), bear.getY() + 1, bear.getZ(), 30, 0.8, 0.8, 0.8, 0.05);
+					bear.discard();
+				}
+				continue;
+			}
 			if (bear.distanceToSqr(hero) < 16 * 16) bear.setTarget(hero);
 			else if (bearSpot != null && bear.getTarget() == null && bear.position().distanceToSqr(Vec3.atCenterOf(bearSpot)) > 10 * 10) {
 				bear.getNavigation().moveTo(bearSpot.getX() + 0.5, bearSpot.getY(), bearSpot.getZ() - 3, 1.0);
@@ -567,7 +622,8 @@ public final class Chapter4 {
 			case 0 -> d < 3.5;
 			case 1 -> d < 4.5;
 			case 2 -> d < 16 && level.getEntities(EntityTypeTest.forClass(PolarBear.class),
-					b -> b.isAlive() && b.entityTags().contains(HERD_TAG) && b.distanceToSqr(Vec3.atCenterOf(spot)) < 30 * 30).isEmpty();
+					b -> b.isAlive() && b.entityTags().contains(HERD_TAG) && !b.entityTags().contains(FLED_TAG)
+							&& b.distanceToSqr(Vec3.atCenterOf(spot)) < 30 * 30).isEmpty();
 			default -> d < 6;
 		};
 		if (!found) return;

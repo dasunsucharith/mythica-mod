@@ -77,6 +77,13 @@ public final class StoryDirector {
 	private static int arrivalTicks;
 	/** The current beat's {@code enter} still has to run (nobody was online when it started). */
 	private static boolean pendingEnter;
+	/** The beat being set up again is one the world was saved in (not a fresh start or a jump). */
+	private static boolean resuming;
+
+	/** True while a beat's {@code enter} runs because the world was reloaded mid-beat. */
+	public static boolean resuming() {
+		return resuming;
+	}
 	private static boolean pendingJumped;
 	/** The hero respawned and the beat hasn't been told yet. */
 	private static boolean pendingRespawn;
@@ -103,6 +110,7 @@ public final class StoryDirector {
 			// (as after a jump) once the hero is online.
 			pendingEnter = StoryData.get(server).beat() != StoryBeat.NOT_STARTED;
 			pendingJumped = true;
+			resuming = pendingEnter;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(StoryDirector::tick);
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -203,7 +211,11 @@ public final class StoryDirector {
 		if (!NorthPole.is(hero.level())) return;   // the story waits for the hero to come back
 		if (pendingEnter) {
 			pendingEnter = false;
-			if (handler != null) handler.enter(server, hero, pendingJumped);
+			try {
+				if (handler != null) handler.enter(server, hero, pendingJumped);
+			} finally {
+				resuming = false;
+			}
 		}
 		if (handler != null) handler.tick(server, hero);
 		Companions.tick(hero);
