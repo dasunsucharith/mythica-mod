@@ -35,6 +35,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -577,7 +578,15 @@ public final class Chapter3 {
 				enterChief(server, hero, false);          // lost him somehow: he comes again
 				return;
 			}
-			if (chief != null && chief.getTarget() == null) chief.setTarget(hero);
+			if (chief != null && beatTicks % 20 == 0) {
+				// he's after YOU: the guards and snow golems only hold him up for a moment, and he
+				// marches into the village (to the square, if he can't get at you)
+				boolean canHunt = !hero.isCreative() && !hero.isSpectator() && !hero.getAbilities().invulnerable;
+				if (canHunt && chief.getTarget() != hero) chief.setTarget(hero);
+				if ((!canHunt || chief.getTarget() == null) && chief.position().distanceTo(h.square()) > 6) {
+					chief.getNavigation().moveTo(h.square().x, h.square().y, h.square().z, 1.0);
+				}
+			}
 			if (beatTicks % 600 == 300) {
 				StoryDirector.say(hero, "chief_hint", false, "pip", "Dodge his snow bombs, and get out of the way when he raises that club!");
 			}

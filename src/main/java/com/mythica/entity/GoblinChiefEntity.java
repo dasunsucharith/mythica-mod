@@ -101,7 +101,7 @@ public class GoblinChiefEntity extends Monster implements GeoEntity {
 				.add(Attributes.MOVEMENT_SPEED, 0.24)
 				.add(Attributes.ATTACK_DAMAGE, 8.0)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 0.85)
-				.add(Attributes.FOLLOW_RANGE, 40.0)
+				.add(Attributes.FOLLOW_RANGE, 96.0)
 				.add(Attributes.STEP_HEIGHT, 1.0);
 	}
 
@@ -347,6 +347,8 @@ public class GoblinChiefEntity extends Monster implements GeoEntity {
 
 	/** Waddles toward his target, but stops at club range. */
 	private class ChaseGoal extends Goal {
+		private @Nullable Vec3 lastPos;
+
 		ChaseGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 		}
@@ -364,7 +366,22 @@ public class GoblinChiefEntity extends Monster implements GeoEntity {
 			if (t == null) return;
 			c.getLookControl().setLookAt(t, 30, 30);
 			if (c.distanceTo(t) > 3.0) {
-				if (c.tickCount % 10 == 0) c.getNavigation().moveTo(t, 1.0);
+				if (c.tickCount % 10 == 0) {
+					// no way through (too far, or something in the way)? head that way anyway, a stretch at a time
+					if (!c.getNavigation().moveTo(t, 1.0)) {
+						Vec3 dir = t.position().subtract(c.position()).multiply(1, 0, 1);
+						Vec3 step = c.position().add(dir.normalize().scale(Math.min(12, dir.length())));
+						if (!c.getNavigation().moveTo(step.x, step.y, step.z, 1.0)) c.getMoveControl().setWantedPosition(step.x, t.getY(), step.z, 1.0);
+					}
+				}
+				// stuck on something: hop over it or shoulder through
+				if (c.tickCount % 40 == 0) {
+					if (this.lastPos != null && c.position().distanceToSqr(this.lastPos) < 0.25) {
+						c.getMoveControl().setWantedPosition(t.getX(), t.getY(), t.getZ(), 1.0);
+						if (c.onGround()) c.getJumpControl().jump();
+					}
+					this.lastPos = c.position();
+				}
 			} else {
 				c.getNavigation().stop();
 			}
