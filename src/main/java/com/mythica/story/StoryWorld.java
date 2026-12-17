@@ -285,7 +285,12 @@ public final class StoryWorld extends SavedData {
 			if (m.getY() > ground - 4 || exits.isEmpty()) continue;
 			net.minecraft.world.phys.Vec3 best = exits.getFirst();
 			for (net.minecraft.world.phys.Vec3 e : exits) if (e.distanceToSqr(m.position()) < best.distanceToSqr(m.position())) best = e;
-			int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(best.x), net.minecraft.util.Mth.floor(best.z));
+			// only if it's really fallen below where it should be: something overhead (the fortress's roof
+			// arena overhangs the courtyard) doesn't make a mob standing on the ground "stuck"
+			if (m.getY() > best.y - 4) continue;
+			BlockPos at = BlockPos.containing(best);
+			int y = level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() ? at.getY()
+					: level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
 			m.snapTo(best.x, y, best.z, m.getYRot(), 0f);
 			m.getNavigation().stop();
 			m.fallDistance = 0;

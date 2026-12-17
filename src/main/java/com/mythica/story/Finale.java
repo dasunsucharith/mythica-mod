@@ -354,7 +354,18 @@ public final class Finale {
 		beatTicks++;
 		IceFortress f = fortress(server, hero);
 		List<Mob> goblins = finaleMobs(level, GOBLIN_TAG);
-		if (beatTicks % 40 == 0) StoryWorld.rescueStragglers(level, goblins, List.of(f.doorFront(), f.tunnelInside()), 2);
+		if (beatTicks % 40 == 0) {
+			StoryWorld.rescueStragglers(level, goblins, List.of(f.doorFront(), f.tunnelInside()), 2);
+			// any stranded up on the walls or the keep roof come back down to the courtyard
+			for (Mob g : goblins) {
+				if (g.getY() < f.tunnelInside().y + 8) continue;
+				BlockPos b = f.barracks().get(g.getId() & 1);
+				g.snapTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, g.getYRot(), 0f);
+				g.getNavigation().stop();
+				g.fallDistance = 0;
+				level.sendParticles(ParticleTypes.POOF, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5, 10, 0.3, 0.4, 0.3, 0.02);
+			}
+		}
 		for (Mob g : goblins) {
 			if (g.distanceTo(hero) < 20 && g.getTarget() == null) g.setTarget(hero);
 			lastGoblin = g.position();
