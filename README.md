@@ -4,6 +4,18 @@ A Fabric mod for Minecraft **26.3** that adds custom creatures, items and bosses
 
 ## Install
 
+### Easiest: the modpack
+
+The modpack installs everything for you: Mythica, Fabric, Sodium, Iris with the Complementary Unbound shader (already on), and Zoomify.
+
+1. Install the [Modrinth App](https://modrinth.com/app).
+2. Download `Mythica-Christmas-Adventure-<version>.mrpack` from the [Releases](https://github.com/dasunsucharith/mythica-mod/releases) page.
+3. Double-click the file, or add a new instance in the Modrinth App and import it from the file. Then press Play.
+
+Hold **C** to zoom. Press **F7** to turn the shader off if the game runs slowly. Needs Minecraft: Java Edition.
+
+### By hand
+
 You need Minecraft **26.3** with:
 - [Fabric Loader](https://fabricmc.net/use/) **0.20.1 or newer**. Run the Fabric installer again to update an older loader.
 - [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=26.3) **0.168.0+26.3 or newer**: pick a file whose name ends in `+26.3`.
