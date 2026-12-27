@@ -14,7 +14,15 @@ The modpack installs everything for you: Mythica, Fabric, Sodium, Iris with the 
 
 Hold **C** to zoom. Press **F7** to turn the shader off if the game runs slowly. Needs Minecraft: Java Edition.
 
-### By hand
+### Bedrock Edition: the add-on
+
+1. On Windows, Android, iPhone or iPad, download `Mythica-Christmas-Adventure-Bedrock-<version>.mcaddon` from the [Releases](https://github.com/dasunsucharith/mythica-mod/releases) page and open it with Minecraft.
+2. Create a new world and turn on the Mythica behavior pack. Check that the resource pack is on too.
+3. Wait for "The North Pole is ready!", then hold the Sleigh Bell and use it.
+
+Needs Minecraft 1.26.30 or newer. It is a separate, smaller retelling of the Java story, so some things differ. Consoles can't open the file directly: join a world or Realm that already has it.
+
+### By hand (Java)
 
 You need Minecraft **26.3** with:
 - [Fabric Loader](https://fabricmc.net/use/) **0.20.1 or newer**. Run the Fabric installer again to update an older loader.
